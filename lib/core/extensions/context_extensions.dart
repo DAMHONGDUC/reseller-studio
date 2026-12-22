@@ -5,8 +5,8 @@ import '../money/money.dart';
 
 /// Shorthand for the verbose `AppLocalizations.of(context)` form.
 ///
-/// Theme accessors (`context.theme3`, `context.colorScheme3`,
-/// `context.sdTheme3`) live in `package:system_design` — the design system
+/// Theme accessors (`context.theme3`, `context.palette`,
+/// `context.palette`) live in `package:system_design` — the design system
 /// owns those, this app owns its strings. There is no `l10n` getter in the
 /// package on purpose, and there is no theme getter here for the same reason.
 extension BuildContextX on BuildContext {
