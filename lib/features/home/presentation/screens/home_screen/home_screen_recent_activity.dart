@@ -25,7 +25,7 @@ class _RecentActivity extends ConsumerWidget {
     if (recent.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: AppSection(
         title: context.l10n.homeRecentActivity,
         padding: EdgeInsets.zero,
@@ -37,11 +37,11 @@ class _RecentActivity extends ConsumerWidget {
                 Padding(
                   padding: EdgeInsets.only(
                     left:
-                        SdSpacingConstant.w16 +
-                        SdIconTileSizeV3.small.box +
-                        SdSpacingConstant.w12,
+                        SDSpacingConstant.w16 +
+                        SDDimension.rowIcon +
+                        SDSpacingConstant.w12,
                   ),
-                  child: const SdDividerV3(),
+                  child: const SDDivider(),
                 ),
             ],
           ],

@@ -14,47 +14,51 @@ class _StartHere extends StatelessWidget {
   const _StartHere();
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            SdIconTileV3(
-              icon: AppIconConstant.rocketLaunch,
-              tint: context.colorScheme3.primary,
-            ),
-            SizedBox(width: SdSpacingConstant.w12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    context.l10n.homeStartHereTitle,
-                    style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    context.l10n.homeStartHereBody,
-                    style: context.textTheme3.bodySmall!.muted3(context),
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    return SDCard(
+      padding: AppPadding.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              SDRoundIcon(
+                AppIconConstant.rocketLaunch,
+                color: context.palette.primary,
               ),
+              SizedBox(width: SDSpacingConstant.w12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.l10n.homeStartHereTitle,
+                      style: context.textTheme.titleSmall!.semiBold.copyWith(
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    Text(
+                      context.l10n.homeStartHereBody,
+                      style: context.textTheme.bodySmall!.muted(context),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: SDSpacingConstant.h12),
+          SizedBox(
+            width: double.infinity,
+            child: SDButton(
+              label: context.l10n.quickAddTitle,
+              icon: AppIconConstant.bolt,
+              // Pushed, like every other Home hand-off: the screen that owns the
+              // record owns the form (see this feature's CLAUDE.md).
+              onPressed: () => context.push(AppRoutes.quickAdd),
             ),
-          ],
-        ),
-        SizedBox(height: SdSpacingConstant.h12),
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          label: context.l10n.quickAddTitle,
-          icon: AppIconConstant.bolt,
-          expand: true,
-          // Pushed, like every other Home hand-off: the screen that owns the
-          // record owns the form (see this feature's CLAUDE.md).
-          onPressed: () => context.push(AppRoutes.quickAdd),
-        ),
-      ],
-    ),
-  );
+          ),
+        ],
+      ),
+    );
+  }
 }
