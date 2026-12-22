@@ -34,24 +34,60 @@ import '../support/pump_app.dart';
 /// first frame or on a tap, and a screen with no router throws instead.
 void main() {
   final Map<String, Widget Function()> screens = <String, Widget Function()>{
-    'Activity': () => const ActivityScreen(),
-    'Analytics — categories': () => const AnalyticsCategoriesScreen(),
-    'Analytics — inventory': () => const AnalyticsInventoryScreen(),
-    'Analytics — marketplace': () => const AnalyticsMarketplaceScreen(),
-    'Analytics — profit': () => const AnalyticsProfitScreen(),
-    'Analytics — sales': () => const AnalyticsSalesScreen(),
-    'Account': () => const AccountScreen(),
-    'Account blocked': () => const AccountBlockedScreen(),
-    'Books': () => const BooksScreen(),
-    'Intake session': () => const IntakeSessionScreen(),
-    'Listings': () => const ListingsScreen(),
-    'Onboarding': () => const OnboardingScreen(),
-    'Purchase detail': () => const PurchaseDetailScreen(purchaseId: 'pur-1'),
-    'Scan result': () => const ScanResultScreen(code: 'BIN-A1'),
-    'Scanner': () => const ScannerScreen(),
-    'Search': () => const SearchScreen(),
-    'Sourcing': () => const SourcingScreen(),
-    'Tax': () => const TaxScreen(),
+    'Activity': () {
+      return const ActivityScreen();
+    },
+    'Analytics — categories': () {
+      return const AnalyticsCategoriesScreen();
+    },
+    'Analytics — inventory': () {
+      return const AnalyticsInventoryScreen();
+    },
+    'Analytics — marketplace': () {
+      return const AnalyticsMarketplaceScreen();
+    },
+    'Analytics — profit': () {
+      return const AnalyticsProfitScreen();
+    },
+    'Analytics — sales': () {
+      return const AnalyticsSalesScreen();
+    },
+    'Account': () {
+      return const AccountScreen();
+    },
+    'Account blocked': () {
+      return const AccountBlockedScreen();
+    },
+    'Books': () {
+      return const BooksScreen();
+    },
+    'Intake session': () {
+      return const IntakeSessionScreen();
+    },
+    'Listings': () {
+      return const ListingsScreen();
+    },
+    'Onboarding': () {
+      return const OnboardingScreen();
+    },
+    'Purchase detail': () {
+      return const PurchaseDetailScreen(purchaseId: 'pur-1');
+    },
+    'Scan result': () {
+      return const ScanResultScreen(code: 'BIN-A1');
+    },
+    'Scanner': () {
+      return const ScannerScreen();
+    },
+    'Search': () {
+      return const SearchScreen();
+    },
+    'Sourcing': () {
+      return const SourcingScreen();
+    },
+    'Tax': () {
+      return const TaxScreen();
+    },
   };
 
   screens.forEach((String name, Widget Function() build) {
