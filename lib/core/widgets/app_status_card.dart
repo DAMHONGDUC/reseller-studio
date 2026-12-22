@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import 'app_row_chevron.dart';
 
 /// A tinted icon tile, a one-line title, a detail line under it, then the
@@ -39,45 +41,47 @@ class AppStatusCard extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    padding: SdContentPaddingV3.row,
-    onTap: onTap,
-    semanticLabel: semanticLabel,
-    borderColor: borderColor,
-    child: Row(
-      children: <Widget>[
-        SdIconTileV3(icon: icon, tint: tint),
-        SizedBox(width: SdSpacingConstant.w12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                title,
-                style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return SDCard(
+      padding: AppPadding.row,
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      outline: borderColor,
+      child: Row(
+        children: <Widget>[
+          SDRoundIcon(icon, color: tint),
+          SizedBox(width: SDSpacingConstant.w12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                    color: context.palette.ink,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              SizedBox(height: SdSpacingConstant.h4),
-              Text(
-                detail,
-                style: context.textTheme3.bodySmall!.copyWith(
-                  color: context.sdTheme3.textSecondary,
+                SizedBox(height: SDSpacingConstant.h4),
+                Text(
+                  detail,
+                  style: context.textTheme.bodySmall!.copyWith(
+                    color: context.palette.muted,
+                  ),
+                  maxLines: detailMaxLines,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: detailMaxLines,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (onTap != null) ...<Widget>[
-          SizedBox(width: SdSpacingConstant.w8),
-          const AppRowChevron(),
+          if (onTap != null) ...<Widget>[
+            SizedBox(width: SDSpacingConstant.w8),
+            const AppRowChevron(),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

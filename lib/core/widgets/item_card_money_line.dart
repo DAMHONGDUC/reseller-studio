@@ -47,67 +47,69 @@ class _MoneyLine extends StatelessWidget {
   final VoidCallback? onMarketPrices;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Expanded(
-        child: _MoneyCell(
-          label: context.l10n.itemQuantityShort,
-          content: Text(
-            item.quantityOnHand.toString(),
-            // **Red once the shelf is empty** — owner's rule. A figure read in
-            // a grid of three is not one a seller stops to interpret, so the
-            // number says it itself. A sold row's zero is not this one: it is
-            // off the shelf, and `ItemConsistency` tells them apart.
-            style: context.textTheme3.bodyMedium!.bold3.tabular3.copyWith(
-              color: ItemConsistency.isShelfEmpty(item)
-                  ? context.sdTheme3.danger
-                  : context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: _MoneyCell(
+            label: context.l10n.itemQuantityShort,
+            content: Text(
+              item.quantityOnHand.toString(),
+              // **Red once the shelf is empty** — owner's rule. A figure read in
+              // a grid of three is not one a seller stops to interpret, so the
+              // number says it itself. A sold row's zero is not this one: it is
+              // off the shelf, and `ItemConsistency` tells them apart.
+              style: context.textTheme.bodyMedium!.semiBold.tabular.copyWith(
+                color: ItemConsistency.isShelfEmpty(item)
+                    ? context.palette.danger
+                    : context.palette.ink,
+              ),
             ),
           ),
         ),
-      ),
-      Expanded(
-        child: _MoneyCell(
-          label: context.l10n.itemCost,
-          content: Text(
-            context.money(item.purchasePrice),
-            style: context.textTheme3.bodyMedium!.bold3.tabular3.copyWith(
-              color: context.sdTheme3.textSecondary,
+        Expanded(
+          child: _MoneyCell(
+            label: context.l10n.itemCost,
+            content: Text(
+              context.money(item.purchasePrice),
+              style: context.textTheme.bodyMedium!.semiBold.tabular.copyWith(
+                color: context.palette.muted,
+              ),
             ),
           ),
         ),
-      ),
-      Expanded(
-        child: _MoneyCell(
-          label: context.l10n.itemExpectedShort,
-          content: Text(
-            context.money(item.expectedPrice),
-            style: context.textTheme3.bodyMedium!.bold3.tabular3.copyWith(
-              color: context.sdTheme3.textSecondary,
+        Expanded(
+          child: _MoneyCell(
+            label: context.l10n.itemExpectedShort,
+            content: Text(
+              context.money(item.expectedPrice),
+              style: context.textTheme.bodyMedium!.semiBold.tabular.copyWith(
+                color: context.palette.muted,
+              ),
             ),
           ),
         ),
-      ),
-      if (onMarketPrices == null)
-        const SizedBox.shrink()
-      // An item that has left inventory cannot be listed, so the screen the
-      // arrow opens would refuse it. The labelled cell stays rather than
-      // closing, which keeps Qty and Cost in one column down the whole list.
-      else if (!item.status.isListable)
-        _MoneyCell(
-          label: context.l10n.inventoryPrice,
-          content: SizedBox.square(dimension: AppRowChevron.size),
-        )
-      else
-        _MoneyCell(
-          label: context.l10n.inventoryPrice,
-          content: AppRowChevron(
-            semanticLabel: context.l10n.inventoryMarketPrices,
+        if (onMarketPrices == null)
+          const SizedBox.shrink()
+        // An item that has left inventory cannot be listed, so the screen the
+        // arrow opens would refuse it. The labelled cell stays rather than
+        // closing, which keeps Qty and Cost in one column down the whole list.
+        else if (!item.status.isListable)
+          _MoneyCell(
+            label: context.l10n.inventoryPrice,
+            content: SizedBox.square(dimension: AppRowChevron.size),
+          )
+        else
+          _MoneyCell(
+            label: context.l10n.inventoryPrice,
+            content: AppRowChevron(
+              semanticLabel: context.l10n.inventoryMarketPrices,
+            ),
+            tooltip: context.l10n.inventoryMarketPrices,
+            onTap: onMarketPrices!,
           ),
-          tooltip: context.l10n.inventoryMarketPrices,
-          onTap: onMarketPrices!,
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }
