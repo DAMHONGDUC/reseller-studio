@@ -31,7 +31,7 @@ class FirestoreOfferRepository implements OfferRepository {
           SetOptions(merge: true),
         );
 
-    SdLogger.info(LogTagConstant.offer, 'Offer saved', <String, Object>{
+    SDLogger.info(LogTagConstant.offer, 'Offer saved', <String, Object>{
       'offerId': offer.id,
       'status': offer.status.name,
     });

@@ -1,18 +1,23 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_dialog.dart';
 import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_row_chevron.dart';
+import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/money_field.dart';
 import '../../../../inventory/domain/entities/item.dart';
 import '../../../../inventory/providers.dart';
@@ -51,32 +56,33 @@ class OffersScreen extends ConsumerWidget {
     final Map<OfferFilter, int> counts = ref.watch(offerCountsProvider);
     final OfferFilter selected = ref.watch(offerFilterProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.offersTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.offersTitle),
       body: Column(
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           AppFilterStrip(
             children: <Widget>[
               for (final OfferFilter filter in OfferFilter.values)
-                SdFilterChipV3(
-                  label: OfferFilterLabel.of(context, filter),
-                  count: counts[filter],
+                SDChoiceChip(
+                  label:
+                      '${OfferFilterLabel.of(context, filter)} ${counts[filter] ?? 0}',
                   selected: filter == selected,
-                  onSelected: () =>
+                  onTap: () =>
                       ref.read(offerFilterProvider.notifier).select(filter),
                 ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Expanded(
             child: switch (source) {
               AsyncLoading<List<Offer>>() when !source.hasValue =>
-                const SdLoadingV3Page(),
-              AsyncError<List<Offer>>() => SdEmptyStateV3(
+                const SDLoading(page: true),
+              AsyncError<List<Offer>>() => SDEmptyState(
                 icon: AppIconConstant.error,
                 title: context.l10n.offersLoadFailed,
-                message: context.l10n.commonCouldNotLoad,
+                kind: SDEmptyKind.page,
+                body: context.l10n.commonCouldNotLoad,
               ),
               _ when offers.isEmpty => AppListEmptyState(
                 hasAny: (source.value ?? const <Offer>[]).isNotEmpty,
@@ -84,21 +90,18 @@ class OffersScreen extends ConsumerWidget {
                 emptyIcon: AppIconConstant.localOffer,
                 emptyTitle: context.l10n.offersEmptyTitle,
                 emptyMessage: context.l10n.offersEmptyBody,
-                // An offer arrives on a listing, so listings is the step a
-                // seller with none has not taken yet.
-                emptyAction: SdButtonV3(
-                  variant: SdButtonVariantV3.primary,
-                  label: context.l10n.commonViewListings,
-                  onPressed: () => context.push(AppRoutes.listings),
-                ),
+                emptyActionLabel: context.l10n.commonViewListings,
+                onEmptyAction: () => context.push(AppRoutes.listings),
               ),
               _ => ListView.separated(
-                padding: SdContentPaddingV3.screen(context),
+                padding: AppPadding.screen(context),
                 itemCount: offers.length,
-                separatorBuilder: (BuildContext context, int index) =>
-                    SizedBox(height: SdContentPaddingV3.listItemGap),
-                itemBuilder: (BuildContext context, int index) =>
-                    _OfferCard(offer: offers[index]),
+                separatorBuilder: (BuildContext context, int index) {
+                  return SizedBox(height: AppPadding.listItemGap);
+                },
+                itemBuilder: (BuildContext context, int index) {
+                  return _OfferCard(offer: offers[index]);
+                },
               ),
             },
           ),

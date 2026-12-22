@@ -35,7 +35,7 @@ class OfferActionsController extends Notifier<bool> {
     final ItemRepository items = ref.read(itemRepositoryProvider);
 
     state = true;
-    SdLogger.action(LogTagConstant.offer, 'Accept offer', <String, Object>{
+    SDLogger.action(LogTagConstant.offer, 'Accept offer', <String, Object>{
       'offerId': offer.id,
       'amountMinor': offer.amount.minor,
       'marketplace': offer.marketplaceId,
@@ -48,7 +48,7 @@ class OfferActionsController extends Notifier<bool> {
         // The item was deleted while the offer sat there. Recording the
         // decision is still right; inventing an order for a thing that no
         // longer exists is not.
-        SdLogger.warning(
+        SDLogger.warning(
           LogTagConstant.offer,
           'Accepted an offer whose item is gone',
           <String, Object>{'offerId': offer.id, 'itemId': offer.itemId},
@@ -73,7 +73,7 @@ class OfferActionsController extends Notifier<bool> {
 
       await _save(offer, OfferStatus.accepted);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.offer,
         'Failed to accept offer',
         error: error,
@@ -89,14 +89,14 @@ class OfferActionsController extends Notifier<bool> {
 
   Future<void> decline(Offer offer) async {
     state = true;
-    SdLogger.action(LogTagConstant.offer, 'Decline offer', <String, Object>{
+    SDLogger.action(LogTagConstant.offer, 'Decline offer', <String, Object>{
       'offerId': offer.id,
     });
 
     try {
       await _save(offer, OfferStatus.declined);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.offer,
         'Failed to decline offer',
         error: error,
@@ -117,7 +117,7 @@ class OfferActionsController extends Notifier<bool> {
   /// replied to the buyer.
   Future<void> counter(Offer offer, Money amount) async {
     state = true;
-    SdLogger.action(LogTagConstant.offer, 'Counter offer', <String, Object>{
+    SDLogger.action(LogTagConstant.offer, 'Counter offer', <String, Object>{
       'offerId': offer.id,
       'counterMinor': amount.minor,
     });
@@ -125,7 +125,7 @@ class OfferActionsController extends Notifier<bool> {
     try {
       await _save(offer, OfferStatus.countered, counterAmount: amount);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.offer,
         'Failed to counter offer',
         error: error,
