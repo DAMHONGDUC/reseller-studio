@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../../auth/providers.dart';
@@ -25,13 +29,13 @@ class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.settingsSignOutConfirmTitle,
         message: context.l10n.settingsSignOutConfirmBody,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.settingsSignOut,
             isPrimary: true,
             onPressed: () => _run(
@@ -39,21 +43,21 @@ class AccountScreen extends ConsumerWidget {
               () => ref.read(authControllerProvider.notifier).signOut(),
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.settingsDeleteAccountConfirmTitle,
         message: context.l10n.settingsDeleteAccountConfirmBody,
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.settingsDeleteAccountConfirm,
             isDestructive: true,
             onPressed: () => _run(
@@ -61,7 +65,7 @@ class AccountScreen extends ConsumerWidget {
               () => ref.read(authControllerProvider.notifier).deleteAccount(),
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -70,8 +74,9 @@ class AccountScreen extends ConsumerWidget {
   /// The spinner sits on the row that is working, and only that row: the
   /// delete takes seconds the seller cannot otherwise see, and both rows go
   /// inert while either runs so a second tap cannot start a second delete.
-  static Widget? _spinnerFor(AuthFormState auth, AccountAction action) =>
-      auth.isRunning(action) ? const SdLoadingV3() : null;
+  static Widget? _spinnerFor(AuthFormState auth, AccountAction action) {
+    return auth.isRunning(action) ? const SDLoading() : null;
+  }
 
   /// No success message: both actions end the session, and the router
   /// replaces the whole stack with the login screen before a snackbar could
@@ -86,10 +91,10 @@ class AccountScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -99,12 +104,12 @@ class AccountScreen extends ConsumerWidget {
     final String? name = ref.watch(authUserProvider).value?.displayName;
     final AuthFormState auth = ref.watch(authControllerProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.settingsAccount),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.settingsAccount),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           AppListCard(
             children: <Widget>[
               AppListRow(
@@ -118,7 +123,7 @@ class AccountScreen extends ConsumerWidget {
               AppListRow(
                 title: context.l10n.settingsSignOut,
                 icon: AppIconConstant.logout,
-                iconTint: context.sdTheme3.textSecondary,
+                iconTint: context.palette.muted,
                 trailing: _spinnerFor(auth, AccountAction.signOut),
                 showChevron: false,
                 onTap: auth.isBusy ? null : () => _confirmSignOut(context, ref),
@@ -126,7 +131,7 @@ class AccountScreen extends ConsumerWidget {
               AppListRow(
                 title: context.l10n.settingsDeleteAccount,
                 icon: AppIconConstant.deleteForever,
-                iconTint: context.sdTheme3.danger,
+                iconTint: context.palette.danger,
                 trailing: _spinnerFor(auth, AccountAction.deleteAccount),
                 showChevron: false,
                 onTap: auth.isBusy ? null : () => _confirmDelete(context, ref),

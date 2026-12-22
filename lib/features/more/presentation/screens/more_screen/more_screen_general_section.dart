@@ -12,29 +12,32 @@ class _GeneralSection extends ConsumerWidget {
   final bool signedIn;
   final SellerPlan plan;
 
-  Widget? _destination(MoreDestination destination) =>
-      MoreConstant.isVisible(destination, signedIn)
-      ? _MoreRow(destination: destination, plan: plan)
-      : null;
+  Widget? _destination(MoreDestination destination) {
+    return MoreConstant.isVisible(destination, signedIn)
+        ? _MoreRow(destination: destination, plan: plan)
+        : null;
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _MoreRowsSection(
-    title: context.l10n.moreSectionGeneral,
-    rows: <Widget>[
-      const _AccountRow(),
-      ?_destination(MoreConstant.subscription),
-      const _ThemeRow(),
-      const _LanguageRow(),
-      ?_destination(MoreConstant.notifications),
-      ?_destination(MoreConstant.about),
-      ?_destination(MoreConstant.contactSupport),
-      if (ref.watch(devModeEnabledProvider)) ...<Widget>[
-        const _SeedDataRow(),
-        const _CrashlyticsTestRow(),
-        const _DeleteAllDataRow(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _MoreRowsSection(
+      title: context.l10n.moreSectionGeneral,
+      rows: <Widget>[
+        const _AccountRow(),
+        ?_destination(MoreConstant.subscription),
+        const _ThemeRow(),
+        const _LanguageRow(),
+        ?_destination(MoreConstant.notifications),
+        ?_destination(MoreConstant.about),
+        ?_destination(MoreConstant.contactSupport),
+        if (ref.watch(devModeEnabledProvider)) ...<Widget>[
+          const _SeedDataRow(),
+          const _CrashlyticsTestRow(),
+          const _DeleteAllDataRow(),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// Who is signed in; for a guest, the way in.
@@ -92,12 +95,14 @@ class _ThemeRow extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _MoreRowTile(
-    icon: AppIconConstant.contrast,
-    label: context.l10n.settingsTheme,
-    value: _label(context, ref.watch(themeModeProvider)),
-    onTap: () => _pick(context, ref),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _MoreRowTile(
+      icon: AppIconConstant.contrast,
+      label: context.l10n.settingsTheme,
+      value: _label(context, ref.watch(themeModeProvider)),
+      onTap: () => _pick(context, ref),
+    );
+  }
 }
 
 /// Defaults to the device and can be pinned to any shipping locale.
@@ -135,10 +140,12 @@ class _LanguageRow extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _MoreRowTile(
-    icon: AppIconConstant.language,
-    label: context.l10n.settingsLanguage,
-    value: _label(context, ref.watch(appLocaleProvider)),
-    onTap: () => _pick(context, ref),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _MoreRowTile(
+      icon: AppIconConstant.language,
+      label: context.l10n.settingsLanguage,
+      value: _label(context, ref.watch(appLocaleProvider)),
+      onTap: () => _pick(context, ref),
+    );
+  }
 }
