@@ -9,14 +9,14 @@ class _ToEndBanner extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<Listing> listings,
-  ) => showSdDialogV3(
+  ) => AppDialog.show(
     context,
-    SdDialogV3(
+    AppDialog(
       title: context.l10n.listingsToEndTitle(listings.length),
       message: context.l10n.listingsToEndDetail,
       icon: AppIconConstant.warning,
-      actions: <SdDialogActionV3>[
-        SdDialogActionV3(
+      actions: <AppDialogAction>[
+        AppDialogAction(
           label: context.l10n.listingsEndAll,
           isDestructive: true,
           onPressed: () async {
@@ -25,24 +25,23 @@ class _ToEndBanner extends ConsumerWidget {
                   .read(listingActionsControllerProvider.notifier)
                   .setStatus(listings, ListingStatus.ended);
               if (!context.mounted) return;
-              SdSnackBarUtilsV3.success(
-                context,
-                context.l10n.listingStatusChanged(
+              SDNotice(
+                message: context.l10n.listingStatusChanged(
                   listings.length,
                   ListingStatusLabel.of(context, ListingStatus.ended),
                 ),
-              );
+              ).show(context);
             } catch (error) {
               // Already logged by the controller.
               if (!context.mounted) return;
-              SdSnackBarUtilsV3.error(
-                context,
-                FailurePresenter.message(context, error),
-              );
+              SDNotice(
+                message: FailurePresenter.message(context, error),
+                kind: SDNoticeKind.error,
+              ).show(context);
             }
           },
         ),
-        SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+        AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
       ],
     ),
   );
@@ -55,15 +54,15 @@ class _ToEndBanner extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SdContentPaddingV3.horizontal,
+        AppPadding.horizontal,
         0,
-        SdContentPaddingV3.horizontal,
-        SdContentPaddingV3.topGap,
+        AppPadding.horizontal,
+        AppPadding.topGap,
       ),
       child: AppStatusCard(
         icon: AppIconConstant.warning,
-        tint: context.sdTheme3.danger,
-        borderColor: context.sdTheme3.danger,
+        tint: context.palette.danger,
+        borderColor: context.palette.danger,
         title: context.l10n.listingsToEndTitle(toEnd.length),
         detail: context.l10n.listingsToEndDetail,
         onTap: () => _endAll(context, ref, toEnd),

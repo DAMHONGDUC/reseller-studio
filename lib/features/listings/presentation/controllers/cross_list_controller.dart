@@ -111,9 +111,7 @@ class CrossListController extends Notifier<CrossListState> {
     final Map<String, Listing> existing = <String, Listing>{
       for (final Listing listing in listings) listing.marketplaceId: listing,
     };
-    final Map<String, Money> prices = <String, Money>{
-      ...state.prices,
-    };
+    final Map<String, Money> prices = <String, Money>{...state.prices};
 
     for (final MapEntry<String, Listing> entry in existing.entries) {
       prices.putIfAbsent(entry.key, () => entry.value.price);
@@ -134,9 +132,7 @@ class CrossListController extends Notifier<CrossListState> {
   /// is one nobody chose this time.
   void toggle(String marketplaceId) {
     final Set<String> selected = <String>{...state.selected};
-    final Map<String, Money> prices = <String, Money>{
-      ...state.prices,
-    };
+    final Map<String, Money> prices = <String, Money>{...state.prices};
 
     if (selected.remove(marketplaceId)) {
       prices.remove(marketplaceId);

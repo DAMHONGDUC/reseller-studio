@@ -42,7 +42,7 @@ class FirestoreListingRepository implements ListingRepository {
               SetOptions(merge: true),
             );
 
-        SdLogger.info(LogTagConstant.listing, 'Listing saved', <String, Object>{
+        SDLogger.info(LogTagConstant.listing, 'Listing saved', <String, Object>{
           'listingId': listing.id,
           'marketplace': listing.marketplaceId,
           'status': listing.status.name,
@@ -77,7 +77,7 @@ class FirestoreListingRepository implements ListingRepository {
 
     await batch.commit();
 
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.listing,
       'Listings saved in bulk',
       <String, Object>{
