@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/subscription/domain/services/plan_gate.dart';
 import '../../features/subscription/presentation/widgets/plan_block_sheet.dart';
@@ -14,8 +14,11 @@ import '../constants/app_icon_constant.dart';
 import '../error/failure_presenter.dart';
 import '../extensions/context_extensions.dart';
 import '../router/app_routes.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import 'app_row_icon_button.dart';
 import 'app_selectable_row.dart';
+import 'app_sheet.dart';
 import 'app_sheet_action_row.dart';
 import 'app_sheet_option_list.dart';
 import 'option_picker_sheet.dart';
@@ -40,10 +43,8 @@ import 'option_picker_sheet.dart';
 class WorkspaceSwitcherSheet extends ConsumerWidget {
   const WorkspaceSwitcherSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => const WorkspaceSwitcherSheet(),
-  );
+  static Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: const WorkspaceSwitcherSheet());
 
   Future<void> _switch(
     BuildContext context,
@@ -60,10 +61,10 @@ class WorkspaceSwitcherSheet extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -82,15 +83,15 @@ class WorkspaceSwitcherSheet extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(context, context.l10n.teamInviteAccepted);
+      SDNotice(message: context.l10n.teamInviteAccepted).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -121,9 +122,8 @@ class WorkspaceSwitcherSheet extends ConsumerWidget {
     final List<PendingInvite> invites =
         ref.watch(pendingInvitesProvider).value ?? const <PendingInvite>[];
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.workspaceSwitchTitle,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -133,12 +133,14 @@ class WorkspaceSwitcherSheet extends ConsumerWidget {
           if (invites.isNotEmpty) ...<Widget>[
             AppSheetOptionList(
               itemCount: invites.length,
-              itemBuilder: (BuildContext context, int index) => _InviteRow(
-                invite: invites[index],
-                onAccept: () => _accept(context, ref, invites[index]),
-              ),
+              itemBuilder: (BuildContext context, int index) {
+                return _InviteRow(
+                  invite: invites[index],
+                  onAccept: () => _accept(context, ref, invites[index]),
+                );
+              },
             ),
-            SizedBox(height: SdContentPaddingV3.listItemGap),
+            SizedBox(height: AppPadding.listItemGap),
           ],
           AppSheetOptionList(
             maxHeight: OptionPickerSheet.listMaxHeight,
@@ -158,15 +160,16 @@ class WorkspaceSwitcherSheet extends ConsumerWidget {
             },
           ),
           // Its own card: an action, not one of the businesses above it.
-          SizedBox(height: SdContentPaddingV3.listItemGap),
+          SizedBox(height: AppPadding.listItemGap),
           AppSheetOptionList(
             itemCount: 1,
-            itemBuilder: (BuildContext context, int index) =>
-                AppSheetActionRow(
-                  icon: AppIconConstant.add,
-                  label: context.l10n.workspaceCreateNew,
-                  onTap: () => _create(context, ref),
-                ),
+            itemBuilder: (BuildContext context, int index) {
+              return AppSheetActionRow(
+                icon: AppIconConstant.add,
+                label: context.l10n.workspaceCreateNew,
+                onTap: () => _create(context, ref),
+              );
+            },
           ),
         ],
       ),
@@ -193,13 +196,11 @@ class _WorkspaceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
+    final Color accent = context.palette.primary;
 
     final TextStyle name = isCurrent
-        ? context.textTheme3.bodyMedium!.semiBold3.copyWith(color: accent)
-        : context.textTheme3.bodyMedium!.copyWith(
-            color: context.sdTheme3.textPrimary,
-          );
+        ? context.textTheme.bodyMedium!.semiBold.copyWith(color: accent)
+        : context.textTheme.bodyMedium!.copyWith(color: context.palette.ink);
 
     return AppSelectableRow(
       // Tapping the one already open is a no-op the controller short-circuits,
@@ -208,12 +209,8 @@ class _WorkspaceRow extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: <Widget>[
-          SdIconTileV3(
-            icon: AppIconConstant.storefront,
-            tint: accent,
-            filled: isCurrent,
-          ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SDRoundIcon(AppIconConstant.storefront, color: accent),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -227,12 +224,12 @@ class _WorkspaceRow extends StatelessWidget {
                 ),
                 Text(
                   workspace.currency,
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
               ],
             ),
           ),
-          if (isCurrent) SdIconV3(AppIconConstant.check, color: accent),
+          if (isCurrent) SDIcon(AppIconConstant.check, color: accent),
           // Its own tap target beside the row's, so choosing a business and
           // correcting one are never the same gesture.
           AppRowIconButton(
@@ -258,43 +255,42 @@ class _InviteRow extends StatelessWidget {
   final VoidCallback onAccept;
 
   @override
-  Widget build(BuildContext context) => AppSelectableRow(
-    isSelected: false,
-    onTap: onAccept,
-    child: Row(
-      children: <Widget>[
-        SdIconTileV3(
-          icon: AppIconConstant.groupAdd,
-          tint: context.colorScheme3.primary,
-        ),
-        SizedBox(width: SdSpacingConstant.w12),
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                invite.workspaceName ?? context.l10n.teamInviteUnnamed,
-                style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return AppSelectableRow(
+      isSelected: false,
+      onTap: onAccept,
+      child: Row(
+        children: <Widget>[
+          SDRoundIcon(AppIconConstant.groupAdd, color: context.palette.primary),
+          SizedBox(width: SDSpacingConstant.w12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  invite.workspaceName ?? context.l10n.teamInviteUnnamed,
+                  style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                    color: context.palette.ink,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                context.l10n.teamInvitePending,
-                style: context.textTheme3.bodySmall!.muted3(context),
-              ),
-            ],
+                Text(
+                  context.l10n.teamInvitePending,
+                  style: context.textTheme.bodySmall!.muted(context),
+                ),
+              ],
+            ),
           ),
-        ),
-        Text(
-          context.l10n.teamInviteAccept,
-          style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-            color: context.colorScheme3.primary,
+          Text(
+            context.l10n.teamInviteAccept,
+            style: context.textTheme.bodyMedium!.semiBold.copyWith(
+              color: context.palette.primary,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

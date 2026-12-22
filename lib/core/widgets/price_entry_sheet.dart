@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/workspace/providers.dart';
 import '../constants/app_icon_constant.dart';
 import '../error/failure_presenter.dart';
 import '../extensions/context_extensions.dart';
 import '../money/money.dart';
+import '../theme/app_theme_context.dart';
+import 'app_sheet.dart';
 import 'money_field.dart';
 
 /// Ask for one price and hand it back.
@@ -60,9 +62,9 @@ class PriceEntrySheet extends ConsumerStatefulWidget {
     Money? initialPrice,
     String? helperText,
     String? warningText,
-  }) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => PriceEntrySheet(
+  }) => showSDSheet<void>(
+    context,
+    sheet: PriceEntrySheet(
       title: title,
       fieldLabel: fieldLabel,
       submitLabel: submitLabel,
@@ -98,7 +100,10 @@ class _PriceEntrySheetState extends ConsumerState<PriceEntrySheet> {
     final Money? price = Money.tryParse(_price.text, currency);
 
     if (price == null) {
-      SdSnackBarUtilsV3.error(context, context.l10n.repriceRequired);
+      SDNotice(
+        message: context.l10n.repriceRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -116,43 +121,41 @@ class _PriceEntrySheetState extends ConsumerState<PriceEntrySheet> {
       if (!mounted) return;
 
       setState(() => _isBusy = false);
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
   @override
-  Widget build(BuildContext context) => SdBottomSheetV3(
-    title: widget.title,
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        MoneyField(
-          label: widget.fieldLabel,
-          controller: _price,
-          currency: ref.watch(workspaceCurrencyProvider),
-          helperText: widget.helperText,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submit(),
-        ),
-        if (widget.warningText case final String warning) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h12),
-          _PriceWarning(text: warning),
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: widget.title,
+      action: SDButton(
+        label: widget.submitLabel,
+        busy: _isBusy,
+        onPressed: _isBusy ? null : _submit,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          MoneyField(
+            label: widget.fieldLabel,
+            controller: _price,
+            currency: ref.watch(workspaceCurrencyProvider),
+            helperText: widget.helperText,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+          ),
+          if (widget.warningText case final String warning) ...<Widget>[
+            SizedBox(height: SDSpacingConstant.h12),
+            _PriceWarning(text: warning),
+          ],
         ],
-        SizedBox(height: SdSpacingConstant.h24),
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          label: widget.submitLabel,
-          expand: true,
-          busy: _isBusy,
-          onPressed: _isBusy ? null : _submit,
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// The red line under the field: a glyph as well as a colour, so the colour is
@@ -163,23 +166,25 @@ class _PriceWarning extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SdIconV3(
-        AppIconConstant.warning,
-        size: SdSpacingConstant.w16,
-        color: context.sdTheme3.danger,
-      ),
-      SizedBox(width: SdSpacingConstant.w8),
-      Expanded(
-        child: Text(
-          text,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.danger,
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SDIcon(
+          AppIconConstant.warning,
+          size: SDIconSize.small,
+          color: context.palette.danger,
+        ),
+        SizedBox(width: SDSpacingConstant.w8),
+        Expanded(
+          child: Text(
+            text,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.danger,
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

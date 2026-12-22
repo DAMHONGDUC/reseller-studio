@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-import '../extensions/context_extensions.dart';
+import 'app_sheet.dart';
 
 /// Ask for one name, without leaving what the seller is doing.
 ///
@@ -32,10 +32,13 @@ class NamePromptSheet extends StatefulWidget {
     required String title,
     required String label,
     required String submitLabel,
-  }) => showSdBottomSheetV3<String>(
-    context: context,
-    builder: (BuildContext context) =>
-        NamePromptSheet(title: title, label: label, submitLabel: submitLabel),
+  }) => showSDSheet<String>(
+    context,
+    sheet: NamePromptSheet(
+      title: title,
+      label: label,
+      submitLabel: submitLabel,
+    ),
   );
 
   @override
@@ -61,26 +64,22 @@ class _NamePromptSheetState extends State<NamePromptSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SdBottomSheetV3(
+    return AppSheet(
       title: widget.title,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: widget.submitLabel,
+        onPressed: _name.text.trim().isEmpty ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdTextFieldV3(
+          SDTextField(
             label: widget.label,
             controller: _name,
             isRequired: true,
             textInputAction: TextInputAction.done,
             onChanged: (String _) => setState(() {}),
             onSubmitted: (String _) => _submit(),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: widget.submitLabel,
-            expand: true,
-            onPressed: _name.text.trim().isEmpty ? null : _submit,
           ),
         ],
       ),
