@@ -91,9 +91,9 @@ void main() {
     // judgement is the case it exists for.
     expect(written.totalCost, Money(2000, usd));
 
-    final List<Item> linked = (await itemsIn(
-      container,
-    )).where((Item item) => item.purchaseId == written.id).toList();
+    final List<Item> linked = (await itemsIn(container))
+        .where((Item item) => item.purchaseId == written.id)
+        .toList();
 
     expect(linked, hasLength(2));
     expect(container.read(intakeSessionControllerProvider).isFinished, isTrue);
@@ -118,9 +118,9 @@ void main() {
       Money(2500, usd),
     );
     expect(
-      (await itemsIn(
-        container,
-      )).firstWhere((Item i) => i.title == 'Scarf').purchasePrice,
+      (await itemsIn(container))
+          .firstWhere((Item i) => i.title == 'Scarf')
+          .purchasePrice,
       isNull,
     );
   });

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/scan_result_screen/scan_result_screen.dart';
@@ -25,20 +25,26 @@ void main() {
       routes: <RouteBase>[
         GoRoute(
           path: AppRoutes.scanner,
-          builder: (BuildContext context, GoRouterState state) =>
-              const ScannerScreen(),
+          builder: (BuildContext context, GoRouterState state) {
+            return const ScannerScreen();
+          },
         ),
         GoRoute(
           path: AppRoutes.scanResultPath,
-          builder: (BuildContext context, GoRouterState state) =>
-              ScanResultScreen(code: state.uri.queryParameters['code'] ?? ''),
+          builder: (BuildContext context, GoRouterState state) {
+            return ScanResultScreen(
+              code: state.uri.queryParameters['code'] ?? '',
+            );
+          },
         ),
         // Every other destination: a page that names where it is.
         GoRoute(
           path: '/:destination(.*)',
-          builder: (BuildContext context, GoRouterState state) => Scaffold(
-            body: Text(state.uri.toString(), style: const TextStyle()),
-          ),
+          builder: (BuildContext context, GoRouterState state) {
+            return Scaffold(
+              body: Text(state.uri.toString(), style: const TextStyle()),
+            );
+          },
         ),
       ],
     );

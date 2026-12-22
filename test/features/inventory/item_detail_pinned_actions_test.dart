@@ -3,7 +3,7 @@ import 'package:reseller_studio/core/widgets/app_pinned_action.dart';
 import 'package:reseller_studio/core/widgets/mark_sold_sheet.dart';
 import 'package:reseller_studio/core/widgets/price_entry_sheet.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -18,11 +18,11 @@ void main() {
     final Finder bar = find.byType(AppPinnedAction);
     final Finder sold = find.descendant(
       of: bar,
-      matching: find.widgetWithText(SdButtonV3, 'Mark as sold'),
+      matching: find.widgetWithText(SDButton, 'Mark as sold'),
     );
     final Finder reprice = find.descendant(
       of: bar,
-      matching: find.widgetWithText(SdButtonV3, 'Reprice'),
+      matching: find.widgetWithText(SDButton, 'Reprice'),
     );
 
     expect(sold, findsOneWidget);
@@ -36,14 +36,14 @@ void main() {
   ) async {
     await pumpScreen(tester, const ItemDetailScreen(itemId: 'itm-4'));
 
-    await tester.tap(find.widgetWithText(SdButtonV3, 'Mark as sold'));
+    await tester.tap(find.widgetWithText(SDButton, 'Mark as sold'));
     await tester.pumpAndSettle();
 
     expect(find.byType(MarkSoldSheet), findsOneWidget);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(SdButtonV3, 'Reprice'));
+    await tester.tap(find.widgetWithText(SDButton, 'Reprice'));
     await tester.pumpAndSettle();
 
     // `RepriceSheet` asks through the shared price prompt.
