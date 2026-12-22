@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/notifications/providers.dart';
 import '../constants/app_icon_constant.dart';
@@ -26,15 +26,13 @@ class NotificationBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final int unread = ref.watch(unreadNotificationCountProvider);
 
-    return SdAppBarActionButtonV3(
+    return SDRoundButton(
       icon: AppIconConstant.notifications,
-      tooltip: unread == 0
+      label: unread == 0
           ? context.l10n.notificationsTitle
           : context.l10n.notificationsUnread(unread),
-      // The dot's size and where it sits on the glyph's corner belong to the
-      // button — this widget only knows whether there is anything to mark.
-      dotColor: unread > 0 ? context.sdTheme3.danger : null,
-      onPressed: () {
+      badge: unread,
+      onTap: () {
         // A guest has an empty inbox by definition — the rows live under a
         // user document, written only by Cloud Functions, and there is no
         // account for one to belong to.

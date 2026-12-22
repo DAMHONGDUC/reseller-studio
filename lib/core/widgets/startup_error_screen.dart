@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../bootstrap/app_startup_failure.dart';
 import '../config/dev_flags.dart';
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import 'app_error_view.dart';
 
 /// What the seller sees instead of the app when a startup step failed in a way
 /// the app cannot open past.
@@ -24,10 +24,12 @@ class StartupErrorScreen extends StatelessWidget {
   final AppStartupFailure failure;
 
   @override
-  Widget build(BuildContext context) => SdErrorViewV3(
-    icon: AppIconConstant.error,
-    title: context.l10n.errorStartupTitle,
-    message: context.l10n.errorStartupMessage,
-    detail: DevFlags.isDebugOrProfile ? failure.detail : null,
-  );
+  Widget build(BuildContext context) {
+    return AppErrorView(
+      icon: AppIconConstant.error,
+      title: context.l10n.errorStartupTitle,
+      message: context.l10n.errorStartupMessage,
+      detail: DevFlags.isDebugOrProfile ? failure.detail : null,
+    );
+  }
 }

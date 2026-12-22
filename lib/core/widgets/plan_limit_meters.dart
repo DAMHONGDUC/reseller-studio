@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/subscription/domain/entities/plan_limits.dart';
 import '../../features/subscription/domain/enums/plan_allowance.dart';
 import '../../features/subscription/domain/enums/seller_plan.dart';
 import '../../features/subscription/providers.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 
 /// What the current plan still has room for — one meter per ceiling.
 ///
@@ -68,7 +70,7 @@ class PlanLimitMeters extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (int index = 0; index < capped.length; index++) ...<Widget>[
-          if (index > 0) SizedBox(height: SdContentPaddingV3.listItemGap),
+          if (index > 0) SizedBox(height: AppPadding.listItemGap),
           _PlanLimitMeter(
             allowance: capped[index],
             limit: capped[index].ceilingIn(limits)!,
@@ -92,11 +94,11 @@ class _PlanLimitMeter extends ConsumerWidget {
     final int used = ref.watch(countedAllowanceProvider(allowance));
     final SellerPlan plan = ref.watch(currentPlanProvider);
 
-    return SdFreeLimitProgressV3(
-      title: allowance.meterTitle(plan),
-      countLabel: allowance.countLabel(used: used, limit: limit),
-      used: used,
-      limit: limit,
+    return SDProgressRow(
+      label: allowance.meterTitle(plan),
+      value: allowance.countLabel(used: used, limit: limit),
+      fraction: used / limit,
+      tone: used >= limit ? context.palette.danger : null,
     );
   }
 }

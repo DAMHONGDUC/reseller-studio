@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../theme/app_radius.dart';
 
 /// The rows of choices inside a bottom sheet: one card, a rule between rows.
 ///
@@ -40,17 +42,17 @@ class AppSheetOptionList extends StatelessWidget {
       padding: EdgeInsets.zero,
       physics: isCapped ? null : const NeverScrollableScrollPhysics(),
       itemCount: itemCount,
-      separatorBuilder: (BuildContext context, int index) =>
-          const SdDividerV3(),
+      separatorBuilder: (BuildContext context, int index) {
+        return const SDDivider();
+      },
       itemBuilder: itemBuilder,
     );
 
     // The plain card layer: the modal already sits a step below it, and the
     // elevated one is the divider's own shade in dark, which hid every rule.
-    return SdCardV3(
-      padding: EdgeInsets.zero,
+    return SDCard(
       child: ClipRRect(
-        borderRadius: SdRadiusV3.cardAll,
+        borderRadius: AppRadius.cardAll,
         // Ink paints on the nearest Material; this one keeps a chosen row's
         // ground and its ripple inside the clipped corners.
         child: Material(
