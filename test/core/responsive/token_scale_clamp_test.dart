@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 /// The clamp, measured where it actually lands: on the tokens a widget reads.
 ///
-/// `SdScreenScale` has its own unit test in the design system, and it proves
+/// `SDScreenScale` has its own unit test in the design system, and it proves
 /// the arithmetic. This one proves the wiring — that the app hands
-/// `ScreenUtilInit` the clamped canvas, so `SdSpacingConstant` on a tablet
+/// `ScreenUtilInit` the clamped canvas, so `SDSpacingConstant` on a tablet
 /// resolves dimensions a seller can recognise instead of ones scaled up by
 /// the window.
 void main() {
@@ -29,20 +29,22 @@ void main() {
 
     await tester.pumpWidget(
       AppScreenUtil(
-        builder: (BuildContext context) => MaterialApp(
-          home: Builder(
-            builder: (BuildContext context) {
-              tokens = (
-                w: SdSpacingConstant.w16,
-                h: SdSpacingConstant.h16,
-                r: SdSpacingConstant.r44,
-                sp: SdSpacingConstant.sp14,
-              );
+        builder: (BuildContext context) {
+          return MaterialApp(
+            home: Builder(
+              builder: (BuildContext context) {
+                tokens = (
+                  w: SDSpacingConstant.w16,
+                  h: SDSpacingConstant.h16,
+                  r: SDSpacingConstant.r44,
+                  sp: SDSpacingConstant.sp14,
+                );
 
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
+                return const SizedBox.shrink();
+              },
+            ),
+          );
+        },
       ),
     );
 
@@ -66,7 +68,7 @@ void main() {
 
     testWidgets('a tablet renders one scale, on every ladder and either way '
         'up', (WidgetTester tester) async {
-      const double scale = SdScreenScale.maxScale;
+      const double scale = SDScreenScale.maxScale;
 
       // Both orientations: the height ceiling is a separate branch of the
       // same call, and it is the one a landscape window exercises — floored
@@ -95,7 +97,7 @@ void main() {
       // drawn value.
       final double unclamped = 16 * (1366 / AppScreenUtil.designSize.width);
 
-      expect(unclamped, greaterThan(16 * SdScreenScale.maxScale));
+      expect(unclamped, greaterThan(16 * SDScreenScale.maxScale));
     });
   });
 }

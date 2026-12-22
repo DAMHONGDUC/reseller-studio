@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/core/widgets/mark_sold_sheet.dart';
 import 'package:reseller_studio/core/widgets/sale_recorded_view.dart';
@@ -16,30 +16,33 @@ import '../../support/pump_app.dart';
 /// however the seller leaves (`MarkSoldSheet.show`).
 void main() {
   /// A button that opens the sheet for itm-4 and keeps what `show` returns.
-  Widget opener(void Function(bool?) onResult) => Consumer(
-    builder: (BuildContext context, WidgetRef ref, Widget? child) {
-      final Item? item = ref
-          .watch(itemsProvider)
-          .value
-          ?.where((Item i) => i.id == 'itm-4')
-          .firstOrNull;
+  Widget opener(void Function(bool?) onResult) {
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) {
+        final Item? item = ref
+            .watch(itemsProvider)
+            .value
+            ?.where((Item i) => i.id == 'itm-4')
+            .firstOrNull;
 
-      // Watched so a test can read the orders the sale wrote.
-      ref.watch(ordersProvider);
+        // Watched so a test can read the orders the sale wrote.
+        ref.watch(ordersProvider);
 
-      return Scaffold(
-        body: Center(
-          child: TextButton(
-            onPressed: item == null
-                ? null
-                : () async =>
-                      onResult(await MarkSoldSheet.show(context, <Item>[item])),
-            child: const Text('open'),
+        return Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: item == null
+                  ? null
+                  : () async => onResult(
+                      await MarkSoldSheet.show(context, <Item>[item]),
+                    ),
+              child: const Text('open'),
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
+  }
 
   Future<void> recordSale(WidgetTester tester) async {
     await tester.tap(find.text('open'));

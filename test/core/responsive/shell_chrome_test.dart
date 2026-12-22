@@ -1,10 +1,13 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/local/guest_workspace_service.dart';
 import 'package:reseller_studio/core/local/local_database.dart';
 import 'package:reseller_studio/core/local/local_providers.dart';
@@ -18,10 +21,12 @@ import 'package:reseller_studio/features/inventory/domain/entities/item_category
 import 'package:reseller_studio/features/marketplaces/domain/entities/marketplace.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
+
 // `Override` is not in the main entrypoint's `show` list; `misc.dart` is
 // where hooks_riverpod exports it.
 
+import '../../support/nav_finder.dart';
 import '../../support/pump_app.dart';
 
 /// Which chrome the shell builds at each width.
@@ -84,16 +89,18 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: AppScreenUtil(
-          builder: (BuildContext context) => MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-            localizationsDelegates: const <LocalizationsDelegate<Object>>[
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-          ),
+          builder: (BuildContext context) {
+            return MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: router,
+              localizationsDelegates: const <LocalizationsDelegate<Object>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -106,9 +113,9 @@ void main() {
   testWidgets('a phone gets the floating pill', (WidgetTester tester) async {
     await pumpShell(tester, TestSurface.phone);
 
-    expect(find.byType(SdGlassNavBarV3), findsOneWidget);
-    expect(find.byType(SdNavPanelV3), findsNothing);
-    expect(find.byKey(SdNavPanelToggleV3.toggleKey), findsNothing);
+    expect(find.byType(SDGlassTabBar), findsOneWidget);
+    expect(find.byType(SDNavPanel), findsNothing);
+    expect(NavFinder.toggle, findsNothing);
   });
 
   testWidgets('a tablet stands the nav up, either way it is held', (
@@ -120,8 +127,8 @@ void main() {
     ]) {
       await pumpShell(tester, tablet);
 
-      expect(find.byType(SdNavPanelV3), findsOneWidget, reason: '$tablet');
-      expect(find.byType(SdGlassNavBarV3), findsNothing, reason: '$tablet');
+      expect(find.byType(SDNavPanel), findsOneWidget, reason: '$tablet');
+      expect(find.byType(SDGlassTabBar), findsNothing, reason: '$tablet');
     }
   });
 
@@ -137,22 +144,14 @@ void main() {
     ];
 
     for (final (Size surface, Type chrome) in <(Size, Type)>[
-      (TestSurface.phone, SdGlassNavBarV3),
-      (TestSurface.tabletLandscape, SdNavPanelV3),
+      (TestSurface.phone, SDGlassTabBar),
+      (TestSurface.tabletLandscape, SDNavPanel),
     ]) {
       await pumpShell(tester, surface);
 
-      // Read off the cells rather than the screen: a screen may carry the
-      // same word in its own title, and what is under test is the nav.
-      final List<String> labels = tester
-          .widgetList<SdNavCellV3>(
-            find.descendant(
-              of: find.byType(chrome),
-              matching: find.byType(SdNavCellV3),
-            ),
-          )
-          .map((SdNavCellV3 cell) => cell.destination.label)
-          .toList();
+      // Read off the nav rather than the screen: a screen may carry the same
+      // word in its own title.
+      final List<String> labels = NavFinder.labels(tester, chrome);
 
       expect(labels, tabs, reason: '$chrome at $surface');
     }
@@ -161,26 +160,21 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpShell(tester, TestSurface.tabletPortrait);
-    await tester.tap(
-      find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is SdNavCellV3 && widget.destination.label == 'More',
-      ),
-    );
+    await tester.tap(NavFinder.tab(SDNavPanel, 'More'));
     await tester.pumpAndSettle();
 
     final Element more = tester.element(find.text('Sourcing').first);
     for (final bool expanded in <bool>[false, true, false]) {
-      await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+      await tester.tap(NavFinder.toggle);
       await tester.pumpAndSettle();
-      final SdNavPanelV3 panel = tester.widget(find.byType(SdNavPanelV3));
-      expect(panel.isExpanded, expanded);
-      expect(panel.selectedIndex, 4);
+      final SDNavPanel panel = tester.widget(find.byType(SDNavPanel));
+      expect(panel.expanded, expanded);
+      expect(panel.selected, 4);
       expect(tester.element(find.text('Sourcing').first), same(more));
-      expect(find.byType(SdNavCellV3), findsNWidgets(expanded ? 5 : 0));
+      expect(NavFinder.tabs(SDNavPanel), findsNWidgets(expanded ? 5 : 0));
       expect(tester.takeException(), isNull);
     }
-    await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+    await tester.tap(NavFinder.toggle);
     await tester.pumpAndSettle();
     for (final (int index, String label) in <(int, String)>[
       (0, 'Home'),
@@ -189,19 +183,14 @@ void main() {
       (3, 'Analytics'),
       (4, 'More'),
     ]) {
-      await tester.tap(
-        find.byWidgetPredicate(
-          (Widget widget) =>
-              widget is SdNavCellV3 && widget.destination.label == label,
-        ),
-      );
+      await tester.tap(NavFinder.tab(SDNavPanel, label));
       await tester.pumpAndSettle();
       expect(
-        tester.widget<SdNavPanelV3>(find.byType(SdNavPanelV3)).selectedIndex,
+        tester.widget<SDNavPanel>(find.byType(SDNavPanel)).selected,
         index,
       );
       expect(
-        tester.widget<SdNavPanelV3>(find.byType(SdNavPanelV3)).isExpanded,
+        tester.widget<SDNavPanel>(find.byType(SDNavPanel)).expanded,
         isTrue,
       );
     }
