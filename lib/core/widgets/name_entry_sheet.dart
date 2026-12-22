@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../extensions/context_extensions.dart';
+import 'app_sheet.dart';
 
 /// A sheet that asks for one short string and hands it back.
 ///
@@ -39,9 +40,9 @@ class NameEntrySheet extends StatefulWidget {
     String? initialValue,
     String? hint,
     String? confirmLabel,
-  }) => showSdBottomSheetV3<String>(
-    context: context,
-    builder: (BuildContext context) => NameEntrySheet(
+  }) => showSDSheet<String>(
+    context,
+    sheet: NameEntrySheet(
       title: title,
       label: label,
       initialValue: initialValue,
@@ -69,7 +70,10 @@ class _NameEntrySheetState extends State<NameEntrySheet> {
     final String value = _controller.text.trim();
 
     if (value.isEmpty) {
-      SdSnackBarUtilsV3.error(context, context.l10n.commonNameRequired);
+      SDNotice(
+        message: context.l10n.commonNameRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -78,27 +82,25 @@ class _NameEntrySheetState extends State<NameEntrySheet> {
   }
 
   @override
-  Widget build(BuildContext context) => SdBottomSheetV3(
-    title: widget.title,
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        SdTextFieldV3(
-          label: widget.label,
-          controller: _controller,
-          hint: widget.hint,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submit(),
-        ),
-        SizedBox(height: SdSpacingConstant.h24),
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          label: widget.confirmLabel ?? context.l10n.actionSave,
-          expand: true,
-          onPressed: _submit,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: widget.title,
+      action: SDButton(
+        label: widget.confirmLabel ?? context.l10n.actionSave,
+        onPressed: _submit,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SDTextField(
+            label: widget.label,
+            controller: _controller,
+            hint: widget.hint,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../theme/app_theme_context.dart';
 import 'app_row_chevron.dart';
 
 /// An icon-only control at the end of a row — the item card's actions dots, a
@@ -32,42 +33,43 @@ class AppRowIconButton extends StatelessWidget {
 
   final VoidCallback onPressed;
 
-  /// Overrides `SdThemeV3.textSecondary` — for a verb that carries a colour
+  /// Overrides `AppPalette.muted` — for a verb that carries a colour
   /// of its own, a destructive one above all.
   final Color? tint;
 
   /// The touch target, which is what Apple asks for and not what the button
   /// occupies in a row.
-  static double get target => SdSpacingConstant.r44;
+  static double get target => SDSpacingConstant.r44;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: SizedBox(
-      width: AppRowChevron.size,
-      height: AppRowChevron.size,
-      child: OverflowBox(
-        maxWidth: target,
-        maxHeight: target,
-        child: InkResponse(
-          onTap: onPressed,
-          radius: target / 2,
-          containedInkWell: true,
-          highlightShape: BoxShape.circle,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: target,
-            child: Center(
-              child: SdIconV3(
-                icon,
-                size: AppRowChevron.size,
-                color: tint ?? context.sdTheme3.textSecondary,
-                semanticLabel: tooltip,
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: AppRowChevron.size,
+        height: AppRowChevron.size,
+        child: OverflowBox(
+          maxWidth: target,
+          maxHeight: target,
+          child: InkResponse(
+            onTap: onPressed,
+            radius: target / 2,
+            containedInkWell: true,
+            highlightShape: BoxShape.circle,
+            customBorder: const CircleBorder(),
+            child: SizedBox.square(
+              dimension: target,
+              child: Center(
+                child: SDIcon(
+                  icon,
+                  color: tint ?? context.palette.muted,
+                  semanticLabel: tooltip,
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

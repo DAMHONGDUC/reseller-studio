@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../theme/app_padding.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_theme_context.dart';
 import 'app_row_chevron.dart';
 
 /// The row every list of records in this app is made of.
@@ -59,19 +62,19 @@ class AppListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color tint = iconTint ?? context.colorScheme3.primary;
+    final Color tint = iconTint ?? context.palette.primary;
 
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
-      borderRadius: SdRadiusV3.cardAll,
+      borderRadius: AppRadius.cardAll,
       child: Padding(
-        padding: SdContentPaddingV3.row,
+        padding: AppPadding.row,
         child: Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              SdIconTileV3(icon: icon!, tint: tint),
-              SizedBox(width: SdSpacingConstant.w12),
+              SDRoundIcon(icon!, color: tint),
+              SizedBox(width: SDSpacingConstant.w12),
             ],
             Expanded(
               child: Column(
@@ -79,17 +82,17 @@ class AppListRow extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     title,
-                    style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (subtitle != null) ...<Widget>[
-                    SizedBox(height: SdSpacingConstant.h2),
+                    SizedBox(height: SDSpacingConstant.h2),
                     Text(
                       subtitle!,
-                      style: context.textTheme3.bodySmall!.faint3(context),
+                      style: context.textTheme.bodySmall!.faint(context),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -102,8 +105,8 @@ class AppListRow extends StatelessWidget {
             else if (trailingText != null)
               Text(
                 trailingText!,
-                style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+                style: context.textTheme.bodyMedium!.tabular.copyWith(
+                  color: context.palette.ink,
                 ),
               )
             else if (showChevron && onTap != null)
@@ -124,22 +127,23 @@ class AppListCard extends StatelessWidget {
 
   final List<Widget> children;
 
-  /// Tints the edge, forwarded to `SdCardV3`. Its rule applies unchanged:
+  /// Tints the edge, forwarded to `SDCard`. Its rule applies unchanged:
   /// colour is never the only signal, so a tinted card always carries a label
   /// saying the same thing.
   final Color? borderColor;
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    padding: EdgeInsets.zero,
-    borderColor: borderColor,
-    child: Column(
-      children: <Widget>[
-        for (int i = 0; i < children.length; i++) ...<Widget>[
-          children[i],
-          if (i != children.length - 1) const SdDividerV3(),
+  Widget build(BuildContext context) {
+    return SDCard(
+      outline: borderColor,
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < children.length; i++) ...<Widget>[
+            children[i],
+            if (i != children.length - 1) const SDDivider(),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
