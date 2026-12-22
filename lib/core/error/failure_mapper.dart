@@ -39,7 +39,7 @@ final class FailureMapper {
     } catch (error, stackTrace) {
       final AppFailure failure = map(error);
 
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.failure,
         'Failed to $operation',
         error: error,
