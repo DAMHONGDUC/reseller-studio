@@ -1,15 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../workspace/providers.dart';
 import '../../../domain/entities/app_notification.dart';
 import '../../../domain/enums/notification_type.dart';
@@ -44,10 +47,10 @@ class NotificationsScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -57,42 +60,44 @@ class NotificationsScreen extends ConsumerWidget {
         ref.watch(notificationsProvider).value ?? const <AppNotification>[];
     final int unread = ref.watch(unreadNotificationCountProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.notificationsTitle,
         actions: <Widget>[
           // Only while there is something to clear. A control that does
           // nothing is worse than no control.
           if (unread > 0)
-            SdAppBarActionButtonV3(
+            SDRoundButton(
               icon: AppIconConstant.markEmailRead,
-              tooltip: context.l10n.notificationsMarkAllRead,
-              onPressed: () => _markAllRead(context, ref, notifications),
+              label: context.l10n.notificationsMarkAllRead,
+              onTap: () => _markAllRead(context, ref, notifications),
             ),
           // Where a seller looks the moment a reminder annoys them, which is
           // the moment they would otherwise reach for the OS switch and lose
           // every other reminder with it.
-          SdAppBarActionButtonV3(
+          SDRoundButton(
             icon: AppIconConstant.tune,
-            tooltip: context.l10n.notificationSettingsTitle,
-            onPressed: () => context.push(AppRoutes.notificationSettings),
+            label: context.l10n.notificationSettingsTitle,
+            onTap: () => context.push(AppRoutes.notificationSettings),
           ),
-          SizedBox(width: SdSpacingConstant.w8),
         ],
       ),
       body: notifications.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.notifications,
               title: context.l10n.notificationsEmptyTitle,
-              message: context.l10n.notificationsEmptyMessage,
+              kind: SDEmptyKind.page,
+              body: context.l10n.notificationsEmptyMessage,
             )
           : ListView.separated(
-              padding: SdContentPaddingV3.fullBleed(context),
+              padding: AppPadding.fullBleed(context),
               itemCount: notifications.length,
-              separatorBuilder: (BuildContext context, int _) =>
-                  const SdDividerV3(),
-              itemBuilder: (BuildContext context, int index) =>
-                  _NotificationRow(notification: notifications[index]),
+              separatorBuilder: (BuildContext context, int _) {
+                return const SDDivider();
+              },
+              itemBuilder: (BuildContext context, int index) {
+                return _NotificationRow(notification: notifications[index]);
+              },
             ),
     );
   }
