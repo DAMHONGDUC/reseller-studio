@@ -149,7 +149,7 @@ class OrderDetailEditController extends Notifier<OrderDetailEditState> {
     if (state.isSaving) return;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.order,
       'Save order section',
       <String, Object>{'orderId': orderId, 'section': section.name},
@@ -162,7 +162,7 @@ class OrderDetailEditController extends Notifier<OrderDetailEditState> {
           .first;
 
       if (current == null) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.order,
           'Order section save found no record',
           <String, Object>{'orderId': orderId, 'section': section.name},
@@ -175,7 +175,7 @@ class OrderDetailEditController extends Notifier<OrderDetailEditState> {
 
       await ref.read(orderRepositoryProvider).save(apply(current));
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.order,
         'Order section saved',
         <String, Object>{'orderId': orderId, 'section': section.name},
@@ -183,7 +183,7 @@ class OrderDetailEditController extends Notifier<OrderDetailEditState> {
 
       state = const OrderDetailEditState();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Order section failed to save',
         error: error,

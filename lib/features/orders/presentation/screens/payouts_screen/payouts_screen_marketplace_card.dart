@@ -16,65 +16,65 @@ class _MarketplaceCard extends StatelessWidget {
   final MarketplacePayout row;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      SdSectionHeaderV3(
-        title: row.marketplaceName,
-        leading: AppMarketplaceDot(marketplaceId: row.marketplaceId),
-        subtitle: row.awaiting.isEmpty
-            ? null
-            : context.l10n.payoutsAwaitingCount(row.awaiting.length),
-        first: true,
-      ),
-      Row(
-        children: <Widget>[
-          Expanded(
-            child: SdStatTileV3(
-              label: context.l10n.payoutsAwaiting,
-              value: context.money(row.awaitingTotal),
-              caption: context.l10n.payoutsOrdersAwaiting(row.awaiting.length),
-              icon: AppIconConstant.hourglassTop,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSectionHeader(
+          title: row.marketplaceName,
+          leading: AppMarketplaceDot(marketplaceId: row.marketplaceId),
+          subtitle: row.awaiting.isEmpty
+              ? null
+              : context.l10n.payoutsAwaitingCount(row.awaiting.length),
+          first: true,
+        ),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: SDStatTile(
+                label: context.l10n.payoutsAwaiting,
+                value: context.money(row.awaitingTotal),
+                caption: context.l10n.payoutsOrdersAwaiting(
+                  row.awaiting.length,
+                ),
+                icon: AppIconConstant.hourglassTop,
+              ),
             ),
-          ),
-          SizedBox(width: SdSpacingConstant.w12),
-          Expanded(
-            child: SdStatTileV3(
-              label: context.l10n.payoutsSettled,
-              value: context.money(row.settledTotal),
-              caption: '${row.settled.length}',
-              icon: AppIconConstant.accountBalanceWallet,
+            SizedBox(width: SDSpacingConstant.w12),
+            Expanded(
+              child: SDStatTile(
+                label: context.l10n.payoutsSettled,
+                value: context.money(row.settledTotal),
+                caption: '${row.settled.length}',
+                icon: AppIconConstant.accountBalanceWallet,
+              ),
             ),
+          ],
+        ),
+        if (row.awaiting.isNotEmpty) ...<Widget>[
+          SizedBox(height: SDSpacingConstant.h12),
+          AppListCard(
+            children: row.awaiting.map((Order order) {
+              return AppListRow(
+                title: order.lines.isEmpty ? order.id : order.lines.first.title,
+                subtitle: context.l10n.payoutsOrderedOn(
+                  DateTimeUtils.mediumDate(
+                    order.orderedAt,
+                    locale: context.localeTag,
+                  ),
+                ),
+                icon: AppIconConstant.receiptLong,
+                trailingText: context.money(
+                  PayoutReconciliation.expected(order),
+                ),
+                showChevron: false,
+                onTap: () => SettleOrderSheet.show(context, order),
+              );
+            }).toList(),
           ),
         ],
-      ),
-      if (row.awaiting.isNotEmpty) ...<Widget>[
-        SizedBox(height: SdSpacingConstant.h12),
-        AppListCard(
-          children: row.awaiting
-              .map(
-                (Order order) => AppListRow(
-                  title: order.lines.isEmpty
-                      ? order.id
-                      : order.lines.first.title,
-                  subtitle: context.l10n.payoutsOrderedOn(
-                    DateTimeUtils.mediumDate(
-                      order.orderedAt,
-                      locale: context.localeTag,
-                    ),
-                  ),
-                  icon: AppIconConstant.receiptLong,
-                  trailingText: context.money(
-                    PayoutReconciliation.expected(order),
-                  ),
-                  showChevron: false,
-                  onTap: () => SettleOrderSheet.show(context, order),
-                ),
-              )
-              .toList(),
-        ),
+        SizedBox(height: AppPadding.sectionGap),
       ],
-      SizedBox(height: SdContentPaddingV3.sectionGap),
-    ],
-  );
+    );
+  }
 }
