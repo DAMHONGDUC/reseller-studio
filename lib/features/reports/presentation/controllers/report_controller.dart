@@ -65,7 +65,7 @@ class ReportController extends Notifier<bool> {
   /// would mean managing an export folder nobody asked for.
   Future<void> export(ReportKind kind) async {
     state = true;
-    SdLogger.action(LogTagConstant.report, 'Export report', <String, Object>{
+    SDLogger.action(LogTagConstant.report, 'Export report', <String, Object>{
       'kind': kind.name,
     });
     AppAnalytics.instance.reportExported(kind: kind.name);
@@ -96,12 +96,12 @@ class ReportController extends Notifier<bool> {
         ),
       );
 
-      SdLogger.info(LogTagConstant.report, 'Report exported', <String, Object>{
+      SDLogger.info(LogTagConstant.report, 'Report exported', <String, Object>{
         'kind': kind.name,
         'bytes': csv.length,
       });
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.report,
         'Failed to export report',
         error: error,
@@ -138,7 +138,7 @@ class ReportController extends Notifier<bool> {
     final String workspace = ref.read(currentWorkspaceProvider)?.name ?? '';
 
     state = true;
-    SdLogger.action(LogTagConstant.report, 'Export tax pack', <String, Object>{
+    SDLogger.action(LogTagConstant.report, 'Export tax pack', <String, Object>{
       'year': year.label,
       'jurisdiction': year.jurisdiction.name,
       'checkedOrders': gaps.checkedOrders,
@@ -178,13 +178,13 @@ class ReportController extends Notifier<bool> {
         ),
       );
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.report,
         'Tax pack exported',
         <String, Object>{'year': year.label, 'files': files.length},
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.report,
         'Failed to export tax pack',
         error: error,
