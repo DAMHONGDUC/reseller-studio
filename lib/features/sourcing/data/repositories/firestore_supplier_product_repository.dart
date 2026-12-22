@@ -29,7 +29,7 @@ class FirestoreSupplierProductRepository implements SupplierProductRepository {
         await _context.collections.supplierProducts
             .doc(product.id)
             .set(_toMap(product), SetOptions(merge: true));
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.dropship,
           'Supplier product saved',
           <String, Object>{
@@ -57,7 +57,7 @@ class FirestoreSupplierProductRepository implements SupplierProductRepository {
           );
         }
         await batch.commit();
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.dropship,
           'Supplier products saved in bulk',
           <String, Object>{'count': products.length},
@@ -74,7 +74,7 @@ class FirestoreSupplierProductRepository implements SupplierProductRepository {
           },
           SetOptions(merge: true),
         );
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.dropship,
           'Supplier product deleted',
           <String, Object>{'productId': productId},

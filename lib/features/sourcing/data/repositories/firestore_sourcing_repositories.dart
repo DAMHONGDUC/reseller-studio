@@ -51,7 +51,7 @@ class FirestoreSourceRepository implements SourceRepository {
               SetOptions(merge: true),
             );
 
-        SdLogger.info(LogTagConstant.sourcing, 'Source saved', <String, Object>{
+        SDLogger.info(LogTagConstant.sourcing, 'Source saved', <String, Object>{
           'sourceId': source.id,
         });
       });
@@ -66,7 +66,7 @@ class FirestoreSourceRepository implements SourceRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.sourcing,
           'Source soft-deleted',
           <String, Object>{'sourceId': id},
@@ -123,7 +123,7 @@ class FirestorePurchaseRepository implements PurchaseRepository {
             SetOptions(merge: true),
           );
 
-      SdLogger.info(LogTagConstant.sourcing, 'Purchase saved', <String, Object>{
+      SDLogger.info(LogTagConstant.sourcing, 'Purchase saved', <String, Object>{
         'purchaseId': purchase.id,
         'itemCount': purchase.itemCount,
       });
@@ -138,7 +138,7 @@ class FirestorePurchaseRepository implements PurchaseRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.sourcing,
           'Purchase soft-deleted',
           <String, Object>{'purchaseId': id},
