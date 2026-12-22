@@ -42,7 +42,7 @@ class SupplierProductController extends Notifier<bool> {
   /// the item's id. Only a title is set on the item (hard rule 2) — the
   /// price is entered where every price is, on the cross-list screen.
   Future<String> listIt(SupplierProduct product) async {
-    final String itemId = SdId.unique();
+    final String itemId = SDId.unique();
 
     await _run(
       'List supplier product',
@@ -104,11 +104,10 @@ class SupplierProductController extends Notifier<bool> {
           p.copyWith(rank: p.rank + 1),
     ];
 
-    return _run(
-      'Make supplier primary',
-      <String, Object>{'productId': product.id, 'moved': reranked.length},
-      () => ref.read(supplierProductRepositoryProvider).saveAll(reranked),
-    );
+    return _run('Make supplier primary', <String, Object>{
+      'productId': product.id,
+      'moved': reranked.length,
+    }, () => ref.read(supplierProductRepositoryProvider).saveAll(reranked));
   }
 
   Future<void> _run(
@@ -116,13 +115,13 @@ class SupplierProductController extends Notifier<bool> {
     Map<String, Object> data,
     Future<void> Function() write,
   ) async {
-    SdLogger.action(LogTagConstant.dropship, describe, data);
+    SDLogger.action(LogTagConstant.dropship, describe, data);
     state = true;
 
     try {
       await write();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dropship,
         'Failed to ${describe.toLowerCase()}',
         error: error,

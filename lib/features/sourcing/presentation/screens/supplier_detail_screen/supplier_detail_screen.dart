@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../domain/entities/source.dart';
 import '../../../domain/entities/supplier_product.dart';
@@ -33,25 +35,23 @@ class SupplierDetailScreen extends ConsumerWidget {
     );
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(title: supplier?.name ?? context.l10n.suppliersTitle),
+      appBar: AppHeader(title: supplier?.name ?? context.l10n.suppliersTitle),
       addLabel: context.l10n.supplierProductAdd,
       onAdd: () => context.push(AppRoutes.addSupplierProduct(sourceId)),
       body: products.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.addBox,
               title: context.l10n.supplierProductsEmptyTitle,
-              message: context.l10n.supplierProductsEmptyBody,
-              action: SdButtonV3(
-                variant: SdButtonVariantV3.primary,
-                label: context.l10n.supplierProductAdd,
-                onPressed: () =>
-                    context.push(AppRoutes.addSupplierProduct(sourceId)),
-              ),
+              kind: SDEmptyKind.page,
+              body: context.l10n.supplierProductsEmptyBody,
+              actionLabel: context.l10n.supplierProductAdd,
+              onAction: () =>
+                  context.push(AppRoutes.addSupplierProduct(sourceId)),
             )
           : ListView(
               padding: AppAddFabScaffold.listPadding(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 AppListCard(
                   children: <Widget>[
                     for (final SupplierProduct product in products)
