@@ -80,7 +80,7 @@ class InventoryCriteriaController extends Notifier<ItemFilterCriteria> {
   /// sheet on every chip and a seller trying two combinations had already
   /// changed the screen twice.
   void apply(ItemFilterCriteria pending) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.item,
       'Apply inventory filters',
       <String, Object?>{'groups': pending.activeCount},
@@ -94,7 +94,7 @@ class InventoryCriteriaController extends Notifier<ItemFilterCriteria> {
   /// The search box is deliberately left alone: it is visible on the screen
   /// with its own clear button, and it is not counted as a filter either.
   void reset() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.item,
       'Reset inventory filters',
       <String, Object?>{'groups': state.activeCount},
