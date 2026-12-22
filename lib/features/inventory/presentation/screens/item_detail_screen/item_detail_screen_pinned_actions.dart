@@ -12,16 +12,17 @@ class _PinnedActions extends ConsumerWidget {
   final Item item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppPinnedAction(
-    label: context.l10n.itemActionMarkSold,
-    icon: AppIconConstant.payments,
-    onPressed: () => ItemQuickActions.markSold(context, ref, item),
-    secondary: SdButtonV3(
-      variant: SdButtonVariantV3.outlined,
-      label: context.l10n.itemActionReprice,
-      icon: AppIconConstant.priceChange,
-      expand: true,
-      onPressed: () => ItemQuickActions.reprice(context, ref, item),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppPinnedAction(
+      label: context.l10n.itemActionMarkSold,
+      icon: AppIconConstant.payments,
+      onPressed: () => ItemQuickActions.markSold(context, ref, item),
+      secondary: SDButton(
+        label: context.l10n.itemActionReprice,
+        icon: AppIconConstant.priceChange,
+        variant: SDButtonVariant.secondary,
+        onPressed: () => ItemQuickActions.reprice(context, ref, item),
+      ),
+    );
+  }
 }
