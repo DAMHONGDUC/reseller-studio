@@ -27,12 +27,13 @@ void main() {
   });
 
   test('lifetime sits last and never takes the recommendation', () {
-    final List<PlanOffering> ordered =
-        PlanOfferingCatalogue.ordered(<PlanOffering>[
-          offering(BillingPeriod.lifetime),
-          offering(BillingPeriod.monthly),
-          offering(BillingPeriod.yearly),
-        ]);
+    final List<PlanOffering> ordered = PlanOfferingCatalogue.ordered(
+      <PlanOffering>[
+        offering(BillingPeriod.lifetime),
+        offering(BillingPeriod.monthly),
+        offering(BillingPeriod.yearly),
+      ],
+    );
 
     expect(ordered.map((PlanOffering row) => row.period), <BillingPeriod>[
       BillingPeriod.yearly,
@@ -43,11 +44,12 @@ void main() {
   });
 
   test('a period sold twice renders once', () {
-    final List<PlanOffering> ordered =
-        PlanOfferingCatalogue.ordered(<PlanOffering>[
-          offering(BillingPeriod.yearly, id: 'first'),
-          offering(BillingPeriod.yearly, id: 'second'),
-        ]);
+    final List<PlanOffering> ordered = PlanOfferingCatalogue.ordered(
+      <PlanOffering>[
+        offering(BillingPeriod.yearly, id: 'first'),
+        offering(BillingPeriod.yearly, id: 'second'),
+      ],
+    );
 
     expect(ordered, hasLength(1));
     expect(ordered.single.productId, 'first');
