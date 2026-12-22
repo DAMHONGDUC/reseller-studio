@@ -3,21 +3,21 @@ import 'package:system_design_core/common.dart';
 
 import 'crashlytics_test_exception.dart';
 
-/// The Crashlytics half of [SdCrashReporter], and the app's only contact with
+/// The Crashlytics half of [SDCrashReporter], and the app's only contact with
 /// the Crashlytics SDK.
 ///
 /// The contract and the no-op live in `system_design` so any app can log
 /// without owning a vendor; this file is what makes the reports actually go
-/// somewhere, and `AppBootstrap` hands it over with `SdCrashReporter.attach`
+/// somewhere, and `AppBootstrap` hands it over with `SDCrashReporter.attach`
 /// once Firebase is up. Swapping vendors is this file and that one line.
-final class FirebaseCrashReporter implements SdCrashReporter {
+final class FirebaseCrashReporter implements SDCrashReporter {
   const FirebaseCrashReporter(this._crashlytics);
 
   final FirebaseCrashlytics _crashlytics;
 
   /// The reporter `AppBootstrap` attached, or null in a build with no Firebase.
   static FirebaseCrashReporter? get attached {
-    final SdCrashReporter reporter = SdCrashReporter.instance;
+    final SDCrashReporter reporter = SDCrashReporter.instance;
 
     return reporter is FirebaseCrashReporter ? reporter : null;
   }
