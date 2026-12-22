@@ -14,39 +14,28 @@ Explains the opaque-app-bar rule in `DESIGN_SYSTEM.md`.
 
 A blur there costs a shader pass on every scroll frame of a list that can run to thousands of rows; the tab bar is a fixed strip whose cost does not grow with content.
 
-## Reseller Studio pays for v2's dependencies, and one warns on every Android build
+## The app moved off the kit's v3
 
-Explains why the `Compiled to invalid SkSL` warning is not to be fixed. Referenced from `DESIGN_SYSTEM.md`.
+Owner's call: one UI version per project type, Flutter's based on Penny's. Explains why sizes and radii changed at once.
 
-The package declares `liquid_glass_renderer`, `fl_chart` and `auto_size_text` for the whole package, not per generation, so this app resolves them though **no file under `lib/` imports liquid glass** — it belongs to v2's frosted chrome, which v3 deliberately lacks.
+| Before (v3) | Now |
+|---|---|
+| Text and link buttons | Secondary, outlined |
+| Tab icon fills in when selected | Changes colour, on a lens |
+| Paywall and filter sheets at a share of their own | `SDSheet.maxHeightFactor` for all |
+| Message below the app bar | From the top, over the bar, taps pass through |
+| Heading flush with its card | One step in, for the card's round corner |
 
-- The visible cost: `flutter build apk` prints `Compiled to invalid SkSL` for `liquid_glass_geometry_blended.frag`. **Non-fatal — the APK builds** — and not a bug in this app.
-- Do not fix it by dropping the dependency from the package's `pubspec.yaml`: that breaks BaroEase, which renders those widgets.
-- The real fix, if the noise ever justifies it, is splitting dependencies per generation, which pub cannot do in one package — it would take a second package. Not worth it for a warning. Revisit only if it becomes a build failure.
+## The app keeps its own chrome
 
-## v3 keeps its own chrome — two v2 patterns are deliberately not ported
-
-Owner's call. Explains "What v3 deliberately does NOT have" in `DESIGN_SYSTEM.md`, so the next session does not read the gap as an oversight and "finish the port".
-
-The spacing rulebook (`SdContentPaddingV2`) **was** ported in full. Two neighbouring v2 patterns were not; this is the standing answer:
-
-- **`SdCollapsingFilterScaffoldV2` + `SdPinnedFilterBarV2`.** v2 lifts the whole filter row *into the app bar* as the list scrolls. v3 does not — the recorded owner's rule: a filter strip is never part of the app bar; it is its own body widget with the body's background. **Since then:** the strip *pins* below the chrome instead of scrolling away, because chips a seller cannot reach 300 rows down are chips they scroll back up for. Pinned below is not lifted inside — v2's component is still not what v3 wants, and v3 pins with a plain `SliverPersistentHeader` it owns.
-- **`SdContentPaddingV3.belowPinnedFilterBar`.** Follows from the above: it is `appBarInset` plus the strip's height, the first term is zero under an opaque bar, and nothing pins a strip over a list anyway.
-- **`SdFloatingBarScopeV2`.** This one *was* ported — the exception that proves the rest are deliberate. See below.
-- **Two kinds of search entry, on purpose.** Inventory and Orders use `SdSearchHeaderV3`, whose field docks into the title row on scroll. The Search screen builds a plain `autofocus` field with no collapse: that screen exists to be typed into at once, and collapsing chrome buys nothing when the list starts empty.
-
-## The floating-bar scope was ported, and v3 asks a different question
-
-Owner approved the new component. `SdFloatingBarScopeV3` exists because lacking it cost a real bug: a snackbar draws into the root overlay, above the whole app, so nothing in its build can tell the glass nav bar is below. On all five tab screens the card sat at `detailBottom`, its lower edge well inside `floatingBarInset` — the bar's band.
-
-- **v3's scope returns a bool where v2's returns a double.** `insetOf` fit v2, whose snackbar host does its own bottom arithmetic from `safe.bottom`. v3 already has `SdContentPaddingV3.bottom(floatingNav: …)` — the call every tab screen makes for its last row — so the host asks `hasBarBelow` and passes the answer there, and a message rests exactly where its content does. One rulebook, no second copy of the arithmetic to drift.
-- Both generations read the **caller's** context, not the entry's builder — not a style choice: the root overlay sits above the shell, so a scope inside it is invisible from there and every message would read "no bar".
+- **A filter strip never joins the app bar**: it is its own body widget, with the body's gutter.
+- **Two kinds of search, on purpose.** Inventory and Orders dock their box into the title row on scroll; the Search screen opens focused and does not collapse, for it exists to be typed into at once.
 
 ## Two sibling-app rules Reseller Studio deliberately inverts
 
 These files were ported from BaroEase's rulebook. Most of it transfers unchanged. Two rules do not, and both would look like bugs to anyone reading that rulebook beside this code — so the answer is recorded here, not re-argued.
 
-- **"No FAB on a screen with the floating nav" — inverted.** There, the pill overlays content and eats the tap, so each tab puts its primary action in the app bar. Here the opposite is an owner's rule: **every screen that creates something uses the same `+` `SdFabV3`**, tab screens included, and `AppAddFabScaffold` lifts it clear by `floatingBarInset` so the glass never covers it. The reason is the product's, not the layout's — a seller adds inventory dozens of times a day, and a create action hidden behind a 24pt corner glyph is one they stop using. BaroEase's screens create occasionally; Inventory exists to.
+- **"No FAB on a screen with the floating nav" — inverted.** There, the pill overlays content and eats the tap, so each tab puts its primary action in the app bar. Here the opposite is an owner's rule: **every screen that creates something uses the same `+` `SDFloatingButton`**, tab screens included, and `AppAddFabScaffold` lifts it clear by `floatingBarInset` so the glass never covers it. The reason is the product's, not the layout's — a seller adds inventory dozens of times a day, and a create action hidden behind a 24pt corner glyph is one they stop using. BaroEase's screens create occasionally; Inventory exists to.
 - **"Local-first, account optional" — did not apply when written.** Hard rule 1 then made login mandatory with no guest mode: health data must survive with no account, whereas a seller's inventory was taken to be a synced business record shared with a team — hence no local database. **Since reversed**: the app now works with no account on a local store (hard rule 1, `docs/rules/GUEST_MODE.md`, and "Why the app stopped requiring an account" below).
 
 ## Why "now" is a provider, not a parameter
@@ -167,10 +156,10 @@ Two changes to one feature, both owner's rules, both reversing what was written 
 **The UI is an undismissable bottom sheet, and `/update-required` is deleted.**
 
 - The screen was a route the redirect sent every location to, above every other gate. It guaranteed nothing could be behind it; it cost a route, a redirect branch, a `refreshListenable` subscription, and a dead end to unwind once config was fixed.
-- The sheet gets the same guarantee from `SdBottomSheetExitV3.blocked` — no close button, grab handle, barrier tap or back gesture — and `ForceUpdateGate` raises it from above the router, covering signed-out screens, deep links and mid-form states without any of them knowing.
+- The sheet gets the same guarantee from `AppSheet(canClose: false)` — no close button, grab handle, barrier tap or back gesture — and `ForceUpdateGate` raises it from above the router, covering signed-out screens, deep links and mid-form states without any of them knowing.
 - The gate closes it too: a build number typed one digit too high is fixed in the console, and the seller is released with no release.
 
-**It is drawn, never pushed.** The first build of the sheet used `showSdBottomSheetV3`, and a modal sheet is a pageless route hanging off the page route below — so the block raised over the splash left with the splash on the first redirect, and nothing brought it back because config had not changed. `ForceUpdateGate` renders `ForceUpdateBlock` as its own child instead: barrier, bottom alignment and entry animation sit in the tree the gate owns, out of navigation's reach, and the block rises and falls on the provider alone. That is also why `SdBottomSheetExitScopeV3` is public — a blocked sheet **is** the app's state, not something shown over it, so a route is not the only place to present one.
+**It is drawn, never pushed.** The first build of the sheet used a modal sheet route, and a modal sheet is a pageless route hanging off the page route below — so the block raised over the splash left with the splash on the first redirect, and nothing brought it back because config had not changed. `ForceUpdateGate` renders `ForceUpdateBlock` as its own child instead: barrier, bottom alignment and entry animation sit in the tree the gate owns, out of navigation's reach, and the block rises and falls on the provider alone. That is also why `SdBottomSheetExitScopeV3` is public — a blocked sheet **is** the app's state, not something shown over it, so a route is not the only place to present one.
 
 ## Materials a seller turns into stock are a purchase, not an expense category
 
@@ -189,7 +178,7 @@ The consequence: **no materials expense category exists, and adding one would be
 
 Explains `StartupFailurePolicy` in `lib/core/bootstrap/app_startup_failure.dart`, and why it names one failure instead of "the Firebase step threw".
 
-`SdBootstrap` guards every step and always calls `runApp`: an app that will not open is worse than almost anything it could lack. That holds for everything this app brings up — no Firebase config is an offline build, a broken Google Sign-In leaves Apple working, a missing RevenueCat key reads every seller as Free, an unreachable Firebase is a seller in a shop with no signal. All of those open the app.
+`SDBootstrap` guards every step and always calls `runApp`: an app that will not open is worse than almost anything it could lack. That holds for everything this app brings up — no Firebase config is an offline build, a broken Google Sign-In leaves Apple working, a missing RevenueCat key reads every seller as Free, an unreachable Firebase is a seller in a shop with no signal. All of those open the app.
 
 - `FlavorConfigMismatch` is the one that does not, because of its shape: **nothing is unreachable.** The build's two config halves name different Firebase projects, so the app would come up, sign in and work — against a database this build was never meant to touch. Every failure above announces itself; this one looks like a normal launch, which is why the app refuses it. `docs/rules/ENV.md` has the check.
 - **`[core/duplicate-app]` was on this list and is not any more** — owner's call. It guarded against `initializeApp` running twice, which one call site in `AppBootstrap` cannot do; and the project-id comparison answers the failure it imagined directly, asking what the SDK actually came up on instead of how. The cost: a throw from `initializeApp` now returns to the router and the comparison below it does not run — the same outcome as any unreachable backend, the rule above.
