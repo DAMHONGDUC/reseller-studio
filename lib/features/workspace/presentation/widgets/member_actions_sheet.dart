@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/widgets/app_dialog.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_sheet_action_row.dart';
 import '../../../../core/widgets/app_sheet_option_list.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
@@ -30,10 +32,7 @@ class MemberActionsSheet extends ConsumerWidget {
   final Member member;
 
   static Future<void> show(BuildContext context, Member member) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => MemberActionsSheet(member: member),
-      );
+      showSDSheet<void>(context, sheet: MemberActionsSheet(member: member));
 
   Future<void> _changeRole(BuildContext context, WidgetRef ref) async {
     final MemberRole? picked = await OptionPickerSheet.show<MemberRole>(
@@ -64,14 +63,14 @@ class MemberActionsSheet extends ConsumerWidget {
   }
 
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.teamRemoveConfirmTitle,
         message: context.l10n.teamRemoveConfirmBody(_name(context)),
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.teamRemove,
             isDestructive: true,
             onPressed: () => _run(
@@ -82,7 +81,7 @@ class MemberActionsSheet extends ConsumerWidget {
               context.l10n.teamRemoved,
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -105,15 +104,15 @@ class MemberActionsSheet extends ConsumerWidget {
 
       if (navigator.canPop()) navigator.pop();
 
-      SdSnackBarUtilsV3.success(context, done);
+      SDNotice(message: done).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -139,12 +138,13 @@ class MemberActionsSheet extends ConsumerWidget {
       ),
     ];
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: _name(context),
-      closeTooltip: context.l10n.commonClose,
       child: AppSheetOptionList(
         itemCount: actions.length,
-        itemBuilder: (BuildContext context, int index) => actions[index],
+        itemBuilder: (BuildContext context, int index) {
+          return actions[index];
+        },
       ),
     );
   }
