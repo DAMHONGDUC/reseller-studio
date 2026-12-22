@@ -9,20 +9,22 @@ class _NoMatchResult extends StatelessWidget {
   final String code;
 
   @override
-  Widget build(BuildContext context) => AppSection.rows(
-    title: context.l10n.scanResultActions,
-    subtitle: context.l10n.scannerNoMatchBody,
-    children: <Widget>[
-      AppListRow(
-        icon: AppIconConstant.add,
-        title: context.l10n.scannerAddItem,
-        onTap: () => context.push(AppRoutes.addItemWithCode(code: code)),
-      ),
-      AppListRow(
-        icon: AppIconConstant.calculate,
-        title: context.l10n.scannerEvaluate,
-        onTap: () => context.push(AppRoutes.evaluate(code: code)),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return AppSection.rows(
+      title: context.l10n.scanResultActions,
+      subtitle: context.l10n.scannerNoMatchBody,
+      children: <Widget>[
+        AppListRow(
+          icon: AppIconConstant.add,
+          title: context.l10n.scannerAddItem,
+          onTap: () => context.push(AppRoutes.addItemWithCode(code: code)),
+        ),
+        AppListRow(
+          icon: AppIconConstant.calculate,
+          title: context.l10n.scannerEvaluate,
+          onTap: () => context.push(AppRoutes.evaluate(code: code)),
+        ),
+      ],
+    );
+  }
 }
