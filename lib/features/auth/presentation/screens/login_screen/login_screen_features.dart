@@ -17,7 +17,7 @@ class _LoginFeatures extends StatelessWidget {
         for (final AppFeature feature in features) ...<Widget>[
           _LoginFeatureRow(feature: feature),
           if (feature != features.last)
-            SizedBox(height: SdContentPaddingV3.listItemGap),
+            SizedBox(height: AppPadding.listItemGap),
         ],
       ],
     );
@@ -35,29 +35,31 @@ class _LoginFeatureRow extends StatelessWidget {
   final AppFeature feature;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SdIconTileV3(icon: feature.icon, tint: context.colorScheme3.primary),
-      SizedBox(width: SdSpacingConstant.w12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              feature.title,
-              style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SDRoundIcon(feature.icon, color: context.palette.primary),
+        SizedBox(width: SDSpacingConstant.w12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                feature.title,
+                style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                  color: context.palette.ink,
+                ),
               ),
-            ),
-            SizedBox(height: SdSpacingConstant.h2),
-            Text(
-              feature.body,
-              style: context.textTheme3.bodySmall!.muted3(context),
-            ),
-          ],
+              SizedBox(height: SDSpacingConstant.h2),
+              Text(
+                feature.body,
+                style: context.textTheme.bodySmall!.muted(context),
+              ),
+            ],
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

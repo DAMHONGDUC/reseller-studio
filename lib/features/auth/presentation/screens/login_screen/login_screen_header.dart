@@ -15,38 +15,38 @@ class _LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
+    final Color accent = context.palette.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Container(
-          width: SdSpacingConstant.r64,
-          height: SdSpacingConstant.r64,
+          width: SDSpacingConstant.r64,
+          height: SDSpacingConstant.r64,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            // The wash `SdIconTileV3` puts behind a glyph, read from it rather
+            // The wash `SDRoundIcon` puts behind a glyph, read from it rather
             // than retyped so the two never drift.
-            color: accent.withValues(alpha: SdIconTileV3.backgroundOpacity),
+            color: accent.withValues(alpha: SDTheme.washOpacity),
             shape: BoxShape.circle,
           ),
-          child: SdIconV3(
+          child: SDIcon(
             AppIconConstant.storefront,
-            size: SdSpacingConstant.r36,
+            size: SDIconSize.hero,
             color: accent,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h20),
+        SizedBox(height: SDSpacingConstant.h20),
         Text(
           context.l10n.appTitle,
-          style: context.textTheme3.headlineMedium!.bold3.copyWith(
-            color: context.sdTheme3.textPrimary,
+          style: context.textTheme.headlineMedium!.semiBold.copyWith(
+            color: context.palette.ink,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Text(
           context.l10n.authTagline,
-          style: context.textTheme3.bodyMedium!.muted3(context),
+          style: context.textTheme.bodyMedium!.muted(context),
         ),
       ],
     );
