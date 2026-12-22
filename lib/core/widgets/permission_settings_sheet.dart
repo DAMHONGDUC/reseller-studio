@@ -1,14 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/log_tag_constant.dart';
 import '../extensions/context_extensions.dart';
 import '../permissions/app_permission.dart';
 import '../permissions/system_permissions.dart';
 import '../providers/system_permissions_provider.dart';
+import '../theme/app_theme_context.dart';
+import 'app_sheet.dart';
 
 /// What a seller sees once the system will no longer ask for a permission.
 ///
@@ -27,73 +29,71 @@ class PermissionSettingsSheet extends ConsumerWidget {
     BuildContext context, {
     required AppPermission permission,
   }) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.permission,
       'Permission settings sheet shown',
       <String, Object>{'permission': permission.name},
     );
 
-    return showSdBottomSheetV3<void>(
-      context: context,
-      builder: (BuildContext _) =>
-          PermissionSettingsSheet._(permission: permission),
+    return showSDSheet<void>(
+      context,
+      sheet: PermissionSettingsSheet._(permission: permission),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SdBottomSheetV3(
-    title: permission.blockedTitle(context),
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SdIconTileV3(
-              icon: permission.blockedIcon,
-              tint: context.sdTheme3.warning,
-            ),
-            SizedBox(width: SdSpacingConstant.w12),
-            Expanded(
-              child: Text(
-                permission.blockedMessage(context),
-                style: context.textTheme3.bodyMedium!.copyWith(
-                  color: context.sdTheme3.textSecondary,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppSheet(
+      title: permission.blockedTitle(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SDRoundIcon(
+                permission.blockedIcon,
+                color: context.palette.warning,
+              ),
+              SizedBox(width: SDSpacingConstant.w12),
+              Expanded(
+                child: Text(
+                  permission.blockedMessage(context),
+                  style: context.textTheme.bodyMedium!.copyWith(
+                    color: context.palette.muted,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        SizedBox(height: SdSpacingConstant.h20),
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          label: context.l10n.permissionOpenSettings,
-          expand: true,
-          onPressed: () {
-            final SystemPermissions permissions = ref.read(
-              systemPermissionsProvider,
-            );
+            ],
+          ),
+          SizedBox(height: SDSpacingConstant.h20),
+          SDButton(
+            label: context.l10n.permissionOpenSettings,
+            onPressed: () {
+              final SystemPermissions permissions = ref.read(
+                systemPermissionsProvider,
+              );
 
-            SdLogger.action(
-              LogTagConstant.permission,
-              'Open settings tapped',
-              <String, Object>{'permission': permission.name},
-            );
-            // Pop first, so the seller comes back to their screen, not here.
-            Navigator.of(context).pop();
-            unawaited(permissions.openAppSettings());
-          },
-        ),
-        SizedBox(height: SdSpacingConstant.h8),
-        SdButtonV3(
-          variant: SdButtonVariantV3.text,
-          label: context.l10n.permissionNotNow,
-          expand: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
-    ),
-  );
+              SDLogger.action(
+                LogTagConstant.permission,
+                'Open settings tapped',
+                <String, Object>{'permission': permission.name},
+              );
+              // Pop first, so the seller comes back to their screen, not here.
+              Navigator.of(context).pop();
+              unawaited(permissions.openAppSettings());
+            },
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
+            label: context.l10n.permissionNotNow,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
 }
