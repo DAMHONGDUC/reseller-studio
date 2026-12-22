@@ -157,9 +157,8 @@ void main() {
 
     test('a slow or failed profile never cues a second business', () {
       expect(
-        containerFor(
-          const AsyncLoading<UserProfile?>(),
-        ).read(accountHasNoWorkspaceProvider),
+        containerFor(const AsyncLoading<UserProfile?>())
+            .read(accountHasNoWorkspaceProvider),
         isFalse,
       );
       expect(
@@ -169,9 +168,8 @@ void main() {
         isFalse,
       );
       expect(
-        containerFor(
-          AsyncData<UserProfile?>(_profile()),
-        ).read(accountHasNoWorkspaceProvider),
+        containerFor(AsyncData<UserProfile?>(_profile()))
+            .read(accountHasNoWorkspaceProvider),
         isFalse,
       );
     });

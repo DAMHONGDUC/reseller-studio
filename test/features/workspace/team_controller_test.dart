@@ -93,17 +93,15 @@ void main() {
     final ProviderContainer container = containerWith(repository);
     final String? workspaceId = container.read(currentWorkspaceIdProvider);
 
-    await team(
-      container,
-    ).invite(email: 'mate@example.com', role: MemberRole.admin);
+    await team(container)
+        .invite(email: 'mate@example.com', role: MemberRole.admin);
 
     expect(repository.calls, <String>['invite']);
     expect(repository.workspaceIdSeen, workspaceId);
     expect(repository.roleSeen, MemberRole.admin);
 
-    await team(
-      container,
-    ).changeRole(memberUid: 'uid-2', role: MemberRole.viewer);
+    await team(container)
+        .changeRole(memberUid: 'uid-2', role: MemberRole.viewer);
     await team(container).remove('uid-2');
 
     expect(repository.calls, <String>['invite', 'changeRole', 'remove']);
@@ -117,9 +115,8 @@ void main() {
 
       // The Team screen draws no add button without a backend; reaching the
       // controller anyway must be inert rather than an error.
-      await team(
-        container,
-      ).invite(email: 'mate@example.com', role: MemberRole.admin);
+      await team(container)
+          .invite(email: 'mate@example.com', role: MemberRole.admin);
       await team(container).remove('uid-2');
 
       expect(container.read(teamControllerProvider), isFalse);

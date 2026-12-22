@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/workspace_switcher_sheet.dart';
 import 'package:reseller_studio/features/subscription/domain/services/plan_gate.dart';
 import 'package:reseller_studio/features/subscription/providers.dart';
@@ -36,12 +36,14 @@ class _OpenSwitcher extends StatelessWidget {
   const _OpenSwitcher();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: TextButton(
-        onPressed: () => WorkspaceSwitcherSheet.show(context),
-        child: const Text('Open'),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: TextButton(
+          onPressed: () => WorkspaceSwitcherSheet.show(context),
+          child: const Text('Open'),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
