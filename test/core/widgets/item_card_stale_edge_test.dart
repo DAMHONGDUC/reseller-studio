@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/providers.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -25,7 +26,7 @@ void main() {
         .firstWhere((Item item) => item.status.isOnHand);
   });
 
-  Future<SdCardV3> pumpCard(
+  Future<SDCard> pumpCard(
     WidgetTester tester,
     Item item, {
     bool isSelected = false,
@@ -43,7 +44,7 @@ void main() {
       ),
     );
 
-    return tester.widget<SdCardV3>(find.byType(SdCardV3));
+    return tester.widget<SDCard>(find.byType(SDCard));
   }
 
   Item listedDaysAgo(int days) =>
@@ -52,33 +53,33 @@ void main() {
   testWidgets('stale stock gets the warning edge and the badge', (
     WidgetTester tester,
   ) async {
-    final SdCardV3 card = await pumpCard(
+    final SDCard card = await pumpCard(
       tester,
       listedDaysAgo(StaleInventoryPolicy.defaultThresholdDays + 5),
     );
     final BuildContext context = tester.element(find.byType(ItemCard));
 
-    expect(card.borderColor, context.sdTheme3.warning);
+    expect(card.outline, context.palette.warning);
     // Colour is never the only signal.
     expect(find.text('Stale'), findsOneWidget);
   });
 
   testWidgets('fresh stock has no edge', (WidgetTester tester) async {
-    final SdCardV3 card = await pumpCard(tester, listedDaysAgo(3));
+    final SDCard card = await pumpCard(tester, listedDaysAgo(3));
 
-    expect(card.borderColor, isNull);
+    expect(card.outline, isNull);
   });
 
   testWidgets('a selected card shows the selection, not the warning', (
     WidgetTester tester,
   ) async {
-    final SdCardV3 card = await pumpCard(
+    final SDCard card = await pumpCard(
       tester,
       listedDaysAgo(StaleInventoryPolicy.defaultThresholdDays + 5),
       isSelected: true,
     );
     final BuildContext context = tester.element(find.byType(ItemCard));
 
-    expect(card.borderColor, context.colorScheme3.primary);
+    expect(card.outline, context.palette.primary);
   });
 }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/barcode_scanner_page.dart';
 
 import '../../support/fakes/fake_scanner_platform.dart';
@@ -22,16 +22,18 @@ void main() {
       tester,
       Scaffold(
         body: Builder(
-          builder: (BuildContext context) => TextButton(
-            onPressed: () async => answers.add(
-              await BarcodeScannerPage.show(
-                context,
-                title: 'Scan to check',
-                hint: 'Point at the barcode',
+          builder: (BuildContext context) {
+            return TextButton(
+              onPressed: () async => answers.add(
+                await BarcodeScannerPage.show(
+                  context,
+                  title: 'Scan to check',
+                  hint: 'Point at the barcode',
+                ),
               ),
-            ),
-            child: const Text('open', style: TextStyle()),
-          ),
+              child: const Text('open', style: TextStyle()),
+            );
+          },
         ),
       ),
     );
