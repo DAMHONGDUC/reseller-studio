@@ -131,7 +131,7 @@ final class QuickActionSectionLabel {
 ///
 /// Quick Action exists because the create actions are scattered by design —
 /// each lives on the screen that owns the records it makes, behind that
-/// screen's own `SdFabV3` (owner's rule). That is right for a seller already
+/// screen's own `SDFloatingButton` (owner's rule). That is right for a seller already
 /// on the screen and wrong for one who opened the app to add something: it is
 /// three taps to record an expense from Home.
 ///

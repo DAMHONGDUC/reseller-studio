@@ -29,7 +29,7 @@ class _GettingStarted extends ConsumerWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: AppSection.rows(
         title: context.l10n.homeGettingStarted,
         subtitle: context.l10n.homeGettingStartedProgress(
@@ -39,10 +39,10 @@ class _GettingStarted extends ConsumerWidget {
         // The one card on Home asking for something. It sits under three
         // shortcut cards and above the dashboard, so without an edge it
         // reads as more chrome; the "N of 3 done" header is the label.
-        borderColor: context.colorScheme3.primary,
+        borderColor: context.palette.primary,
         children: <Widget>[
           for (int i = 0; i < steps.length; i++) ...<Widget>[
-            if (i > 0) const SdDividerV3(),
+            if (i > 0) const SDDivider(),
             _GettingStartedRow(step: steps[i], isDone: done.contains(steps[i])),
           ],
         ],
@@ -59,18 +59,20 @@ class _GettingStartedRow extends StatelessWidget {
   final bool isDone;
 
   @override
-  Widget build(BuildContext context) => AppListRow(
-    title: GettingStartedStepLabel.title(context, step),
-    subtitle: GettingStartedStepLabel.detail(context, step),
-    icon: isDone
-        ? AppIconConstant.checkCircle
-        : GettingStartedStepLabel.icon(step),
-    iconTint: isDone ? context.sdTheme3.success : null,
-    // A finished step is a record, and a chevron on it is an affordance that
-    // leads nowhere.
-    showChevron: !isDone,
-    onTap: isDone ? null : () => _open(context),
-  );
+  Widget build(BuildContext context) {
+    return AppListRow(
+      title: GettingStartedStepLabel.title(context, step),
+      subtitle: GettingStartedStepLabel.detail(context, step),
+      icon: isDone
+          ? AppIconConstant.checkCircle
+          : GettingStartedStepLabel.icon(step),
+      iconTint: isDone ? context.palette.success : null,
+      // A finished step is a record, and a chevron on it is an affordance that
+      // leads nowhere.
+      showChevron: !isDone,
+      onTap: isDone ? null : () => _open(context),
+    );
+  }
 
   void _open(BuildContext context) {
     final String route = GettingStartedStepLabel.route(step);

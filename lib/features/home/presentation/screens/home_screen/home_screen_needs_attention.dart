@@ -65,9 +65,7 @@ class _NeedsAttention extends ConsumerWidget {
           detail: overdue > 0
               ? context.l10n.homeOrdersOverdue(overdue)
               : context.l10n.homeOrdersNoneOverdue,
-          tint: overdue > 0
-              ? context.sdTheme3.danger
-              : context.sdTheme3.warning,
+          tint: overdue > 0 ? context.palette.danger : context.palette.warning,
           isUrgent: overdue > 0,
           onTap: () => context.go(AppRoutes.orders),
         ),
@@ -82,8 +80,8 @@ class _NeedsAttention extends ConsumerWidget {
               ? context.l10n.homeSupplierOrdersLate(lateAtSupplier)
               : context.l10n.homeToOrderFromSupplierDetail,
           tint: lateAtSupplier > 0
-              ? context.sdTheme3.danger
-              : context.sdTheme3.warning,
+              ? context.palette.danger
+              : context.palette.warning,
           isUrgent: lateAtSupplier > 0,
           onTap: () => context.go(AppRoutes.orders),
         ),
@@ -95,7 +93,7 @@ class _NeedsAttention extends ConsumerWidget {
           label: context.l10n.homeOffersWaiting,
           count: offers.length,
           detail: _closingDetail(context, offers, now),
-          tint: context.sdTheme3.info,
+          tint: context.palette.info,
           onTap: () => context.push(AppRoutes.offers),
         ),
       // Third: it is money already earned, so it outranks stock decisions
@@ -117,8 +115,8 @@ class _NeedsAttention extends ConsumerWidget {
                 )
               : context.l10n.homePayoutsToRecordDetail,
           tint: overduePayouts > 0
-              ? context.sdTheme3.warning
-              : context.sdTheme3.info,
+              ? context.palette.warning
+              : context.palette.info,
           isUrgent: overduePayouts > 0,
           onTap: () => context.push(AppRoutes.payouts),
         ),
@@ -128,7 +126,7 @@ class _NeedsAttention extends ConsumerWidget {
           label: context.l10n.homeItemsToList,
           count: unlisted.length,
           detail: context.l10n.homeItemsToListDetail,
-          tint: context.sdTheme3.info,
+          tint: context.palette.info,
           onTap: () => context.go(AppRoutes.inventory),
         ),
       if (stale.isNotEmpty)
@@ -141,13 +139,13 @@ class _NeedsAttention extends ConsumerWidget {
           detail: context.l10n.homeStaleDetail(
             ref.watch(staleThresholdProvider).inDays,
           ),
-          tint: context.sdTheme3.warning,
+          tint: context.palette.warning,
           onTap: () => context.go(AppRoutes.inventory),
         ),
     ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: rows.isEmpty
           ? switch (ref.watch(workspaceActivityProvider)) {
               // Neither answer while the records are still arriving: a
@@ -171,25 +169,27 @@ class _AttentionGrid extends StatelessWidget {
   final List<_AttentionTile> tiles;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: <Widget>[
-      for (int start = 0; start < tiles.length; start += 2) ...<Widget>[
-        if (start > 0) SizedBox(height: SdContentPaddingV3.listItemGap),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(child: tiles[start]),
-              SizedBox(width: SdContentPaddingV3.listItemGap),
-              Expanded(
-                child: start + 1 < tiles.length
-                    ? tiles[start + 1]
-                    : const SizedBox.shrink(),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        for (int start = 0; start < tiles.length; start += 2) ...<Widget>[
+          if (start > 0) SizedBox(height: AppPadding.listItemGap),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(child: tiles[start]),
+                SizedBox(width: AppPadding.listItemGap),
+                Expanded(
+                  child: start + 1 < tiles.length
+                      ? tiles[start + 1]
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
