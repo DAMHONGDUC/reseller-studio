@@ -45,13 +45,13 @@ class GuestFileUploader implements FileUploader {
     // `FirebaseFileUploader` gives: two photos from one phone are both
     // `IMG_0001`, and the second would silently replace the first.
     final String stored =
-        '${destination.path}/${SdId.unique()}${_extensionOf(filePath)}';
+        '${destination.path}/${SDId.unique()}${_extensionOf(filePath)}';
 
     await File(filePath).copy(stored);
 
     // The record id and the folder, never the file's own name — a filename
     // can carry a customer's name off a scanned receipt (hard rule 9).
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.storage,
       'File stored locally',
       <String, Object>{'folder': folder.folderName, 'recordId': recordId},
@@ -71,7 +71,7 @@ class GuestFileUploader implements FileUploader {
 
         await file.delete();
 
-        SdLogger.info(LogTagConstant.storage, 'Local file deleted');
+        SDLogger.info(LogTagConstant.storage, 'Local file deleted');
       });
 
   static String _extensionOf(String path) {

@@ -52,7 +52,7 @@ final class DocumentPicker {
 
     // The folder and the record, never the file's own name — a scanned
     // receipt's filename can carry a customer's name (hard rule 9).
-    SdLogger.info(LogTagConstant.storage, 'Document attached', <String, Object>{
+    SDLogger.info(LogTagConstant.storage, 'Document attached', <String, Object>{
       'folder': folder.folderName,
       'recordId': recordId,
     });
