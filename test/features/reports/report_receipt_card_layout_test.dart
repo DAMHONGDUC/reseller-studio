@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/receipts/presentation/screens/receipts_screen/receipts_screen.dart';
 import 'package:reseller_studio/features/reports/presentation/screens/reports_screen/reports_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -13,8 +13,8 @@ void main() {
     await pumpScreen(tester, const ReportsScreen());
 
     final List<Size> sizes = tester
-        .widgetList<SdStatTileV3>(find.byType(SdStatTileV3))
-        .map((SdStatTileV3 tile) => tester.getSize(find.byWidget(tile)))
+        .widgetList<SDStatTile>(find.byType(SDStatTile))
+        .map((SDStatTile tile) => tester.getSize(find.byWidget(tile)))
         .toList();
 
     expect(sizes, hasLength(4));
@@ -28,8 +28,8 @@ void main() {
     await pumpScreen(tester, const ReceiptsScreen());
 
     final List<Size> sizes = tester
-        .widgetList<SdStatTileV3>(find.byType(SdStatTileV3))
-        .map((SdStatTileV3 tile) => tester.getSize(find.byWidget(tile)))
+        .widgetList<SDStatTile>(find.byType(SDStatTile))
+        .map((SDStatTile tile) => tester.getSize(find.byWidget(tile)))
         .toList();
 
     expect(sizes, hasLength(2));
