@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/inventory/domain/entities/item.dart';
 import '../../features/inventory/domain/enums/item_warning.dart';
 import '../constants/app_icon_constant.dart';
+import '../theme/app_theme_context.dart';
 
 /// What the record says that cannot all be true at once.
 ///
@@ -25,16 +26,18 @@ class ItemWarningLines extends StatelessWidget {
   final List<ItemWarning> warnings;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      for (final ItemWarning warning in warnings)
-        AppWarningLine(
-          message: warning.message(context, item),
-          color: warning.color(context),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final ItemWarning warning in warnings)
+          AppWarningLine(
+            message: warning.message(context, item),
+            color: warning.color(context),
+          ),
+      ],
+    );
+  }
 }
 
 /// One thing a row is trying to tell the seller, beside the glyph that flags
@@ -50,24 +53,26 @@ class AppWarningLine extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h2),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SdIconV3(AppIconConstant.warning, color: color),
-        SizedBox(width: SdSpacingConstant.w6),
-        Expanded(
-          child: Text(
-            message,
-            // Small — owner's rule: `bodySmall` is the floor of the scale. A
-            // warning is a fact the screen carries, not a headline.
-            style: context.textTheme3.bodySmall!.semiBold3.copyWith(
-              color: color,
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SDIcon(AppIconConstant.warning, color: color),
+          SizedBox(width: SDSpacingConstant.w6),
+          Expanded(
+            child: Text(
+              message,
+              // Small — owner's rule: `bodySmall` is the floor of the scale. A
+              // warning is a fact the screen carries, not a headline.
+              style: context.textTheme.bodySmall!.semiBold.copyWith(
+                color: color,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
