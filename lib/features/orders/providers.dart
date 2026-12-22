@@ -54,7 +54,7 @@ class OrderCriteriaController extends Notifier<OrderFilterCriteria> {
   /// Writes what the filter sheet was holding, once Apply is pressed — see
   /// `InventoryCriteriaController.apply` for why the sheet holds it.
   void apply(OrderFilterCriteria pending) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.order,
       'Apply order filters',
       <String, Object?>{'groups': pending.activeCount},
@@ -65,7 +65,7 @@ class OrderCriteriaController extends Notifier<OrderFilterCriteria> {
 
   /// Drops every filter.
   void reset() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.order,
       'Reset order filters',
       <String, Object?>{'groups': state.activeCount},

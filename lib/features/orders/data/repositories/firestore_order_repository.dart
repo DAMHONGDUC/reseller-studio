@@ -57,7 +57,7 @@ class FirestoreOrderRepository implements OrderRepository {
           SetOptions(merge: true),
         );
 
-    SdLogger.info(LogTagConstant.order, 'Order saved', <String, Object>{
+    SDLogger.info(LogTagConstant.order, 'Order saved', <String, Object>{
       'orderId': order.id,
       'status': order.status.name,
       'lines': order.lines.length,
@@ -142,7 +142,7 @@ class FirestoreOrderRepository implements OrderRepository {
         }
       });
 
-      SdLogger.info(LogTagConstant.order, 'Sale committed', <String, Object>{
+      SDLogger.info(LogTagConstant.order, 'Sale committed', <String, Object>{
         'orderId': order.id,
         'items': items.length,
       });
@@ -201,7 +201,7 @@ class FirestoreOrderRepository implements OrderRepository {
       }
     });
 
-    SdLogger.info(LogTagConstant.order, 'Return committed', <String, Object>{
+    SDLogger.info(LogTagConstant.order, 'Return committed', <String, Object>{
       'orderId': order.id,
       'restock': restock,
     });
