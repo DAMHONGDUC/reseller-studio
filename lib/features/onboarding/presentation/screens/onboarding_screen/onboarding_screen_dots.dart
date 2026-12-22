@@ -16,7 +16,7 @@ class _OnboardingDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double dot = SdSpacingConstant.r8;
+    final double dot = SDSpacingConstant.r8;
 
     return Semantics(
       label: context.l10n.onboardingPageSemantics(index + 1, count),
@@ -26,16 +26,16 @@ class _OnboardingDots extends StatelessWidget {
           children: <Widget>[
             for (int i = 0; i < count; i++)
               AnimatedContainer(
-                duration: SdMotionV3.normal,
-                curve: SdMotionV3.standard,
-                margin: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w4),
+                duration: SDMotion.base,
+                curve: SDMotion.enter,
+                margin: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w4),
                 height: dot,
-                width: i == index ? SdSpacingConstant.w24 : dot,
+                width: i == index ? SDSpacingConstant.w24 : dot,
                 decoration: BoxDecoration(
                   color: i == index
-                      ? context.colorScheme3.primary
-                      : context.sdTheme3.border,
-                  borderRadius: BorderRadius.circular(SdSpacingConstant.r999),
+                      ? context.palette.primary
+                      : context.palette.line,
+                  borderRadius: BorderRadius.circular(SDSpacingConstant.r999),
                 ),
               ),
           ],

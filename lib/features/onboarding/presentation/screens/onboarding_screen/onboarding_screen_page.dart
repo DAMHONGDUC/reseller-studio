@@ -12,42 +12,38 @@ class _OnboardingPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
+    final Color accent = context.palette.primary;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Container(
-            width: SdSpacingConstant.r88,
-            height: SdSpacingConstant.r88,
+            width: SDSpacingConstant.r88,
+            height: SDSpacingConstant.r88,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              // The same wash `SdIconTileV3` puts behind a row glyph, read
+              // The same wash `SDRoundIcon` puts behind a row glyph, read
               // from it rather than retyped, so the two never drift.
-              color: accent.withValues(alpha: SdIconTileV3.backgroundOpacity),
+              color: accent.withValues(alpha: SDTheme.washOpacity),
               shape: BoxShape.circle,
             ),
-            child: SdIconV3(
-              page.icon,
-              size: SdSpacingConstant.r44,
-              color: accent,
-            ),
+            child: SDIcon(page.icon, size: SDIconSize.hero, color: accent),
           ),
-          SizedBox(height: SdSpacingConstant.h32),
+          SizedBox(height: SDSpacingConstant.h32),
           Text(
             page.title,
             textAlign: TextAlign.center,
-            style: context.textTheme3.headlineSmall!.bold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.headlineSmall!.semiBold.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(
             page.body,
             textAlign: TextAlign.center,
-            style: context.textTheme3.bodyMedium!.muted3(context),
+            style: context.textTheme.bodyMedium!.muted(context),
           ),
         ],
       ),

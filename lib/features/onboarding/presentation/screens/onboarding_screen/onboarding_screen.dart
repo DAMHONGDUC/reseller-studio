@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_feature_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../providers.dart';
 
 part 'onboarding_screen_actions.dart';
@@ -51,10 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _next(int total) {
     if (_index >= total - 1) return _finish();
 
-    return _pages.nextPage(
-      duration: SdMotionV3.normal,
-      curve: SdMotionV3.standard,
-    );
+    return _pages.nextPage(duration: SDMotion.base, curve: SDMotion.enter);
   }
 
   @override
@@ -62,7 +61,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final List<AppFeature> pages = AppFeatureConstant.of(context);
     final bool isLast = _index == pages.length - 1;
 
-    return SdScaffoldV3(
+    return SDScaffold(
       // `bottom: false` — the pinned action carries the device inset itself,
       // and a SafeArea here would add the home indicator a second time.
       body: SafeArea(
@@ -75,8 +74,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 controller: _pages,
                 itemCount: pages.length,
                 onPageChanged: (int index) => setState(() => _index = index),
-                itemBuilder: (BuildContext context, int index) =>
-                    _OnboardingPageView(page: pages[index]),
+                itemBuilder: (BuildContext context, int index) {
+                  return _OnboardingPageView(page: pages[index]);
+                },
               ),
             ),
             _OnboardingDots(count: pages.length, index: _index),

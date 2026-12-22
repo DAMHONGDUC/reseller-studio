@@ -50,7 +50,7 @@ class OnboardingController extends Notifier<OnboardingStatus> {
     AppAnalytics.instance.onboardingCompleted(skipped: skipped, page: page);
 
     if (prefs == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.onboarding,
         'Could not persist onboarding — preferences not ready',
       );
@@ -60,13 +60,13 @@ class OnboardingController extends Notifier<OnboardingStatus> {
 
     try {
       await prefs.setBool(PrefsKeyConstant.onboardingSeen, true);
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.onboarding,
         'Onboarding completed',
         <String, bool>{'persisted': true},
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.onboarding,
         'Persist onboarding flag failed',
         error: error,
