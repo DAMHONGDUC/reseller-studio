@@ -61,7 +61,7 @@ final class FirestoreMaintenance {
     final List<_Feed<dynamic>> open = List<_Feed<dynamic>>.of(_feeds);
 
     _running = running;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.firestore,
       'Firestore reset',
       <String, Object>{'listeners': open.length},
@@ -82,7 +82,7 @@ final class FirestoreMaintenance {
         feed.attach();
       }
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.firestore,
         'Firestore listeners reattached',
         <String, Object>{'listeners': _feeds.length},

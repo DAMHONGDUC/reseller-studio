@@ -42,7 +42,7 @@ class WorkspaceTable {
   FirebaseFirestore get firestore => _collection.firestore;
 
   static String documentId(String workspaceId, String id) =>
-      SdId.owned(workspaceId, id);
+      SDId.owned(workspaceId, id);
 
   /// The record's own id, back out of a document id.
   ///
@@ -164,11 +164,10 @@ class WorkspaceCollections {
     _firestore
         .collection(name)
         .withConverter<Map<String, Object?>>(
-          fromFirestore:
-              (
-                DocumentSnapshot<Map<String, dynamic>> snapshot,
-                SnapshotOptions? _,
-              ) => snapshot.data() ?? <String, Object?>{},
+          fromFirestore: (
+            DocumentSnapshot<Map<String, dynamic>> snapshot,
+            SnapshotOptions? _,
+          ) => snapshot.data() ?? <String, Object?>{},
           // **The stamp lives here and nowhere else.** Every write through
           // this class carries its `workspaceId`, so no DTO has to remember
           // the column and no write can land in another seller's table.
