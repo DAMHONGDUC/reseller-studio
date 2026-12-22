@@ -30,7 +30,7 @@ class FirestoreDeviceRepository implements DeviceRepository {
           'updatedAt': FirestoreMapper.serverTimestamp,
         });
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.notification,
           'Device registered',
           <String, Object>{'platform': platform},
@@ -42,6 +42,6 @@ class FirestoreDeviceRepository implements DeviceRepository {
       FailureMapper.guard('forget device', () async {
         await _collections.devices.doc(token).delete();
 
-        SdLogger.info(LogTagConstant.notification, 'Device forgotten');
+        SDLogger.info(LogTagConstant.notification, 'Device forgotten');
       });
 }

@@ -38,7 +38,7 @@ class FirestoreNotificationRepository implements NotificationRepository {
           'readAt': FieldValue.serverTimestamp(),
         });
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.notification,
           'Notification read',
           <String, Object>{'notificationId': id},
@@ -63,7 +63,7 @@ class FirestoreNotificationRepository implements NotificationRepository {
 
         await batch.commit();
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.notification,
           'Notifications read',
           <String, Object>{'count': ids.length},

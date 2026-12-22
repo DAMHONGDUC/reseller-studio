@@ -20,10 +20,10 @@ class _PreferenceRow extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -38,9 +38,7 @@ class _PreferenceRow extends ConsumerWidget {
       // The switch is the interaction, so the chevron would be an affordance
       // leading nowhere.
       showChevron: false,
-      iconTint: isEnabled
-          ? context.colorScheme3.primary
-          : context.sdTheme3.textTertiary,
+      iconTint: isEnabled ? context.palette.primary : context.palette.faint,
       trailing: Switch(
         value: isEnabled,
         onChanged: isBusy

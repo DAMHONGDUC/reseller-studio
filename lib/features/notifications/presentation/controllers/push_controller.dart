@@ -77,7 +77,7 @@ class PushController extends Notifier<void> {
       // it logs its own failures.
       unawaited(_registerCurrentToken(messaging, devices));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Push setup failed',
         error: error,
@@ -110,7 +110,7 @@ class PushController extends Notifier<void> {
     } catch (error, stackTrace) {
       // Already logged by the repository; caught again so a failed
       // registration leaves the app working rather than taking the tab down.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Device registration failed',
         error: error,
@@ -129,7 +129,7 @@ class PushController extends Notifier<void> {
     final String route = message.data['route']?.toString() ?? '';
 
     if (!route.startsWith('/')) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.notification,
         'Push carried no usable route',
         <String, Object>{'type': message.data['type']?.toString() ?? ''},
@@ -138,7 +138,7 @@ class PushController extends Notifier<void> {
       return;
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.notification,
       'Push opened',
       <String, Object>{
@@ -174,7 +174,7 @@ class PushController extends Notifier<void> {
     } catch (error, stackTrace) {
       // Never rethrown: a seller signing out must sign out, whatever the
       // token registry thinks.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Device unregistration failed',
         error: error,
