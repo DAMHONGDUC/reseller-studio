@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/inventory/domain/entities/item.dart';
 import '../../features/inventory/domain/enums/item_status.dart';
@@ -11,6 +11,8 @@ import '../../features/pricing/domain/services/profit_calculator.dart';
 import '../constants/app_icon_constant.dart';
 import '../constants/item_card_metric_constant.dart';
 import '../extensions/context_extensions.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import '../utils/date_time_utils.dart';
 import 'app_photo.dart';
 import 'app_row_chevron.dart';
@@ -124,7 +126,7 @@ class ItemCard extends StatelessWidget {
   final String? notice;
 
   @override
-  // The long-press wraps the card rather than living on it: `SdCardV3` takes
+  // The long-press wraps the card rather than living on it: `SDCard` takes
   // a tap and nothing else, and giving the design system a second gesture for
   // one screen's benefit is the wrong direction of dependency.
   Widget build(BuildContext context) {
@@ -132,56 +134,50 @@ class ItemCard extends StatelessWidget {
 
     return GestureDetector(
       onLongPress: onLongPress,
-      child: SdCardV3(
+      child: SDCard(
         onTap: onTap,
-        // - selected: outlined as well as ticked, so colour is never the
-        //   only signal
-        // - stale: the warning edge repeats the Stale badge on the card
-        borderColor: isSelected
-            ? context.colorScheme3.primary
+        outline: isSelected
+            ? context.palette.primary
             : _StateBadges.isStale(item, now, staleThreshold)
-            ? context.sdTheme3.warning
+            ? context.palette.warning
             : null,
-        // The card holds no inset of its own: the hairline between its two
-        // zones runs edge to edge, so the padding belongs to the zones it
-        // separates rather than to the card around both of them.
-        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             // The money band runs to the card's own left edge — owner's rule —
             // so the Row above holds only what sits beside the photo.
             Padding(
-              padding: SdContentPaddingV3.card.copyWith(
+              padding: AppPadding.card.copyWith(
                 bottom: ItemCardMetricConstant.bandGap,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   if (isSelecting) ...<Widget>[
-                    SdIconV3(
+                    SDIcon(
                       isSelected
                           ? AppIconConstant.checkCircle
                           : AppIconConstant.radioButtonUnchecked,
                       color: isSelected
-                          ? context.colorScheme3.primary
-                          : context.sdTheme3.textTertiary,
+                          ? context.palette.primary
+                          : context.palette.faint,
                       semanticLabel: isSelected
                           ? context.l10n.inventorySelected
                           : context.l10n.inventoryNotSelected,
                     ),
-                    SizedBox(width: SdSpacingConstant.w12),
+                    SizedBox(width: SDSpacingConstant.w12),
                   ],
                   _Thumbnail(item: item),
-                  SizedBox(width: SdSpacingConstant.w12),
+                  SizedBox(width: SDSpacingConstant.w12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
                           item.title,
-                          style: context.textTheme3.bodyLarge!.semiBold3
-                              .copyWith(color: context.sdTheme3.textPrimary),
+                          style: context.textTheme.bodyLarge!.semiBold.copyWith(
+                            color: context.palette.ink,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -216,9 +212,9 @@ class ItemCard extends StatelessWidget {
             // that stops short of the card reads as a line drawn on the
             // content; one that crosses it is the card's two zones. The air
             // around it is the zones' padding, the way `AppListCard` does it.
-            const SdDividerV3(),
+            const SDDivider(),
             Padding(
-              padding: SdContentPaddingV3.card.copyWith(
+              padding: AppPadding.card.copyWith(
                 top: ItemCardMetricConstant.bandGap,
               ),
               child: _MoneyLine(
@@ -236,7 +232,7 @@ class ItemCard extends StatelessWidget {
                   onMarketPrices: onMarketPrices,
                 ))
               Padding(
-                padding: SdContentPaddingV3.card.copyWith(top: 0),
+                padding: AppPadding.card.copyWith(top: 0),
                 child: _QuickAction(
                   item: item,
                   now: now,
