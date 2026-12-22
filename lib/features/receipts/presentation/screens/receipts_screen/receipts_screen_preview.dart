@@ -15,51 +15,47 @@ class _ReceiptPreview extends StatelessWidget {
   static const double maxZoom = 4;
 
   static Future<void> show(BuildContext context, ReceiptEntry receipt) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => _ReceiptPreview(receipt: receipt),
-      );
+      showSDSheet<void>(context, sheet: _ReceiptPreview(receipt: receipt));
 
   @override
-  Widget build(BuildContext context) => SdBottomSheetV3(
-    title: receipt.title,
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: SdSpacingConstant.h200 * 2),
-          child: InteractiveViewer(
-            maxScale: maxZoom,
-            child: AppPhoto(
-              url: receipt.url,
-              size: SdSpacingConstant.h200 * 2,
-              borderRadius: SdRadiusV3.cardAll,
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: receipt.title,
+      action: SDButton(
+        label: switch (receipt.kind) {
+          ReceiptKind.purchase => 'Open the purchase',
+          ReceiptKind.expense => 'Open expenses',
+          ReceiptKind.supplierOrder => context.l10n.receiptOpenSale,
+        },
+        variant: SDButtonVariant.secondary,
+        onPressed: () {
+          Navigator.of(context).pop();
+
+          // An expense has no detail screen of its own — the list is where
+          // it is edited — so the two kinds land in different places.
+          context.push(switch (receipt.kind) {
+            ReceiptKind.purchase => AppRoutes.purchase(receipt.recordId),
+            ReceiptKind.expense => AppRoutes.expenses,
+            ReceiptKind.supplierOrder => AppRoutes.order(receipt.recordId),
+          });
+        },
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: SDSpacingConstant.h200 * 2),
+            child: InteractiveViewer(
+              maxScale: maxZoom,
+              child: AppPhoto(
+                url: receipt.url,
+                size: SDSpacingConstant.h200 * 2,
+                borderRadius: AppRadius.cardAll,
+              ),
             ),
           ),
-        ),
-        SizedBox(height: SdSpacingConstant.h16),
-        SdButtonV3(
-          variant: SdButtonVariantV3.secondary,
-          label: switch (receipt.kind) {
-            ReceiptKind.purchase => 'Open the purchase',
-            ReceiptKind.expense => 'Open expenses',
-            ReceiptKind.supplierOrder => context.l10n.receiptOpenSale,
-          },
-          expand: true,
-          onPressed: () {
-            Navigator.of(context).pop();
-
-            // An expense has no detail screen of its own — the list is where
-            // it is edited — so the two kinds land in different places.
-            context.push(switch (receipt.kind) {
-              ReceiptKind.purchase => AppRoutes.purchase(receipt.recordId),
-              ReceiptKind.expense => AppRoutes.expenses,
-              ReceiptKind.supplierOrder => AppRoutes.order(receipt.recordId),
-            });
-          },
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
