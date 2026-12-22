@@ -1,15 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../constants/log_tag_constant.dart';
 import '../extensions/context_extensions.dart';
 import '../permissions/app_permission.dart';
 import '../providers/system_permissions_provider.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_theme_context.dart';
 import '../utils/scanner_frame_utils.dart';
 import 'permission_settings_sheet.dart';
 
@@ -111,7 +115,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
   /// failure is logged rather than swallowed (hard rule 8).
   void _disposeController() {
     _controller.dispose().catchError((Object error, StackTrace stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.scanner,
         'Scanner failed to dispose',
         error: error,
@@ -128,7 +132,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
     if (_offeredSettings || !_isRefused) return;
 
     _offeredSettings = true;
-    SdLogger.info(LogTagConstant.scanner, 'Camera permission refused');
+    SDLogger.info(LogTagConstant.scanner, 'Camera permission refused');
     unawaited(_offerSettingsIfBlocked());
   }
 
@@ -152,7 +156,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
   /// "Allow camera": the sheet when only Settings can help, otherwise ask
   /// again — Android shows the dialog a second time.
   Future<void> _allowCamera() async {
-    SdLogger.action(LogTagConstant.scanner, 'Allow camera tapped');
+    SDLogger.action(LogTagConstant.scanner, 'Allow camera tapped');
 
     if (await _offerSettingsIfBlocked()) return;
 
@@ -194,7 +198,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
     try {
       await _controller.stop();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.scanner,
         'Scanner failed to stop',
         error: error,
@@ -207,7 +211,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
     try {
       await _controller.start();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.scanner,
         'Scanner failed to start',
         error: error,
@@ -227,7 +231,7 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
     if (_handled || code == null) return;
 
     _handled = true;
-    SdLogger.action(LogTagConstant.scanner, 'Barcode scanned', <String, Object>{
+    SDLogger.action(LogTagConstant.scanner, 'Barcode scanned', <String, Object>{
       'length': code.length,
     });
 
@@ -235,41 +239,45 @@ class BarcodeCameraViewState extends ConsumerState<BarcodeCameraView> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      final Rect frame = ScannerFrameUtils.rect(constraints.biggest);
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Rect frame = ScannerFrameUtils.rect(constraints.biggest);
 
-      return Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          MobileScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            scanWindow: frame,
-            useAppLifecycleState: false,
-            overlayBuilder: (BuildContext context, BoxConstraints _) =>
-                ScanWindowOverlay(
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            MobileScanner(
+              controller: _controller,
+              onDetect: _onDetect,
+              scanWindow: frame,
+              useAppLifecycleState: false,
+              overlayBuilder: (BuildContext context, BoxConstraints _) {
+                return ScanWindowOverlay(
                   controller: _controller,
                   scanWindow: frame,
-                  color: context.sdTheme3.barrier,
-                  borderColor: context.colorScheme3.primary,
-                  borderWidth: SdSpacingConstant.w2,
-                  borderRadius: BorderRadius.circular(SdRadiusV3.card),
-                ),
-            errorBuilder:
-                (BuildContext context, MobileScannerException error) =>
-                    _CameraUnavailable(
+                  color: AppColors.barrier,
+                  borderColor: context.palette.primary,
+                  borderWidth: SDSpacingConstant.w2,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                );
+              },
+              errorBuilder:
+                  (BuildContext context, MobileScannerException error) {
+                    return _CameraUnavailable(
                       refused:
                           error.errorCode ==
                           MobileScannerErrorCode.permissionDenied,
                       onAllow: _allowCamera,
-                    ),
-          ),
-          _CameraChrome(controller: _controller, hint: widget.hint),
-        ],
-      );
-    },
-  );
+                    );
+                  },
+            ),
+            _CameraChrome(controller: _controller, hint: widget.hint),
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// The torch, the camera switch and the hint — hidden while the camera is
@@ -281,52 +289,53 @@ class _CameraChrome extends StatelessWidget {
   final String hint;
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<MobileScannerState>(
-        valueListenable: controller,
-        builder:
-            (BuildContext context, MobileScannerState state, Widget? child) =>
-                state.error == null ? child! : const SizedBox.shrink(),
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Positioned(
-              top: SdSpacingConstant.h12,
-              right: SdContentPaddingV3.horizontal,
-              child: Column(
-                children: <Widget>[
-                  _CameraButton(
-                    icon: AppIconConstant.flashlightOn,
-                    tooltip: context.l10n.scannerTorch,
-                    onPressed: controller.toggleTorch,
-                  ),
-                  SizedBox(height: SdSpacingConstant.h8),
-                  _CameraButton(
-                    icon: AppIconConstant.cameraswitch,
-                    tooltip: context.l10n.scannerSwitchCamera,
-                    onPressed: controller.switchCamera,
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<MobileScannerState>(
+      valueListenable: controller,
+      builder: (BuildContext context, MobileScannerState state, Widget? child) {
+        return state.error == null ? child! : const SizedBox.shrink();
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Positioned(
+            top: SDSpacingConstant.h12,
+            right: AppPadding.horizontal,
+            child: Column(
+              children: <Widget>[
+                _CameraButton(
+                  icon: AppIconConstant.flashlightOn,
+                  tooltip: context.l10n.scannerTorch,
+                  onPressed: controller.toggleTorch,
+                ),
+                SizedBox(height: SDSpacingConstant.h8),
+                _CameraButton(
+                  icon: AppIconConstant.cameraswitch,
+                  tooltip: context.l10n.scannerSwitchCamera,
+                  onPressed: controller.switchCamera,
+                ),
+              ],
             ),
-            Positioned(
-              left: SdContentPaddingV3.horizontal,
-              right: SdContentPaddingV3.horizontal,
-              bottom: SdContentPaddingV3.bottom(context),
-              child: SdCardV3(
-                layer: SdCardLayerV3.elevated,
-                child: Text(
-                  hint,
-                  textAlign: TextAlign.center,
-                  style: context.textTheme3.bodyMedium!.copyWith(
-                    color: context.sdTheme3.textPrimary,
-                  ),
+          ),
+          Positioned(
+            left: AppPadding.horizontal,
+            right: AppPadding.horizontal,
+            bottom: AppPadding.bottom(context),
+            child: SDCard(
+              padding: AppPadding.card,
+              child: Text(
+                hint,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium!.copyWith(
+                  color: context.palette.ink,
                 ),
               ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// What replaces the feed when the camera cannot start.
@@ -339,24 +348,25 @@ class _CameraUnavailable extends StatelessWidget {
   final VoidCallback onAllow;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.sdTheme3.background,
-    child: refused
-        ? SdEmptyStateV3(
-            icon: AppPermission.camera.blockedIcon,
-            title: AppPermission.camera.blockedTitle(context),
-            message: AppPermission.camera.blockedMessage(context),
-            action: SdButtonV3(
-              variant: SdButtonVariantV3.primary,
-              label: context.l10n.scannerAllowCamera,
-              onPressed: onAllow,
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.palette.background,
+      child: refused
+          ? SDEmptyState(
+              icon: AppPermission.camera.blockedIcon,
+              title: AppPermission.camera.blockedTitle(context),
+              kind: SDEmptyKind.page,
+              body: AppPermission.camera.blockedMessage(context),
+              actionLabel: context.l10n.scannerAllowCamera,
+              onAction: onAllow,
+            )
+          : SDEmptyState(
+              icon: AppIconConstant.noPhotography,
+              title: context.l10n.errorGenericTitle,
+              kind: SDEmptyKind.page,
             ),
-          )
-        : SdEmptyStateV3(
-            icon: AppIconConstant.noPhotography,
-            title: context.l10n.errorGenericTitle,
-          ),
-  );
+    );
+  }
 }
 
 /// A control that has to read over a camera feed, so it carries its own
@@ -373,19 +383,17 @@ class _CameraButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.sdTheme3.surfaceElevated,
-    shape: const CircleBorder(),
-    // The app bar action's glyph, because this is chrome too — a control over
-    // a camera feed is the last one that may be small.
-    child: IconButton(
-      icon: SdIconV3(
-        icon,
-        size: SdAppBarActionButtonV3.glyphSize,
-        color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.palette.surface,
+      shape: const CircleBorder(),
+      // The app bar action's glyph, because this is chrome too — a control over
+      // a camera feed is the last one that may be small.
+      child: IconButton(
+        icon: SDIcon(icon, color: context.palette.ink),
+        tooltip: tooltip,
+        onPressed: onPressed,
       ),
-      tooltip: tooltip,
-      onPressed: onPressed,
-    ),
-  );
+    );
+  }
 }
