@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
 import '../money/money.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_theme_context.dart';
 
 /// What the mark-sold sheet turns into once the sale is saved.
 ///
@@ -35,47 +38,42 @@ class SaleRecordedView extends StatelessWidget {
   final VoidCallback onDone;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      SizedBox(height: SdSpacingConstant.h8),
-      const Center(child: _SoldBadge()),
-      SizedBox(height: SdSpacingConstant.h16),
-      Text(
-        context.l10n.saleRecordedOn(marketplaceName),
-        style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-          color: context.sdTheme3.profit,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SizedBox(height: SDSpacingConstant.h8),
+        const Center(child: _SoldBadge()),
+        SizedBox(height: SDSpacingConstant.h16),
+        Text(
+          context.l10n.saleRecordedOn(marketplaceName),
+          style: context.textTheme.bodyMedium!.semiBold.copyWith(
+            color: context.palette.profit,
+          ),
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
-      ),
-      SizedBox(height: SdSpacingConstant.h4),
-      Text(
-        context.money(salePrice),
-        style: context.textTheme3.headlineLarge!.tabular3.copyWith(
-          color: context.sdTheme3.textPrimary,
+        SizedBox(height: SDSpacingConstant.h4),
+        Text(
+          context.money(salePrice),
+          style: context.textTheme.headlineLarge,
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
-      ),
-      SizedBox(height: SdSpacingConstant.h4),
-      Text(
-        subject,
-        style: context.textTheme3.bodyMedium!.muted3(context),
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      SizedBox(height: SdSpacingConstant.h24),
-      _NextSteps(payoutRecorded: payoutRecorded),
-      SizedBox(height: SdSpacingConstant.h24),
-      SdButtonV3(
-        variant: SdButtonVariantV3.primary,
-        label: context.l10n.commonDone,
-        expand: true,
-        onPressed: onDone,
-      ),
-    ],
-  );
+        SizedBox(height: SDSpacingConstant.h4),
+        Text(
+          subject,
+          style: context.textTheme.bodyMedium!.muted(context),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        SizedBox(height: SDSpacingConstant.h24),
+        _NextSteps(payoutRecorded: payoutRecorded),
+        SizedBox(height: SDSpacingConstant.h24),
+        SDButton(label: context.l10n.commonDone, onPressed: onDone),
+      ],
+    );
+  }
 }
 
 /// The check, scaling in over a soft glow of the profit colour.
@@ -87,24 +85,25 @@ class _SoldBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color tint = context.sdTheme3.profit;
+    final Color tint = context.palette.profit;
     final bool still = MediaQuery.disableAnimationsOf(context);
-    final double size = SdSpacingConstant.w56 + SdSpacingConstant.w20;
+    final double size = SDSpacingConstant.w56 + SDSpacingConstant.w20;
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: still ? 1 : 0.6, end: 1),
-      duration: still ? Duration.zero : SdMotionV3.slow,
+      duration: still ? Duration.zero : SDMotion.slow,
       curve: Curves.easeOutBack,
-      builder: (BuildContext context, double scale, Widget? child) =>
-          Transform.scale(scale: scale, child: child),
+      builder: (BuildContext context, double scale, Widget? child) {
+        return Transform.scale(scale: scale, child: child);
+      },
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(shape: BoxShape.circle, color: tint),
-        child: SdIconV3(
+        child: SDIcon(
           AppIconConstant.check,
-          size: SdSpacingConstant.w40,
-          color: context.colorScheme3.onPrimary,
+          size: SDIconSize.hero,
+          color: context.palette.onPrimary,
         ),
       ),
     );
@@ -118,47 +117,51 @@ class _NextSteps extends StatelessWidget {
   final bool payoutRecorded;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: SdContentPaddingV3.card,
-    decoration: BoxDecoration(
-      color: context.sdTheme3.surfaceSunken,
-      borderRadius: SdRadiusV3.cardAll,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          context.l10n.saleRecordedNext,
-          style: context.textTheme3.bodySmall!.semiBold3.copyWith(
-            color: context.sdTheme3.textSecondary,
+  Widget build(BuildContext context) {
+    return Container(
+      padding: AppPadding.card,
+      decoration: BoxDecoration(
+        color: context.palette.segment,
+        borderRadius: AppRadius.cardAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.l10n.saleRecordedNext,
+            style: context.textTheme.bodySmall!.semiBold.copyWith(
+              color: context.palette.muted,
+            ),
           ),
-        ),
-        SizedBox(height: SdSpacingConstant.h12),
-        _Step(
-          icon: AppIconConstant.check,
-          title: context.l10n.itemStatusSold,
-          state: _StepState.done,
-        ),
-        _Step(
-          icon: AppIconConstant.localShipping,
-          title: context.l10n.orderShipIt,
-          detail: context.l10n.saleRecordedShipDetail,
-          state: _StepState.next,
-        ),
-        _Step(
-          icon: payoutRecorded
-              ? AppIconConstant.check
-              : AppIconConstant.payments,
-          title: payoutRecorded
-              ? context.l10n.saleRecordedPayoutDone
-              : context.l10n.saleRecordedPayoutStep,
-          detail: payoutRecorded ? null : context.l10n.saleRecordedPayoutDetail,
-          state: payoutRecorded ? _StepState.done : _StepState.later,
-          isLast: true,
-        ),
-      ],
-    ),
-  );
+          SizedBox(height: SDSpacingConstant.h12),
+          _Step(
+            icon: AppIconConstant.check,
+            title: context.l10n.itemStatusSold,
+            state: _StepState.done,
+          ),
+          _Step(
+            icon: AppIconConstant.localShipping,
+            title: context.l10n.orderShipIt,
+            detail: context.l10n.saleRecordedShipDetail,
+            state: _StepState.next,
+          ),
+          _Step(
+            icon: payoutRecorded
+                ? AppIconConstant.check
+                : AppIconConstant.payments,
+            title: payoutRecorded
+                ? context.l10n.saleRecordedPayoutDone
+                : context.l10n.saleRecordedPayoutStep,
+            detail: payoutRecorded
+                ? null
+                : context.l10n.saleRecordedPayoutDetail,
+            state: payoutRecorded ? _StepState.done : _StepState.later,
+            isLast: true,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 enum _StepState { done, next, later }
@@ -181,12 +184,12 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color done = context.sdTheme3.textPrimary;
-    final Color faint = context.sdTheme3.textTertiary;
-    final double disc = SdSpacingConstant.w28;
+    final Color done = context.palette.ink;
+    final Color faint = context.palette.faint;
+    final double disc = SDSpacingConstant.w28;
     final Color accent = switch (state) {
       _StepState.done => done,
-      _StepState.next => context.sdTheme3.textPrimary,
+      _StepState.next => context.palette.ink,
       _StepState.later => faint,
     };
 
@@ -203,55 +206,55 @@ class _Step extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: state == _StepState.done
                       ? done
-                      : context.sdTheme3.surfaceElevated,
+                      : context.palette.surface,
                   border: state == _StepState.done
                       ? null
-                      : Border.all(color: accent, width: SdSpacingConstant.w2),
+                      : Border.all(color: accent, width: SDSpacingConstant.w2),
                 ),
-                child: SdIconV3(
+                child: SDIcon(
                   icon,
-                  size: SdSpacingConstant.w16,
+                  size: SDIconSize.small,
                   color: state == _StepState.done
-                      ? context.sdTheme3.surfaceElevated
+                      ? context.palette.surface
                       : accent,
                 ),
               ),
               if (!isLast)
                 Expanded(
                   child: Container(
-                    width: SdSpacingConstant.w2,
+                    width: SDSpacingConstant.w2,
                     constraints: BoxConstraints(
-                      minHeight: SdSpacingConstant.h12,
+                      minHeight: SDSpacingConstant.h12,
                     ),
                     color: state == _StepState.done
                         ? done
-                        : context.sdTheme3.border,
+                        : context.palette.line,
                   ),
                 ),
             ],
           ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(
-                top: SdSpacingConstant.h4,
-                bottom: isLast ? 0 : SdSpacingConstant.h12,
+                top: SDSpacingConstant.h4,
+                bottom: isLast ? 0 : SDSpacingConstant.h12,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     title,
-                    style: context.textTheme3.bodyLarge!.semiBold3.copyWith(
+                    style: context.textTheme.bodyLarge!.semiBold.copyWith(
                       color: state == _StepState.later
-                          ? context.sdTheme3.textSecondary
-                          : context.sdTheme3.textPrimary,
+                          ? context.palette.muted
+                          : context.palette.ink,
                     ),
                   ),
                   if (detail != null)
                     Text(
                       detail!,
-                      style: context.textTheme3.bodySmall!.muted3(context),
+                      style: context.textTheme.bodySmall!.muted(context),
                     ),
                 ],
               ),

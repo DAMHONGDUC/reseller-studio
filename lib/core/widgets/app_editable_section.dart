@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import 'app_section_header.dart';
 
 /// One block of a detail screen that can be edited without leaving it.
 ///
@@ -55,40 +56,42 @@ class AppEditableSection extends StatelessWidget {
   final bool first;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      SdSectionHeaderV3(
-        title: title,
-        first: first,
-        action: isEditing
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SdButtonV3(
-                    variant: SdButtonVariantV3.text,
-                    label: context.l10n.actionCancel,
-                    size: SdButtonSizeV3.small,
-                    onPressed: isSaving ? null : onCancel,
-                  ),
-                  SdButtonV3(
-                    variant: SdButtonVariantV3.text,
-                    label: context.l10n.actionSave,
-                    size: SdButtonSizeV3.small,
-                    busy: isSaving,
-                    onPressed: canSave ? onSave : null,
-                  ),
-                ],
-              )
-            : SdButtonV3(
-                variant: SdButtonVariantV3.text,
-                label: context.l10n.actionEdit,
-                icon: AppIconConstant.edit,
-                size: SdButtonSizeV3.small,
-                onPressed: onEdit,
-              ),
-      ),
-      child,
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSectionHeader(
+          title: title,
+          first: first,
+          action: isEditing
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SDButton(
+                      label: context.l10n.actionCancel,
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
+                      onPressed: isSaving ? null : onCancel,
+                    ),
+                    SDButton(
+                      label: context.l10n.actionSave,
+                      busy: isSaving,
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
+                      onPressed: canSave ? onSave : null,
+                    ),
+                  ],
+                )
+              : SDButton(
+                  label: context.l10n.actionEdit,
+                  icon: AppIconConstant.edit,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
+                  onPressed: onEdit,
+                ),
+        ),
+        child,
+      ],
+    );
+  }
 }
