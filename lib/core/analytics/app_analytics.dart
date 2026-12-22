@@ -27,7 +27,7 @@ abstract class AppAnalytics {
 
   static void attach(FirebaseAnalytics analytics) {
     instance = _FirebaseAppAnalytics(analytics);
-    SdLogger.info(LogTagConstant.analytics, 'Analytics attached');
+    SDLogger.info(LogTagConstant.analytics, 'Analytics attached');
   }
 
   // --- Navigation ---
@@ -59,7 +59,7 @@ abstract class AppAnalytics {
   /// Ties every later event to the account, or clears it on sign-out.
   ///
   /// A Firebase uid and nothing else — the same contract as
-  /// `SdCrashReporter.setUserId` (hard rule 9).
+  /// `SDCrashReporter.setUserId` (hard rule 9).
   void setUserId(String? uid);
 
   void signedIn({required String provider});
@@ -369,7 +369,7 @@ class _FirebaseAppAnalytics implements AppAnalytics {
   /// nobody can fix (hard rule 8).
   void _report(String name, Future<void> sent) {
     sent.catchError((Object error, StackTrace stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.analytics,
         'Analytics event failed',
         error: error,
