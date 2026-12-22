@@ -1,6 +1,6 @@
 /// Every flow this app logs under, as a constant.
 ///
-/// `SdLogger` takes one of these first and prints it ahead of the message, so
+/// `SDLogger` takes one of these first and prints it ahead of the message, so
 /// a console that interleaves everything at once can be read back one flow at
 /// a time:
 ///
@@ -75,7 +75,7 @@ final class LogTagConstant {
   static const String crashReporting = 'Crash Reporting';
 
   /// The fresh-install check that runs before `runApp`. Handed to
-  /// `SdFreshInstall` as its `logTag`, so the design system's half and this
+  /// `SDFreshInstall` as its `logTag`, so the design system's half and this
   /// app's steps read back as one flow.
   static const String freshInstall = 'Fresh Install';
 }
