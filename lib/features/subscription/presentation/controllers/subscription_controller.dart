@@ -24,7 +24,7 @@ class SubscriptionController extends Notifier<bool> {
           .read(subscriptionRepositoryProvider)
           .offerings();
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.subscription,
         'Offerings loaded',
         <String, int>{'count': offerings.length},
@@ -32,7 +32,7 @@ class SubscriptionController extends Notifier<bool> {
 
       return offerings;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Failed to load offerings',
         error: error,
@@ -50,7 +50,7 @@ class SubscriptionController extends Notifier<bool> {
   /// unchanged status and the screen says nothing.
   Future<SubscriptionStatus> purchase(PlanOffering offering) async {
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.subscription,
       'Purchase subscription',
       <String, String>{
@@ -69,7 +69,7 @@ class SubscriptionController extends Notifier<bool> {
           .read(subscriptionRepositoryProvider)
           .purchase(offering);
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.subscription,
         'Purchase finished',
         status.toLogData(),
@@ -84,7 +84,7 @@ class SubscriptionController extends Notifier<bool> {
 
       return status;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Failed to purchase subscription',
         error: error,
@@ -103,14 +103,14 @@ class SubscriptionController extends Notifier<bool> {
   /// paying again.
   Future<SubscriptionStatus> restore() async {
     state = true;
-    SdLogger.action(LogTagConstant.subscription, 'Restore purchases');
+    SDLogger.action(LogTagConstant.subscription, 'Restore purchases');
 
     try {
       final SubscriptionStatus status = await ref
           .read(subscriptionRepositoryProvider)
           .restore();
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.subscription,
         'Restore finished',
         status.toLogData(),
@@ -118,7 +118,7 @@ class SubscriptionController extends Notifier<bool> {
 
       return status;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Failed to restore purchases',
         error: error,
