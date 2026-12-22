@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/currency_decimals.dart';
 import 'package:reseller_studio/features/workspace/currency_constant.dart';
 import 'package:reseller_studio/features/workspace/currency_label.dart';
