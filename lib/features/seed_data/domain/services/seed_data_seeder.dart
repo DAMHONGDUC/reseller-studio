@@ -92,7 +92,7 @@ class SeedDataSeeder {
     final int cleared = await purge.deleteRecordsExceptDefaults();
     int written = 0;
 
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.seedData,
       'Workspace cleared before seeding',
       <String, Object>{'documents': cleared},
@@ -139,7 +139,7 @@ class SeedDataSeeder {
       written++;
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.seedData,
       'Seed data written',
       <String, Object>{
