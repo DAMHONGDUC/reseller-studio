@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 /// A row that fades and grows in the first time it is drawn, when [animate]
 /// says it is new (`docs/plans/UI_POLISH_PLAN.md`) — a Quick Add landing in the
@@ -25,14 +25,14 @@ class _AppAppearState extends State<AppAppear>
   );
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _controller,
-    curve: SdMotionV3.standard,
+    curve: SDMotion.enter,
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller.value == 0 && !_controller.isAnimating) {
-      _controller.duration = SdMotionV3.of(context, SdMotionV3.normal);
+      _controller.duration = SDMotion.of(context, SDMotion.base);
       _controller.forward();
     }
   }
@@ -45,9 +45,11 @@ class _AppAppearState extends State<AppAppear>
   }
 
   @override
-  Widget build(BuildContext context) => SizeTransition(
-    sizeFactor: _curve,
-    alignment: Alignment.topCenter,
-    child: FadeTransition(opacity: _curve, child: widget.child),
-  );
+  Widget build(BuildContext context) {
+    return SizeTransition(
+      sizeFactor: _curve,
+      alignment: Alignment.topCenter,
+      child: FadeTransition(opacity: _curve, child: widget.child),
+    );
+  }
 }
