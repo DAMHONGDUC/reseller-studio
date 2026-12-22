@@ -54,7 +54,7 @@ class _UpdatedLine extends StatelessWidget {
               context.l10n.itemUpdatedAt(
                 DateTimeUtils.shortDate(updated, locale: context.localeTag),
               ),
-              style: context.textTheme3.bodySmall!.faint3(context),
+              style: context.textTheme.bodySmall!.faint(context),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -67,7 +67,7 @@ class _UpdatedLine extends StatelessWidget {
           if (warnings.isEmpty && notice != null)
             _DisplayTag(
               label: notice!,
-              color: context.sdTheme3.warning,
+              color: context.palette.warning,
               icon: AppIconConstant.warning,
             ),
         ],
