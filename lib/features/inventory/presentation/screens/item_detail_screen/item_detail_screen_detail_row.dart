@@ -7,23 +7,25 @@ class _DetailRow extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
-    child: Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            style: context.textTheme3.bodyMedium!.muted3(context),
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: context.textTheme.bodyMedium!.muted(context),
+            ),
           ),
-        ),
-        Text(
-          value,
-          style: context.textTheme3.bodyMedium!.semiBold3.tabular3.copyWith(
-            color: context.sdTheme3.textPrimary,
+          Text(
+            value,
+            style: context.textTheme.bodyMedium!.semiBold.tabular.copyWith(
+              color: context.palette.ink,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

@@ -93,7 +93,7 @@ class ItemActionsController extends Notifier<bool> {
 
     if (prices.isEmpty && reprice.isEmpty) return;
 
-    SdLogger.action(LogTagConstant.listing, 'Cross-list item', <String, Object>{
+    SDLogger.action(LogTagConstant.listing, 'Cross-list item', <String, Object>{
       'itemId': item.id,
       'prices': <String, int>{
         for (final MapEntry<String, Money> entry in prices.entries)
@@ -120,7 +120,7 @@ class ItemActionsController extends Notifier<bool> {
           ...reprice,
           for (final MapEntry<String, Money> entry in prices.entries)
             Listing(
-              id: SdId.unique(),
+              id: SDId.unique(),
               itemId: item.id,
               marketplaceId: entry.key,
               // Frozen here, at the one moment the record is in hand: renaming
@@ -153,7 +153,7 @@ class ItemActionsController extends Notifier<bool> {
             : item,
       );
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.listing,
         'Item cross-listed',
         <String, Object>{
@@ -170,7 +170,7 @@ class ItemActionsController extends Notifier<bool> {
         AppAnalytics.instance.itemListed(marketplace: marketplaceId);
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.listing,
         'Failed to cross-list item',
         error: error,
@@ -205,7 +205,7 @@ class ItemActionsController extends Notifier<bool> {
 
     if (plan.isEmpty) return;
 
-    SdLogger.action(LogTagConstant.listing, 'Bulk cross-list', <String, Object>{
+    SDLogger.action(LogTagConstant.listing, 'Bulk cross-list', <String, Object>{
       'items': plan.itemCount,
       'listings': plan.listingCount,
       'skipped': plan.skippedCount,
@@ -218,7 +218,7 @@ class ItemActionsController extends Notifier<bool> {
         for (final BulkListingLine line in plan.lines)
           for (final MapEntry<String, Money> entry in line.prices.entries)
             Listing(
-              id: SdId.unique(),
+              id: SDId.unique(),
               itemId: line.item.id,
               marketplaceId: entry.key,
               marketplaceName: _marketplaceName(entry.key),
@@ -237,7 +237,7 @@ class ItemActionsController extends Notifier<bool> {
             ItemTransition.markListed(line.item, now: now),
       ]);
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.listing,
         'Bulk cross-listed',
         <String, Object>{
@@ -256,7 +256,7 @@ class ItemActionsController extends Notifier<bool> {
         }
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.listing,
         'Failed to bulk cross-list',
         error: error,
@@ -304,7 +304,7 @@ class ItemActionsController extends Notifier<bool> {
 
     if (repriced.isEmpty) return;
 
-    SdLogger.action(LogTagConstant.listing, 'Reprice listings', data);
+    SDLogger.action(LogTagConstant.listing, 'Reprice listings', data);
     AppAnalytics.instance.bulkAction(
       action: 'Reprice listings',
       count: repriced.length,
@@ -325,7 +325,7 @@ class ItemActionsController extends Notifier<bool> {
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.listing,
         'Failed to reprice listings',
         error: error,
@@ -375,7 +375,7 @@ class ItemActionsController extends Notifier<bool> {
     } catch (error, stackTrace) {
       // The items are filed either way; the count is a display figure, so a
       // failure here must not undo the filing the seller asked for.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Failed to recount purchase',
         error: error,
@@ -447,7 +447,7 @@ class ItemActionsController extends Notifier<bool> {
   /// Soft delete (hard rule 15) — the row stays joinable by the orders and
   /// purchases that reference it.
   Future<void> delete(String itemId) async {
-    SdLogger.action(LogTagConstant.item, 'Delete item', <String, Object>{
+    SDLogger.action(LogTagConstant.item, 'Delete item', <String, Object>{
       'itemId': itemId,
     });
 
@@ -456,7 +456,7 @@ class ItemActionsController extends Notifier<bool> {
     try {
       await ref.read(itemRepositoryProvider).delete(itemId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Failed to delete item',
         error: error,
@@ -483,7 +483,7 @@ class ItemActionsController extends Notifier<bool> {
   ) async {
     if (items.isEmpty) return;
 
-    SdLogger.action(LogTagConstant.item, describe, <String, Object>{
+    SDLogger.action(LogTagConstant.item, describe, <String, Object>{
       'count': items.length,
       ...data,
     });
@@ -496,7 +496,7 @@ class ItemActionsController extends Notifier<bool> {
           .read(itemRepositoryProvider)
           .saveAll(items.map(change).toList());
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Failed to $describe',
         error: error,

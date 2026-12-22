@@ -35,10 +35,10 @@ class _ListingsSection extends ConsumerWidget {
         .crossListCheck(item);
 
     if (!check.isAllowed) {
-      SdSnackBarUtilsV3.error(
-        context,
-        ItemBlockPresenter.messages(context, check.blocks),
-      );
+      SDNotice(
+        message: ItemBlockPresenter.messages(context, check.blocks),
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -54,21 +54,22 @@ class _ListingsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdSectionHeaderV3(
+        AppSectionHeader(
           title: context.l10n.itemListings,
-          action: SdButtonV3(
-            variant: SdButtonVariantV3.text,
+          action: SDButton(
             label: context.l10n.actionEdit,
             icon: AppIconConstant.edit,
-            size: SdButtonSizeV3.small,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: () => _edit(context, ref),
           ),
         ),
-        SdCardV3(
+        SDCard(
+          padding: AppPadding.card,
           child: listings.isEmpty
               ? Text(
                   context.l10n.itemNotListed,
-                  style: context.textTheme3.bodyMedium!.muted3(context),
+                  style: context.textTheme.bodyMedium!.muted(context),
                 )
               : _ListingFacts(listings: listings),
         ),
@@ -84,12 +85,14 @@ class _ListingFacts extends StatelessWidget {
   final List<Listing> listings;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: <Widget>[
-      for (int i = 0; i < listings.length; i++) ...<Widget>[
-        _ListingRow(listing: listings[i]),
-        if (i != listings.length - 1) const SdDividerV3(),
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        for (int i = 0; i < listings.length; i++) ...<Widget>[
+          _ListingRow(listing: listings[i]),
+          if (i != listings.length - 1) const SDDivider(),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
