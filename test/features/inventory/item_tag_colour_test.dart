@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -47,13 +47,13 @@ void main() {
 
     expect(
       tester
-          .widget<SdBadgeV3>(find.widgetWithText(SdBadgeV3, 'Archived'))
+          .widget<SDTagPill>(find.widgetWithText(SDTagPill, 'Archived'))
           .color,
       statusColor,
     );
     expect(
       tester
-          .widget<SdBadgeV3>(find.widgetWithText(SdBadgeV3, 'For parts'))
+          .widget<SDTagPill>(find.widgetWithText(SDTagPill, 'For parts'))
           .color,
       conditionColor,
     );

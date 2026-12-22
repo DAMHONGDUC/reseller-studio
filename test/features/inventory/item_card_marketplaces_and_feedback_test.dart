@@ -79,13 +79,14 @@ void main() {
     for (int index = 0; index < paths.length; index++) {
       final String source = sources[index];
       final String path = paths[index];
+      // A success is the kit's default, so a notice without a kind is one.
       expect(
-        source,
-        isNot(contains('SdSnackBarUtilsV3.success')),
+        RegExp(r'SDNotice\(').allMatches(source).length,
+        RegExp(r'kind: SDNoticeKind\.(error|info)').allMatches(source).length,
         reason: path,
       );
     }
 
-    expect(sources.join(), contains('SdSnackBarUtilsV3.error'));
+    expect(sources.join(), contains('SDNoticeKind.error'));
   });
 }
