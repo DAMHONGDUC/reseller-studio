@@ -16,7 +16,7 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
   /// Two rows of controls plus the card's own padding. A `PreferredSize` is
   /// what the scaffold's bottom slot takes, and it cannot measure the child.
   @override
-  Size get preferredSize => Size.fromHeight(SdSpacingConstant.h108);
+  Size get preferredSize => Size.fromHeight(SDSpacingConstant.h108);
 
   /// With rules on file, Reprice first asks how: one typed price, or a rule.
   /// With none, it opens the price box directly — no extra step for a
@@ -75,22 +75,21 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
       if (!context.mounted) return;
 
       ref.read(listingSelectionProvider.notifier).clear();
-      SdSnackBarUtilsV3.success(
-        context,
-        <String>[
+      SDNotice(
+        message: <String>[
           context.l10n.listingRuleApplied(result.repriced.length, rule.name),
           if (result.skipped > 0)
             context.l10n.listingRuleSkipped(result.skipped),
         ].join('\n'),
-      );
+      ).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -112,10 +111,8 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
         if (!context.mounted) return;
 
         ref.read(listingSelectionProvider.notifier).clear();
-        SdSnackBarUtilsV3.success(
-          context,
-          context.l10n.listingRepriceDone(listings.length),
-        );
+        SDNotice(message: context.l10n.listingRepriceDone(listings.length))
+            .show(context);
       },
     );
   }
@@ -132,21 +129,20 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
       if (!context.mounted) return;
 
       ref.read(listingSelectionProvider.notifier).clear();
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.listingStatusChanged(
+      SDNotice(
+        message: context.l10n.listingStatusChanged(
           listings.length,
           ListingStatusLabel.of(context, ListingStatus.active),
         ),
-      );
+      ).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -165,21 +161,20 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
       if (!context.mounted) return;
 
       ref.read(listingSelectionProvider.notifier).clear();
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.listingStatusChanged(
+      SDNotice(
+        message: context.l10n.listingStatusChanged(
           listings.length,
           ListingStatusLabel.of(context, status),
         ),
-      );
+      ).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -203,12 +198,9 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV3.horizontal,
-        ),
-        child: SdCardV3(
-          layer: SdCardLayerV3.elevated,
-          elevated: true,
+        padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+        child: SDCard(
+          padding: AppPadding.card,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -217,63 +209,61 @@ class _ListingBulkBar extends ConsumerWidget implements PreferredSizeWidget {
                   Expanded(
                     child: Text(
                       context.l10n.listingSelectedCount(count),
-                      style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                        color: context.sdTheme3.textPrimary,
+                      style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                        color: context.palette.ink,
                       ),
                     ),
                   ),
-                  SdButtonV3(
-                    variant: SdButtonVariantV3.text,
+                  SDButton(
                     label: context.l10n.commonClear,
-                    size: SdButtonSizeV3.small,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
                     onPressed: () =>
                         ref.read(listingSelectionProvider.notifier).clear(),
                   ),
                 ],
               ),
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
               // Its own full-width row above the rest: posting is the state
               // change this screen exists to record, and everything under it
               // is what happens to a listing afterwards.
-              SdButtonV3(
-                variant: SdButtonVariantV3.primary,
-                label: context.l10n.listingMarkLive,
-                size: SdButtonSizeV3.small,
-                expand: true,
-                onPressed: isBusy ? null : () => _markLive(context, ref),
+              SizedBox(
+                width: double.infinity,
+                child: SDButton(
+                  label: context.l10n.listingMarkLive,
+                  size: SDButtonSize.small,
+                  onPressed: isBusy ? null : () => _markLive(context, ref),
+                ),
               ),
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: SdButtonV3(
-                      variant: SdButtonVariantV3.secondary,
+                    child: SDButton(
                       label: context.l10n.itemActionReprice,
-                      size: SdButtonSizeV3.small,
-                      expand: true,
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
                       onPressed: isBusy ? null : () => _reprice(context, ref),
                     ),
                   ),
-                  SizedBox(width: SdSpacingConstant.w8),
+                  SizedBox(width: SDSpacingConstant.w8),
                   Expanded(
-                    child: SdButtonV3(
-                      variant: SdButtonVariantV3.secondary,
+                    child: SDButton(
                       label: context.l10n.listingPause,
-                      size: SdButtonSizeV3.small,
-                      expand: true,
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
                       onPressed: isBusy
                           ? null
                           : () =>
                                 _setStatus(context, ref, ListingStatus.paused),
                     ),
                   ),
-                  SizedBox(width: SdSpacingConstant.w8),
+                  SizedBox(width: SDSpacingConstant.w8),
                   Expanded(
-                    child: SdButtonV3(
-                      variant: SdButtonVariantV3.outlined,
+                    child: SDButton(
                       label: context.l10n.listingEnd,
-                      size: SdButtonSizeV3.small,
-                      expand: true,
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
                       onPressed: isBusy
                           ? null
                           : () => _setStatus(context, ref, ListingStatus.ended),

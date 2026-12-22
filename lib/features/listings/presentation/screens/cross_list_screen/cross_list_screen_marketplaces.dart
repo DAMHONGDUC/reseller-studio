@@ -35,13 +35,12 @@ class _Marketplaces extends ConsumerWidget {
       children: <Widget>[
         Text(
           context.l10n.crossListPickMarketplaces,
-          style: context.textTheme3.labelLarge!.copyWith(
-            color: context.sdTheme3.textSecondary,
+          style: context.textTheme.labelLarge!.copyWith(
+            color: context.palette.muted,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
-        SdCardV3(
-          padding: EdgeInsets.zero,
+        SizedBox(height: SDSpacingConstant.h8),
+        SDCard(
           child: Column(
             children: <Widget>[
               for (int i = 0; i < marketplaces.length; i++) ...<Widget>[
@@ -49,15 +48,15 @@ class _Marketplaces extends ConsumerWidget {
                   marketplace: marketplaces[i],
                   currency: currency,
                 ),
-                if (i != marketplaces.length - 1) const SdDividerV3(),
+                if (i != marketplaces.length - 1) const SDDivider(),
               ],
             ],
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Text(
           context.l10n.crossListFeesEstimated,
-          style: context.textTheme3.bodySmall!.muted3(context),
+          style: context.textTheme.bodySmall!.muted(context),
         ),
       ],
     );
@@ -123,7 +122,7 @@ class _MarketplaceRowState extends ConsumerState<_MarketplaceRow> {
     if (live != null) _fillFromExisting(live.price);
 
     return Padding(
-      padding: SdContentPaddingV3.row,
+      padding: AppPadding.row,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -131,31 +130,33 @@ class _MarketplaceRowState extends ConsumerState<_MarketplaceRow> {
             onTap: live != null ? null : _toggle,
             child: Row(
               children: <Widget>[
-                SdIconV3(
+                SDIcon(
                   isTicked
                       ? AppIconConstant.checkCircle
                       : AppIconConstant.radioButtonUnchecked,
-                  fill: isTicked ? 1 : 0,
                   color: isTicked
-                      ? context.colorScheme3.primary
-                      : context.sdTheme3.textSecondary,
+                      ? context.palette.primary
+                      : context.palette.muted,
                 ),
-                SizedBox(width: SdSpacingConstant.w12),
+                SizedBox(width: SDSpacingConstant.w12),
                 Expanded(
                   child: Text(
                     widget.marketplace.name,
-                    style: context.textTheme3.bodyMedium!.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
                 if (live != null)
-                  SdBadgeV3(label: context.l10n.crossListAlreadyListed),
+                  SDStatusPill(
+                    label: context.l10n.crossListAlreadyListed,
+                    kind: SDStatusKind.neutral,
+                  ),
               ],
             ),
           ),
           if (isTicked) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             MoneyField(
               label: context.l10n.crossListPrice,
               controller: _price,

@@ -42,11 +42,11 @@ final listingsForItemProvider = StreamProvider.family<List<Listing>, String>((
         // rename or delete, so there is no canonical enum order left to sort
         // by.
         .map(
-          (List<Listing> listings) =>
-              <Listing>[...listings]..sort(
-                (Listing a, Listing b) =>
-                    a.marketplaceName.compareTo(b.marketplaceName),
-              ),
+          (List<Listing> listings) => <Listing>[...listings]
+            ..sort(
+              (Listing a, Listing b) =>
+                  a.marketplaceName.compareTo(b.marketplaceName),
+            ),
         ),
   );
 });
