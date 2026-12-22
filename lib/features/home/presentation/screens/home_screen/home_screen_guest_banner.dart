@@ -33,13 +33,13 @@ class _HomeGuestBanner extends ConsumerWidget {
     if (!shows(ref)) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: AppStatusCard(
         icon: AppIconConstant.warning,
         // Warning, not primary: this is a risk the seller is carrying, not
         // an offer. Colour is never the only signal — the icon says it too.
-        tint: context.sdTheme3.warning,
-        borderColor: context.sdTheme3.warning,
+        tint: context.palette.warning,
+        borderColor: context.palette.warning,
         title: context.l10n.homeGuestBannerTitle,
         detail: context.l10n.homeGuestBannerSubtitle,
         semanticLabel: context.l10n.homeGuestBannerTitle,

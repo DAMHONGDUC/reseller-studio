@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/account/account_kind.dart';
 import '../../../../../core/constants/app_icon_constant.dart';
@@ -12,14 +12,19 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/local/local_providers.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_radius.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/add_stock_sheet.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_profit_hero.dart';
 import '../../../../../core/widgets/app_row_chevron.dart';
 import '../../../../../core/widgets/app_section.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/app_status_card.dart';
 import '../../../../../core/widgets/notification_bell.dart';
 import '../../../../../core/widgets/workspace_switcher_sheet.dart';
@@ -91,8 +96,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     unawaited(
       Scrollable.ensureVisible(
         section,
-        duration: SdMotionV3.of(context, SdMotionV3.slow),
-        curve: SdMotionV3.emphasized,
+        duration: SDMotion.of(context, SDMotion.slow),
+        curve: Curves.easeInOutCubic,
       ),
     );
   }
@@ -101,16 +106,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final Workspace? workspace = ref.watch(currentWorkspaceProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: workspace?.name ?? context.l10n.appTitle,
-        // Slack's move: the title names the business and is how you change
-        // it. Only offered once there is one — a signed-out visitor has
-        // nothing to switch between, and a chevron opening an empty sheet is
-        // worse than no chevron.
-        onTitleTap: workspace == null
-            ? null
-            : () => WorkspaceSwitcherSheet.show(context),
         // No subtitle. "Your business today" was decoration, and it cost a
         // second row of chrome on the one screen whose content — what needs
         // attention — is the reason the app was opened.
@@ -118,77 +116,73 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // The inbox first, then search: one says something happened, the
           // other is a place to go looking.
           const NotificationBell(),
-          SdAppBarActionButtonV3(
+          SDRoundButton(
             icon: AppIconConstant.search,
-            tooltip: context.l10n.homeShortcutSearch,
+            label: context.l10n.homeShortcutSearch,
             // Global search is reached from Home because Home is where a
             // seller starts (plan §5's global entry points). It sits outside
             // the shell so it can send them into any tab.
             // No account needed: search reads the store this seller already
             // has, whichever one that is.
-            onPressed: () => context.push(AppRoutes.search),
+            onTap: () => context.push(AppRoutes.search),
           ),
           // Moved here from the shortcut row: a way to find a thing as much
           // as to add one, and Add stock offers it too.
-          SdAppBarActionButtonV3(
+          SDRoundButton(
             icon: AppIconConstant.barcodeScanner,
-            tooltip: context.l10n.inventoryScan,
-            onPressed: () => context.push(AppRoutes.scanner),
+            label: context.l10n.inventoryScan,
+            onTap: () => context.push(AppRoutes.scanner),
           ),
           // About doubles as the guide to both loops, and a seller asking
           // "how does this work?" asks it here first.
-          SdAppBarActionButtonV3(
+          SDRoundButton(
             icon: AppIconConstant.info,
-            tooltip: context.l10n.homeAboutTooltip,
-            onPressed: () => context.push(AppRoutes.about),
+            label: context.l10n.homeAboutTooltip,
+            onTap: () => context.push(AppRoutes.about),
           ),
-          SizedBox(width: SdSpacingConstant.w8),
         ],
+        onTitle: workspace == null
+            ? null
+            : () => WorkspaceSwitcherSheet.show(context),
       ),
       // Not a lazy `ListView`: the Quick Action shortcut scrolls to a section
       // at the bottom, and a lazy list has not built it.
       body: SingleChildScrollView(
-        padding: SdContentPaddingV3.fullBleed(context, floatingNav: true),
+        padding: AppPadding.fullBleed(context, floatingNav: true),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SizedBox(height: SdContentPaddingV3.topGap),
+            SizedBox(height: AppPadding.topGap),
             // Above the upsell on purpose: one offers more, the other says what
             // is about to be lost.
             const _HomeGuestBanner(),
             if (_HomeGuestBanner.shows(ref))
-              SizedBox(height: SdContentPaddingV3.listItemGap),
+              SizedBox(height: AppPadding.listItemGap),
             const _HomePremiumBanner(),
             if (_HomePremiumBanner.shows(ref))
-              SizedBox(height: SdContentPaddingV3.listItemGap),
+              SizedBox(height: AppPadding.listItemGap),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
-              child: SdSectionHeaderV3(
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+              child: AppSectionHeader(
                 title: context.l10n.homeNeedsAttention,
                 first: true,
               ),
             ),
             const _NeedsAttention(),
-            SizedBox(height: SdContentPaddingV3.listItemGap),
+            SizedBox(height: AppPadding.listItemGap),
             _HomeShortcuts(onQuickAction: _scrollToQuickAction),
             const _GettingStarted(),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
-              child: SdSectionHeaderV3(title: context.l10n.homePerformance),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+              child: AppSectionHeader(title: context.l10n.homePerformance),
             ),
             const _PerformanceBlock(),
             const _HomeFlowOverview(),
             const _RecentActivity(),
             Padding(
               key: _quickActionKey,
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
-              child: SdSectionHeaderV3(
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+              child: AppSectionHeader(
                 title: context.l10n.homeQuickAction,
                 subtitle: context.l10n.homeQuickActionSubtitle,
               ),

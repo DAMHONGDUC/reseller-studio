@@ -13,7 +13,7 @@ class _HomeShortcuts extends ConsumerWidget {
   final VoidCallback onQuickAction;
 
   void _open(BuildContext context, WidgetRef ref, HomeShortcut shortcut) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.navigation,
       'Tap Home shortcut',
       <String, Object?>{'shortcut': shortcut.name},
@@ -30,29 +30,31 @@ class _HomeShortcuts extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
-    // - stretch, so a label that wraps lifts all three buttons together
-    // - IntrinsicHeight, because stretching inside a list means no height yet
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (final HomeShortcut shortcut in HomeShortcut.values) ...<Widget>[
-            if (shortcut.index > 0)
-              SizedBox(width: SdContentPaddingV3.listItemGap),
-            Expanded(
-              child: _HomeShortcutButton(
-                shortcut: shortcut,
-                isPrimary: shortcut.index == 0,
-                onTap: () => _open(context, ref, shortcut),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      // - stretch, so a label that wraps lifts all three buttons together
+      // - IntrinsicHeight, because stretching inside a list means no height yet
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final HomeShortcut shortcut
+                in HomeShortcut.values) ...<Widget>[
+              if (shortcut.index > 0) SizedBox(width: AppPadding.listItemGap),
+              Expanded(
+                child: _HomeShortcutButton(
+                  shortcut: shortcut,
+                  isPrimary: shortcut.index == 0,
+                  onTap: () => _open(context, ref, shortcut),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// One shortcut: a glyph over its label.
@@ -74,41 +76,42 @@ class _HomeShortcutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label = shortcut.label(context);
     final Color background = isPrimary
-        ? context.colorScheme3.primary
-        : context.sdTheme3.surfaceElevated;
+        ? context.palette.primary
+        : context.palette.surface;
     final Color foreground = isPrimary
-        ? context.colorScheme3.onPrimary
-        : context.sdTheme3.textPrimary;
+        ? context.palette.onPrimary
+        : context.palette.ink;
 
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: background,
         shape: RoundedRectangleBorder(
-          borderRadius: SdRadiusV3.cardAll,
+          borderRadius: AppRadius.cardAll,
           side: isPrimary
               ? BorderSide.none
-              : BorderSide(color: context.sdTheme3.border),
+              : BorderSide(color: context.palette.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: SdContentPaddingV3.row,
+            padding: AppPadding.row,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                SdIconV3(
+                SDIcon(
                   shortcut.icon,
-                  color: isPrimary ? foreground : context.colorScheme3.primary,
+                  color: isPrimary ? foreground : context.palette.primary,
                 ),
-                SizedBox(height: SdSpacingConstant.h6),
+                SizedBox(height: SDSpacingConstant.h6),
                 Text(
                   label,
-                  style: context.textTheme3.bodySmall!.semiBold3.copyWith(
+                  style: context.textTheme.bodySmall!.semiBold.copyWith(
                     color: foreground,
                   ),
                   textAlign: TextAlign.center,
