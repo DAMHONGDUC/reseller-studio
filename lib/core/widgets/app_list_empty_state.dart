@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
@@ -25,7 +25,8 @@ class AppListEmptyState extends StatelessWidget {
     required this.emptyIcon,
     required this.emptyTitle,
     required this.emptyMessage,
-    this.emptyAction,
+    this.emptyActionLabel,
+    this.onEmptyAction,
     super.key,
   });
 
@@ -40,21 +41,27 @@ class AppListEmptyState extends StatelessWidget {
   final String emptyTitle;
   final String emptyMessage;
 
-  /// The way on. Pass an `SdButtonV3`; null only where the list genuinely has
+  /// The way on. Pass an `SDButton`; null only where the list genuinely has
   /// nothing to offer yet.
-  final Widget? emptyAction;
+  final String? emptyActionLabel;
+  final VoidCallback? onEmptyAction;
 
   @override
-  Widget build(BuildContext context) => hasAny
-      ? SdEmptyStateV3(
-          icon: AppIconConstant.filterAltOff,
-          title: context.l10n.commonNothingHere,
-          message: noMatchMessage,
-        )
-      : SdEmptyStateV3(
-          icon: emptyIcon,
-          title: emptyTitle,
-          message: emptyMessage,
-          action: emptyAction,
-        );
+  Widget build(BuildContext context) {
+    return hasAny
+        ? SDEmptyState(
+            icon: AppIconConstant.filterAltOff,
+            title: context.l10n.commonNothingHere,
+            kind: SDEmptyKind.page,
+            body: noMatchMessage,
+          )
+        : SDEmptyState(
+            icon: emptyIcon,
+            title: emptyTitle,
+            kind: SDEmptyKind.page,
+            body: emptyMessage,
+            actionLabel: emptyActionLabel,
+            onAction: onEmptyAction,
+          );
+  }
 }

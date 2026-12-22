@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 
 /// A row in a sheet that can be the chosen one.
 ///
@@ -25,24 +28,24 @@ class AppSelectableRow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Ink(
-    // - the same tint strength the icon tiles use, so a selected row and the
-    //   glyph beside it are visibly the same accent at the same weight
-    // - square, and full-bleed: the card it sits in rounds the corners
-    color: isSelected
-        ? context.colorScheme3.primary.withValues(
-            alpha: SdIconTileV3.backgroundOpacity,
-          )
-        : Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        // A one-line row is otherwise only as tall as its text, which is under
-        // the 44pt Apple asks for — a mis-tap waiting to happen in a list
-        // somebody is scanning quickly.
-        constraints: BoxConstraints(minHeight: SdSpacingConstant.h48),
-        child: Padding(padding: SdContentPaddingV3.row, child: child),
+  Widget build(BuildContext context) {
+    return Ink(
+      // - the same tint strength the icon tiles use, so a selected row and the
+      //   glyph beside it are visibly the same accent at the same weight
+      // - square, and full-bleed: the card it sits in rounds the corners
+      color: isSelected
+          ? context.palette.primary.withValues(alpha: SDTheme.washOpacity)
+          : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          // A one-line row is otherwise only as tall as its text, which is under
+          // the 44pt Apple asks for — a mis-tap waiting to happen in a list
+          // somebody is scanning quickly.
+          constraints: BoxConstraints(minHeight: SDSpacingConstant.h48),
+          child: Padding(padding: AppPadding.row, child: child),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

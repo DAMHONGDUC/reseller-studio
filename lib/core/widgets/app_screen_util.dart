@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 /// `ScreenUtilInit` with the clamp that stops a tablet scaling every token.
 ///
@@ -9,18 +9,18 @@ import 'package:system_design_v3/v3.dart';
 /// design system by dividing the window by [designSize], so a second one
 /// built by hand — in the app or in a test — is a tree rendering at a scale
 /// nothing else in the app uses, and it would be the tree that never sees the
-/// bug. `SdScreenScale` holds the clamp itself; this widget is what makes it
+/// bug. `SDScreenScale` holds the clamp itself; this widget is what makes it
 /// unavoidable.
 ///
 /// **`minTextAdapt` is deliberately not passed.** `ScreenUtilInit` defaults
 /// `fontSizeResolver` to `FontSizeResolvers.width`, and a resolver is
 /// consulted before the flag is — so the flag decided nothing while reading
 /// as though type followed a different ladder from the rest of the app. Type
-/// takes the width ratio, which `SdScreenScale` clamps alongside the other
+/// takes the width ratio, which `SDScreenScale` clamps alongside the other
 /// three.
 ///
 /// **It must give `builder:`, never `child:`.** `AppTheme.light` reads
-/// `SdSpacingConstant.sp*` to build its `TextTheme`, so the theme is itself a
+/// `SDSpacingConstant.sp*` to build its `TextTheme`, so the theme is itself a
 /// screenutil consumer: passed as `child:` it would be constructed as an
 /// argument, before init has run, and throw `ScreenUtil not initialized`.
 /// `test/core/theme/app_theme_test.dart` fails if that is changed back.
@@ -42,17 +42,23 @@ class AppScreenUtil extends StatelessWidget {
   final WidgetBuilder builder;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.fromView(
-    view: View.of(context),
-    child: Builder(
-      builder: (BuildContext context) => ScreenUtilInit(
-        designSize: SdScreenScale.designSize(
-          MediaQuery.sizeOf(context),
-          designSize,
-        ),
-        splitScreenMode: true,
-        builder: (BuildContext context, Widget? _) => builder(context),
+  Widget build(BuildContext context) {
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: Builder(
+        builder: (BuildContext context) {
+          return ScreenUtilInit(
+            designSize: SDScreenScale.designSize(
+              MediaQuery.sizeOf(context),
+              designSize,
+            ),
+            splitScreenMode: true,
+            builder: (BuildContext context, Widget? _) {
+              return builder(context);
+            },
+          );
+        },
       ),
-    ),
-  );
+    );
+  }
 }
