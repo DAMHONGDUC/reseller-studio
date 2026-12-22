@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../domain/entities/analytics_breakdowns.dart';
 import '../../../providers.dart';
 import '../../widgets/metric_card.dart';
@@ -29,12 +32,12 @@ class AnalyticsInventoryScreen extends ConsumerWidget {
     final InventoryMetrics metrics = ref.watch(inventoryMetricsProvider);
     final String dash = context.l10n.emptyValuePlaceholder;
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.workflowInventory),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.workflowInventory),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           MetricCard(
             title: context.l10n.analyticsWhatYouHold,
             rows: <Widget>[
@@ -57,12 +60,12 @@ class AnalyticsInventoryScreen extends ConsumerWidget {
                 value: '${metrics.staleCount}',
                 caption: 'Listed, and listed a long time ago',
                 valueColor: metrics.staleCount > 0
-                    ? context.sdTheme3.warning
+                    ? context.palette.warning
                     : null,
               ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           MetricCard(
             title: context.l10n.analyticsHowFastItMoves,
             rows: <Widget>[

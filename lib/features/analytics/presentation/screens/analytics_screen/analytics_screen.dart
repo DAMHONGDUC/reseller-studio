@@ -1,16 +1,20 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/date_picker_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_radius.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_profit_hero.dart';
@@ -49,20 +53,20 @@ class AnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AnalyticsSummary summary = ref.watch(periodSummaryProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.navAnalytics),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.navAnalytics),
       // The strip sits above the list, not in it, so it stays put while the
       // figures scroll — the Orders layout.
       body: Column(
         // Stretched, or a strip whose chips all fit centres itself.
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           const _PeriodStrip(),
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Expanded(
             child: ListView(
-              padding: SdContentPaddingV3.screen(context, floatingNav: true),
+              padding: AppPadding.screen(context, floatingNav: true),
               children: <Widget>[
                 // The headline first, then how it moved, then the
                 // subtraction that produced it.
