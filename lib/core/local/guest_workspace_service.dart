@@ -72,7 +72,7 @@ class GuestWorkspaceService {
       await LocalCategoryRepository(_db).save(category);
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Guest business created',
       <String, Object>{
