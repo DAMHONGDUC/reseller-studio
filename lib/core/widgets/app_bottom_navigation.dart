@@ -94,20 +94,13 @@ class _AppBottomNavigationState extends State<AppBottomNavigation>
   }
 
   void _follow(ScrollMetrics metrics, double delta) {
-    final double before = metrics.pixels - delta;
     final bool fits = metrics.maxScrollExtent <= metrics.minScrollExtent;
-    final bool pastEnd =
-        metrics.pixels > metrics.maxScrollExtent ||
-        before > metrics.maxScrollExtent;
-    final bool pastStart =
-        metrics.pixels < metrics.minScrollExtent ||
-        before < metrics.minScrollExtent;
 
     // The bounce coming back at either end is not a scroll.
     if (fits ||
         delta == 0 ||
-        (pastEnd && delta < 0) ||
-        (pastStart && delta > 0)) {
+        (delta < 0 && metrics.pixels >= metrics.maxScrollExtent) ||
+        (delta > 0 && metrics.pixels <= metrics.minScrollExtent)) {
       return;
     }
 
