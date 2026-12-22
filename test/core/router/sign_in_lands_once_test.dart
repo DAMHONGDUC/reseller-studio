@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // `Override` is not in the main entrypoint's `show` list.
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/router/app_router.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
 import 'package:reseller_studio/core/router/splash_hold.dart';
@@ -16,7 +19,7 @@ import 'package:reseller_studio/features/auth/providers.dart';
 import 'package:reseller_studio/features/workspace/providers.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/fakes/fake_overrides.dart';
 import '../../support/fakes/in_memory_repositories.dart';
@@ -88,16 +91,18 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: AppScreenUtil(
-          builder: (BuildContext context) => MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-            localizationsDelegates: const <LocalizationsDelegate<Object>>[
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-          ),
+          builder: (BuildContext context) {
+            return MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: router,
+              localizationsDelegates: const <LocalizationsDelegate<Object>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -165,7 +170,7 @@ void main() {
     // The answer is already in. The seller is still watching the cradle.
     await settle(tester, frames: 4);
 
-    expect(find.byType(SdLoadingV3Page), findsOneWidget);
+    expect(find.byType(SDLoading), findsOneWidget);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       AppRoutes.splash,
