@@ -75,7 +75,7 @@ class LocalCollection<T> {
   Future<void> save(T entity) => FailureMapper.guard('save $label', () async {
     await table.put(idOf(entity), createdAtOf(entity), _stamped(entity));
 
-    SdLogger.info(logTag, 'Saved $label locally', <String, Object>{
+    SDLogger.info(logTag, 'Saved $label locally', <String, Object>{
       'id': idOf(entity),
     });
   });
@@ -89,7 +89,7 @@ class LocalCollection<T> {
             LocalDocument(idOf(entity), _stamped(entity)),
         ], DateTime.now());
 
-        SdLogger.info(logTag, 'Saved ${label}s locally', <String, Object>{
+        SDLogger.info(logTag, 'Saved ${label}s locally', <String, Object>{
           'count': entities.length,
         });
       });
@@ -105,7 +105,7 @@ class LocalCollection<T> {
           'updatedAt': FieldValue.serverTimestamp(),
         });
 
-        SdLogger.info(logTag, 'Soft-deleted $label locally', <String, Object>{
+        SDLogger.info(logTag, 'Soft-deleted $label locally', <String, Object>{
           'id': id,
         });
       });
@@ -129,7 +129,7 @@ class LocalCollection<T> {
   /// retry underneath the app, so one failure is one log line rather than
   /// hundreds.
   Never _rethrowMapped(Object error, StackTrace stackTrace) {
-    SdLogger.error(
+    SDLogger.error(
       logTag,
       'Failed to read ${label}s locally',
       error: error,

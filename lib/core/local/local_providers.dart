@@ -69,7 +69,7 @@ final StreamProvider<Workspace?> guestWorkspaceProvider =
 final FutureProvider<void> guestBusinessProvider = FutureProvider<void>((
   Ref ref,
 ) async {
-  final SdFreshInstallOutcome outcome = await ref.watch(
+  final SDFreshInstallOutcome outcome = await ref.watch(
     freshInstallProvider.future,
   );
   final LocalDatabase db = ref.watch(localDatabaseProvider);
@@ -77,8 +77,8 @@ final FutureProvider<void> guestBusinessProvider = FutureProvider<void>((
   // The design system's wipe knows nothing about this app's tables, so the
   // two outcomes that mean "start over" empty them here. Without it a build
   // pointed at the other environment opens on the previous one's stock.
-  if (outcome == SdFreshInstallOutcome.reinstall ||
-      outcome == SdFreshInstallOutcome.environmentChanged) {
+  if (outcome == SDFreshInstallOutcome.reinstall ||
+      outcome == SDFreshInstallOutcome.environmentChanged) {
     await db.wipe();
   }
 
