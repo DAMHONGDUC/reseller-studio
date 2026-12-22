@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_form_screen/item_form_screen.dart';
 
 import '../../support/pump_app.dart';
@@ -12,8 +12,8 @@ void main() {
   ) async {
     await pumpScreen(tester, const ItemFormScreen());
 
-    expect(find.text('Quantity'), findsWidgets);
-    expect(find.text('Cost'), findsNothing);
+    expect(find.textContaining('Quantity'), findsWidgets);
+    expect(find.textContaining(RegExp(r'^Cost( \*)?\$')), findsNothing);
 
     await tester.tap(find.text('More details'));
     await tester.pumpAndSettle();
