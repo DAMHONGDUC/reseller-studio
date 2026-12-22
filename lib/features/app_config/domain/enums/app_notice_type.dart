@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:system_design_v3/v3.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 
@@ -41,9 +40,6 @@ extension AppNoticeTypeDisplay on AppNoticeType {
     AppNoticeType.error => AppIconConstant.error,
   };
 
-  /// Which of the palette's two status colours the glyph takes.
-  SdErrorToneV3 get tone => switch (this) {
-    AppNoticeType.warning => SdErrorToneV3.warning,
-    AppNoticeType.error => SdErrorToneV3.error,
-  };
+  /// Whether the glyph takes the warning colour rather than the danger one.
+  bool get isWarning => this == AppNoticeType.warning;
 }

@@ -39,7 +39,7 @@ class FirestoreAppConfigRepository implements AppConfigRepository {
         //   often an edit to the other flavour's document
         // - fromCache, because the alternative answer is a device with no
         //   route to the server serving what it already had
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.appConfig,
           'App config read',
           <String, Object?>{
@@ -55,7 +55,7 @@ class FirestoreAppConfigRepository implements AppConfigRepository {
       // Swallowed rather than rethrown: the stream stops, the provider keeps
       // falling back, and the app carries on with monetisation on.
       .handleError((Object error, StackTrace stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.appConfig,
           'Failed to read app config — falling back',
           error: error,

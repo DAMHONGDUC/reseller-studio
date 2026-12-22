@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:system_design_core/common.dart';
 
 import '../../../../core/constants/log_tag_constant.dart';
@@ -52,7 +52,7 @@ class _ErrorNoticeGateState extends ConsumerState<ErrorNoticeGate> {
   void _log(AppErrorNotice? previous, AppErrorNotice? next) {
     if ((previous == null) == (next == null)) return;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.appConfig,
       next == null ? 'Error notice lifted' : 'Error notice raised',
       (next ?? previous)!.toLogData(),
