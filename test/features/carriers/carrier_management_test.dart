@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart'
     as mock_providers;
 import 'package:reseller_studio/features/carriers/domain/entities/carrier.dart';
@@ -11,6 +11,7 @@ import 'package:reseller_studio/features/carriers/presentation/screens/carriers_
 import 'package:reseller_studio/features/carriers/providers.dart';
 
 import '../../support/add_button_finder.dart';
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
 
     expect(find.text('Edit carrier'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'USPS'), findsOneWidget);
-    expect(find.byTooltip('Delete'), findsOneWidget);
+    expect(ButtonFinder.round('Delete'), findsOneWidget);
   });
 
   test('carrier controller adds, edits, and soft-deletes records', () async {
