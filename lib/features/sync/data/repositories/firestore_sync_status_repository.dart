@@ -43,7 +43,7 @@ class FirestoreSyncStatusRepository implements SyncStatusRepository {
           _firestore.waitForPendingWrites,
         );
       } catch (error, stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.sync,
           'Pending-writes check failed',
           error: error,
@@ -58,7 +58,7 @@ class FirestoreSyncStatusRepository implements SyncStatusRepository {
       if (mine != generation || controller.isClosed) return;
 
       controller.add(SyncStatus.synced);
-      SdLogger.info(LogTagConstant.sync, 'All writes confirmed', <String, int>{
+      SDLogger.info(LogTagConstant.sync, 'All writes confirmed', <String, int>{
         'check': mine,
       });
     }
