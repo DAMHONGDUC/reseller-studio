@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/widgets/app_search_header.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -17,8 +18,8 @@ void main() {
   /// actions button several hundred points down the list.
   Finder headerAction() => find
       .descendant(
-        of: find.byType(SdSearchHeaderV3),
-        matching: find.byType(IconButton),
+        of: find.byType(AppSearchHeader),
+        matching: find.byType(SDRoundButton),
       )
       .last;
 
@@ -37,7 +38,7 @@ void main() {
     await pumpScreen(tester, const InventoryScreen());
     await dock(tester);
 
-    final Rect field = tester.getRect(find.byType(SdSearchFieldV3));
+    final Rect field = tester.getRect(find.byType(SDSearchField));
     final Rect action = tester.getRect(headerAction());
 
     expect(
@@ -77,7 +78,7 @@ void main() {
   ) async {
     await pumpScreen(tester, const InventoryScreen());
 
-    final Rect field = tester.getRect(find.byType(SdSearchFieldV3));
+    final Rect field = tester.getRect(find.byType(SDSearchField));
 
     expect(
       tester.getRect(find.byType(EditableText).first).center.dy,
@@ -94,17 +95,16 @@ void main() {
   ) async {
     await pumpScreen(tester, const InventoryScreen());
 
-    final Rect field = tester.getRect(find.byType(SdSearchFieldV3));
+    final Rect field = tester.getRect(find.byType(SDSearchField));
     final Rect magnifier = tester.getRect(find.byIcon(Icons.search_rounded));
 
     // Centred in the stadium's round cap. Also where the clear button's glyph
     // lands on the right, so the pill reads symmetrical at any height.
     //
-    // The tolerance covers the border, which sits inside the measured rect
-    // and pushes the content in by its own width.
+    // The kit's start inset is one step off the exact centre of the cap.
     expect(
       magnifier.center.dx - field.left,
-      moreOrLessEquals(field.height / 2, epsilon: 2),
+      moreOrLessEquals(field.height / 2, epsilon: SDSpacingConstant.w6),
     );
   });
 
@@ -117,8 +117,8 @@ void main() {
     // One height for both controls is what makes them read as one row of
     // chrome rather than two things centred near each other.
     expect(
-      tester.getRect(find.byType(SdSearchFieldV3)).height,
-      moreOrLessEquals(SdAppBarActionV3.slot, epsilon: 0.5),
+      tester.getRect(find.byType(SDSearchField)).height,
+      moreOrLessEquals(SDDimension.touchTarget, epsilon: 0.5),
     );
   });
 }

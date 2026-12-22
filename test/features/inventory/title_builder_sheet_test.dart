@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/inventory/presentation/widgets/title_builder_sheet.dart';
 
 import '../../support/pump_app.dart';
@@ -15,17 +15,19 @@ void main() {
     await pumpScreen(
       tester,
       Builder(
-        builder: (BuildContext context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () async => built = await TitleBuilderSheet.show(
-                context,
-                condition: 'Used',
+        builder: (BuildContext context) {
+          return Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () async => built = await TitleBuilderSheet.show(
+                  context,
+                  condition: 'Used',
+                ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await tester.tap(find.text('open'));
@@ -37,6 +39,8 @@ void main() {
 
     expect(find.text('Levis Trucker Jacket Used'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Use this title'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use this title'));
     await tester.pumpAndSettle();
 
