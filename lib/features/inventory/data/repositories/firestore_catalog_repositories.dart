@@ -37,7 +37,7 @@ class FirestoreCategoryRepository implements CategoryRepository {
               SetOptions(merge: true),
             );
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.catalog,
           'Category saved',
           <String, Object>{'categoryId': category.id},
@@ -52,7 +52,7 @@ class FirestoreCategoryRepository implements CategoryRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.catalog,
           'Category soft-deleted',
           <String, Object>{'categoryId': id},
@@ -88,7 +88,7 @@ class FirestoreLocationRepository implements LocationRepository {
             SetOptions(merge: true),
           );
 
-      SdLogger.info(LogTagConstant.catalog, 'Location saved', <String, Object>{
+      SDLogger.info(LogTagConstant.catalog, 'Location saved', <String, Object>{
         'locationId': location.id,
         'kind': location.kind.name,
       });
@@ -103,7 +103,7 @@ class FirestoreLocationRepository implements LocationRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.catalog,
           'Location soft-deleted',
           <String, Object>{'locationId': id},

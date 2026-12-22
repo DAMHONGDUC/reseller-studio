@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/widgets/mark_sold_sheet.dart';
 import '../../../subscription/domain/services/plan_gate.dart';
@@ -59,10 +59,10 @@ final class ItemQuickActions {
         .check(item, ItemStatus.sold);
 
     if (!check.isAllowed) {
-      SdSnackBarUtilsV3.error(
-        context,
-        ItemBlockPresenter.messages(context, check.blocks),
-      );
+      SDNotice(
+        message: ItemBlockPresenter.messages(context, check.blocks),
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
