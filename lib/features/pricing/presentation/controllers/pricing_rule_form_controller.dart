@@ -18,7 +18,7 @@ class PricingRuleFormController extends Notifier<bool> {
     }
 
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.pricing,
       'Pricing rule form submitted',
       <String, Object>{
@@ -34,7 +34,7 @@ class PricingRuleFormController extends Notifier<bool> {
 
       return draft.id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.pricing,
         'Pricing rule form failed to save',
         error: error,
@@ -48,7 +48,7 @@ class PricingRuleFormController extends Notifier<bool> {
   }
 
   Future<void> delete(String ruleId) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.pricing,
       'Delete pricing rule',
       <String, Object>{'ruleId': ruleId},
@@ -57,7 +57,7 @@ class PricingRuleFormController extends Notifier<bool> {
     try {
       await ref.read(pricingRuleRepositoryProvider).delete(ruleId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.pricing,
         'Failed to delete pricing rule',
         error: error,

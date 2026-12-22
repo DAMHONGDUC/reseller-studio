@@ -1,13 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/state/form_seed.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/text_input_utils.dart';
+import '../../../../../core/widgets/app_colour_dot.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_field_label.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/app_section.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -53,7 +59,7 @@ class _PricingRuleDetailScreenState
   PricingRuleScope _scope = PricingRuleScope.all;
   String? _scopeId;
   PriceRounding _rounding = PriceRounding.ninetyNine;
-  late final String _id = widget.ruleId ?? SdId.unique();
+  late final String _id = widget.ruleId ?? SDId.unique();
   DateTime _createdAt = DateTime.now();
 
   @override
@@ -112,10 +118,10 @@ class _PricingRuleDetailScreenState
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -129,26 +135,26 @@ class _PricingRuleDetailScreenState
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
-  Future<void> _confirmDelete(String ruleId) => showSdDialogV3(
+  Future<void> _confirmDelete(String ruleId) => AppDialog.show(
     context,
-    SdDialogV3(
+    AppDialog(
       title: context.l10n.pricingRuleDeleteTitle,
       message: context.l10n.pricingRuleDeleteBody,
       icon: AppIconConstant.warning,
-      actions: <SdDialogActionV3>[
-        SdDialogActionV3(
+      actions: <AppDialogAction>[
+        AppDialogAction(
           label: context.l10n.actionDelete,
           isDestructive: true,
           onPressed: () => _delete(ruleId),
         ),
-        SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+        AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
       ],
     ),
   );
@@ -172,21 +178,21 @@ class _PricingRuleDetailScreenState
     final bool canSave =
         !isSaving && draft != null && draft.name.isNotEmpty && _scopeComplete;
 
-    if (id != null && !source.hasValue) return const SdLoadingV3Page();
+    if (id != null && !source.hasValue) return const SDLoading(page: true);
     if (existing != null) seedOnce(() => _seed(existing));
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: id == null
             ? context.l10n.pricingRuleAdd
             : context.l10n.pricingRuleEditTitle,
         actions: <Widget>[
           if (id != null)
-            SdAppBarActionButtonV3(
+            SDRoundButton(
               icon: AppIconConstant.delete,
-              tooltip: context.l10n.actionDelete,
-              tint: context.sdTheme3.danger,
-              onPressed: isSaving ? null : () => _confirmDelete(id),
+              label: context.l10n.actionDelete,
+              onTap: isSaving ? null : () => _confirmDelete(id),
+              iconColor: context.palette.danger,
             ),
         ],
       ),
@@ -194,12 +200,10 @@ class _PricingRuleDetailScreenState
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
-                SdTextFieldV3(
+                SizedBox(height: AppPadding.topGap),
+                SDTextField(
                   label: context.l10n.pricingRuleNameLabel,
                   controller: _name,
                   hint: context.l10n.pricingRuleNameHint,
@@ -207,7 +211,7 @@ class _PricingRuleDetailScreenState
                   textInputAction: TextInputAction.next,
                   onChanged: (String _) => setState(() {}),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
                 _ScopeField(
                   scope: _scope,
                   scopeId: _scopeId,
@@ -217,8 +221,8 @@ class _PricingRuleDetailScreenState
                   }),
                   onScopeId: (String id) => setState(() => _scopeId = id),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
-                SdTextFieldV3(
+                SizedBox(height: AppPadding.listItemGap),
+                SDTextField(
                   label: context.l10n.pricingRuleMultiplierLabel,
                   controller: _multiplier,
                   isRequired: true,
@@ -230,14 +234,14 @@ class _PricingRuleDetailScreenState
                   ),
                   onChanged: (String _) => setState(() {}),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
                 MoneyField(
                   label: context.l10n.pricingRuleFixedAddLabel,
                   controller: _fixedAdd,
                   currency: currency,
                   onChanged: (String _) => setState(() {}),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
                 _ChoiceField<PriceRounding>(
                   label: context.l10n.pricingRuleRoundingLabel,
                   values: PriceRounding.values,
@@ -247,7 +251,7 @@ class _PricingRuleDetailScreenState
                   onSelected: (PriceRounding value) =>
                       setState(() => _rounding = value),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
                 MoneyField(
                   label: context.l10n.pricingRuleMinProfitLabel,
                   controller: _minProfit,
@@ -261,7 +265,7 @@ class _PricingRuleDetailScreenState
                   currency: currency,
                   onChanged: () => setState(() {}),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
               ],
             ),
           ),
