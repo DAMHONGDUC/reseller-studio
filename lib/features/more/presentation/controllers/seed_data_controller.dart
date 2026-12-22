@@ -37,7 +37,7 @@ class SeedDataController extends Notifier<bool> {
       // filled with dollar amounts is a demo that argues against itself.
       return await seeder.seed(SeedDataset.build(now: now, currency: currency));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.seedData,
         'Seed data failed',
         error: error,
