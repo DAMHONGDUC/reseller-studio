@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/permissions/app_permission.dart';
 import 'package:reseller_studio/core/providers/system_permissions_provider.dart';
 import 'package:reseller_studio/core/widgets/permission_settings_sheet.dart';
@@ -20,13 +20,15 @@ void main() {
       tester,
       Scaffold(
         body: Builder(
-          builder: (BuildContext context) => TextButton(
-            onPressed: () => PermissionSettingsSheet.show(
-              context,
-              permission: AppPermission.camera,
-            ),
-            child: const Text('open', style: TextStyle()),
-          ),
+          builder: (BuildContext context) {
+            return TextButton(
+              onPressed: () => PermissionSettingsSheet.show(
+                context,
+                permission: AppPermission.camera,
+              ),
+              child: const Text('open', style: TextStyle()),
+            );
+          },
         ),
       ),
       overrides: [systemPermissionsProvider.overrideWithValue(permissions)],
