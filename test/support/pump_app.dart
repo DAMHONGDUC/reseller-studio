@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // `Override` is not in the main entrypoint's `show` list; `misc.dart` is
 // where hooks_riverpod exports it.
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/theme/app_theme.dart';
 import 'package:reseller_studio/core/time/app_clock.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
@@ -73,8 +76,8 @@ class FixedClock extends AppClock {
 /// theme applied, localizations available, and the mock backend wired.
 ///
 /// A test that pumps a bare `MaterialApp` is testing a tree the app never
-/// builds — `context.sdTheme3` asserts without the theme extension and
-/// `SdSpacingConstant` throws without screenutil.
+/// builds — `context.palette` asserts without the theme extension and
+/// `SDSpacingConstant` throws without screenutil.
 ///
 /// [overrides] are appended after the fake wiring, so a test can replace one
 /// provider — the inbox, say, which has no fake to seed — without rebuilding
@@ -121,14 +124,17 @@ Future<GoRouter> pumpRoutedScreen(
     routes: <RouteBase>[
       GoRoute(
         path: '/',
-        builder: (BuildContext context, GoRouterState state) => screen,
+        builder: (BuildContext context, GoRouterState state) {
+          return screen;
+        },
       ),
       GoRoute(
         // `(.*)` so one placeholder stands in for every path the screen under
         // test could push, however many segments it has.
         path: '/:destination(.*)',
-        builder: (BuildContext context, GoRouterState state) =>
-            const Scaffold(body: SizedBox.shrink()),
+        builder: (BuildContext context, GoRouterState state) {
+          return const Scaffold(body: SizedBox.shrink());
+        },
       ),
     ],
   );
@@ -154,12 +160,8 @@ Future<void> pumpRouter(
   GoRouter router, {
   List<Override> overrides = const <Override>[],
   Set<Object> replaces = const <Object>{},
-}) => _pumpApp(
-  tester,
-  overrides: overrides,
-  replaces: replaces,
-  router: router,
-);
+}) =>
+    _pumpApp(tester, overrides: overrides, replaces: replaces, router: router);
 
 /// The wiring every pump shares: the device surface, the in-memory backend,
 /// the theme and the localizations.
@@ -207,20 +209,22 @@ Future<void> _pumpApp(
         ...overrides,
       ],
       child: AppScreenUtil(
-        builder: (BuildContext context) => router == null
-            ? MaterialApp(
-                theme: AppTheme.light,
-                localizationsDelegates: delegates,
-                locale: locale,
-                home: home,
-              )
-            : MaterialApp.router(
-                theme: AppTheme.light,
-                localizationsDelegates: delegates,
-                locale: locale,
-                routerConfig: router,
-                builder: builder,
-              ),
+        builder: (BuildContext context) {
+          return router == null
+              ? MaterialApp(
+                  theme: AppTheme.light,
+                  localizationsDelegates: delegates,
+                  locale: locale,
+                  home: home,
+                )
+              : MaterialApp.router(
+                  theme: AppTheme.light,
+                  localizationsDelegates: delegates,
+                  locale: locale,
+                  routerConfig: router,
+                  builder: builder,
+                );
+        },
       ),
     ),
   );

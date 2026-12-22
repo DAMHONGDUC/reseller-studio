@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// The camera, answered by the test: [scan] is a label held up to it, and
@@ -60,7 +60,9 @@ class FakeScannerPlatform extends MobileScannerPlatform {
   Stream<double> get zoomScaleStateStream => const Stream<double>.empty();
 
   @override
-  Widget buildCameraView() => const ColoredBox(color: Colors.black);
+  Widget buildCameraView() {
+    return const ColoredBox(color: Colors.black);
+  }
 
   @override
   Future<MobileScannerViewAttributes> start(StartOptions startOptions) async {
