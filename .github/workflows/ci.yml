@@ -40,7 +40,7 @@ jobs:
         run: git submodule update --remote --recursive
 
       - name: Submodules checked out
-        run: test -f packages/flutter-system-design-kit/pubspec.yaml && test -f packages/script-tools/flutter/lib/common.sh
+        run: test -f packages/mobile-system-design-kit/flutter/packages/system_design/pubspec.yaml && test -f packages/script-tools/flutter/lib/common.sh
 
       # Read from `.fvmrc` rather than pinned here. The version is a number,
       # and a number belongs in one place — repeating it in this file is how a
@@ -60,8 +60,8 @@ jobs:
       - name: Dependencies
         run: |
           flutter pub get
-          # The kit is one package per generation, each with its own pubspec.
-          for kit in packages/flutter-system-design-kit packages/flutter-system-design-kit/packages/*; do
+          # The kit is several packages, each with its own pubspec.
+          for kit in packages/mobile-system-design-kit/flutter/packages/*; do
             (cd "$kit" && flutter pub get)
           done
           (cd packages/script-tools/flutter/dart && dart pub get)

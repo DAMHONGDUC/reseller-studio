@@ -72,17 +72,18 @@ jobs:
       # to its second branch when the first secret is merely EMPTY, which
       # silently builds prod with dev config — the exact mistake this whole
       # pipeline is built to make impossible.
-      - name: Write env/${{ inputs.flavor }}.json
+      - name: Write env_assets/${{ inputs.flavor }}/env.json
         env:
           ENV_DEV_JSON: ${{ secrets.ENV_DEV_JSON }}
           ENV_PROD_JSON: ${{ secrets.ENV_PROD_JSON }}
         run: |
+          mkdir -p "env_assets/${{ inputs.flavor }}"
           case "${{ inputs.flavor }}" in
-            dev)  printf '%s' "$ENV_DEV_JSON"  > env/dev.json ;;
-            prod) printf '%s' "$ENV_PROD_JSON" > env/prod.json ;;
+            dev)  printf '%s' "$ENV_DEV_JSON"  > env_assets/dev/env.json ;;
+            prod) printf '%s' "$ENV_PROD_JSON" > env_assets/prod/env.json ;;
             *) echo "unknown flavor"; exit 1 ;;
           esac
-          test -s env/${{ inputs.flavor }}.json
+          test -s env_assets/${{ inputs.flavor }}/env.json
 
       # base64, because the plist is multi-line XML whose newlines must
       # survive. `plutil -lint` immediately after: a truncated paste is
@@ -102,8 +103,8 @@ jobs:
       - name: Dependencies
         run: |
           flutter pub get
-          # The kit is one package per generation, each with its own pubspec.
-          for kit in packages/flutter-system-design-kit packages/flutter-system-design-kit/packages/*; do
+          # The kit is several packages, each with its own pubspec.
+          for kit in packages/mobile-system-design-kit/flutter/packages/*; do
             (cd "$kit" && flutter pub get)
           done
 
