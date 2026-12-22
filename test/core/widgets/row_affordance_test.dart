@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/constants/app_icon_constant.dart';
 import 'package:reseller_studio/core/widgets/app_list_row.dart';
 import 'package:reseller_studio/core/widgets/app_row_chevron.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -130,7 +130,7 @@ void main() {
         of: find.byType(ItemCard).first,
         matching: find.byWidgetPredicate(
           (Widget widget) =>
-              widget is SdIconV3 && widget.icon == AppIconConstant.moreVert,
+              widget is SDIcon && widget.icon == AppIconConstant.moreVert,
         ),
       ),
     );
@@ -139,7 +139,7 @@ void main() {
 
     final Finder chevron = find.byType(AppRowChevron).first;
     final Rect orderCard = tester.getRect(
-      find.ancestor(of: chevron, matching: find.byType(SdCardV3)).first,
+      find.ancestor(of: chevron, matching: find.byType(SDCard)).first,
     );
 
     expect(

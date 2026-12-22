@@ -3,6 +3,7 @@ import 'package:reseller_studio/core/widgets/app_editing_app_bar.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/order_detail_screen/order_detail_screen.dart';
 
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 /// While a section is open, the app bar says so (`docs/rules/SCREENS.md`):
@@ -26,7 +27,7 @@ void main() {
     expect(find.byType(AppEditingAppBar), findsOneWidget);
     expect(find.text('Editing Overview'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Cancel'));
+    await tester.tap(ButtonFinder.round('Cancel'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AppEditingAppBar), findsNothing);
