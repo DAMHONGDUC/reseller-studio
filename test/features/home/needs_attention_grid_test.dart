@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
 import 'package:reseller_studio/core/time/app_clock.dart';
 import 'package:reseller_studio/features/home/presentation/screens/home_screen/home_screen.dart';
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 import 'premium_subscription.dart';
@@ -16,7 +17,7 @@ void main() {
   /// A tile is the card whose semantic label is "<label>: <count>".
   Finder tileFor(String label) => find.byWidgetPredicate(
     (Widget widget) =>
-        widget is SdCardV3 &&
+        widget is SDCard &&
         (widget.semanticLabel?.startsWith('$label: ') ?? false),
   );
 
@@ -28,14 +29,14 @@ void main() {
     );
 
     final List<Rect> tiles = tester
-        .widgetList<SdCardV3>(
+        .widgetList<SDCard>(
           find.byWidgetPredicate(
             (Widget widget) =>
-                widget is SdCardV3 &&
+                widget is SDCard &&
                 (widget.semanticLabel?.contains(': ') ?? false),
           ),
         )
-        .map((SdCardV3 card) => tester.getRect(find.byWidget(card)))
+        .map((SDCard card) => tester.getRect(find.byWidget(card)))
         .toList();
 
     expect(tiles.length, greaterThanOrEqualTo(2), reason: 'seed has work');
@@ -83,12 +84,12 @@ void main() {
     final bool anyOverdue = container
         .read(ordersNeedingActionProvider)
         .any((Order order) => order.isOverdue(now) ?? false);
-    final SdCardV3 card = tester.widget<SdCardV3>(tileFor('Orders to ship'));
+    final SDCard card = tester.widget<SDCard>(tileFor('Orders to ship'));
 
     expect(anyOverdue, isTrue, reason: 'the seed has a late order');
     expect(
-      card.borderColor,
-      tester.element(find.byType(HomeScreen)).sdTheme3.danger,
+      card.outline,
+      tester.element(find.byType(HomeScreen)).palette.danger,
     );
   });
 }

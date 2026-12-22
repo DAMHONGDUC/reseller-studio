@@ -9,7 +9,7 @@ import 'package:reseller_studio/features/home/presentation/screens/home_screen/h
 import 'package:reseller_studio/features/subscription/domain/entities/subscription_status.dart';
 import 'package:reseller_studio/features/subscription/domain/enums/seller_plan.dart';
 import 'package:reseller_studio/features/subscription/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -40,11 +40,8 @@ void main() {
     );
 
     expect(find.text('Go Premium'), findsOneWidget);
-    final SdCardV3 banner = tester.widget<SdCardV3>(
-      find.ancestor(
-        of: find.text('Go Premium'),
-        matching: find.byType(SdCardV3),
-      ),
+    final SDCard banner = tester.widget<SDCard>(
+      find.ancestor(of: find.text('Go Premium'), matching: find.byType(SDCard)),
     );
     expect(banner.onTap, isNotNull);
     expect(
