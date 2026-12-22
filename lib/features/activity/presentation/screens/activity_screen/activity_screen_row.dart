@@ -57,25 +57,22 @@ class _ActivityRow extends ConsumerWidget {
     };
 
     return Padding(
-      padding: SdContentPaddingV3.row,
+      padding: AppPadding.row,
       child: Row(
         children: <Widget>[
-          SdIconTileV3(
-            icon: _icon(entry.entityType),
-            tint: context.colorScheme3.primary,
-          ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SDRoundIcon(_icon(entry.entityType), color: context.palette.primary),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   _title(context, entry),
-                  style: context.textTheme3.bodyMedium!.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyMedium!.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
-                Text(who, style: context.textTheme3.bodySmall!.muted3(context)),
+                Text(who, style: context.textTheme.bodySmall!.muted(context)),
               ],
             ),
           ),
@@ -84,7 +81,7 @@ class _ActivityRow extends ConsumerWidget {
               entry.createdAt,
               locale: context.localeTag,
             ),
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),
