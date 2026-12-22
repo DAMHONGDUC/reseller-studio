@@ -16,6 +16,5 @@ final class MarketplaceOrder {
   /// [items] in canonical order, as a new list — a stream's value is not
   /// something to sort in place.
   static List<T> sort<T>(Iterable<T> items, Marketplace Function(T item) of) =>
-      <T>[...items]
-        ..sort((T a, T b) => of(a).index.compareTo(of(b).index));
+      <T>[...items]..sort((T a, T b) => of(a).index.compareTo(of(b).index));
 }
