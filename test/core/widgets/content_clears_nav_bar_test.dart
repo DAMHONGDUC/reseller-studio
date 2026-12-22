@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/features/analytics/presentation/screens/analytics_screen/analytics_screen.dart';
 import 'package:reseller_studio/features/home/presentation/screens/home_screen/home_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
 import 'package:reseller_studio/features/more/presentation/screens/more_screen/more_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -18,15 +19,13 @@ import '../../support/pump_app.dart';
 /// the case that only appears once a list is long enough to reach the bottom,
 /// which is why eyeballing the top of a screen never catches it.
 ///
-/// **The screens are pumped inside `SdFloatingBarScopeV3`**, because the
-/// clearance is owed to the chrome rather than to the screen: on a tablet the
-/// nav stands at the leading edge and the same screens correctly pay nothing
-/// at the bottom (`docs/rules/RESPONSIVE.md`).
+/// Pumped with no `SDNavPanelScope` above, which is a phone: only a tablet's
+/// panel publishes one, and there the same screens pay nothing at the bottom.
 void main() {
   /// The y the nav bar's footprint begins at.
   double barTop(WidgetTester tester, BuildContext context) =>
       tester.view.physicalSize.height / tester.view.devicePixelRatio -
-      SdContentPaddingV3.floatingBarInset(context);
+      AppPadding.floatingBarInset(context);
 
   /// The screen's own list, never a filter strip.
   ///
@@ -52,7 +51,7 @@ void main() {
 
   /// The lowest edge any card reaches, or null when the screen has none.
   double? lowestCard(WidgetTester tester) {
-    final Iterable<Element> cards = find.byType(SdCardV3).evaluate();
+    final Iterable<Element> cards = find.byType(SDCard).evaluate();
 
     if (cards.isEmpty) return null;
 
@@ -74,13 +73,7 @@ void main() {
     testWidgets('$name — the last row stops clear of the nav bar', (
       WidgetTester tester,
     ) async {
-      // Inside the pill's scope, because that is where these five screens
-      // live: a tab screen pumped bare is told there is no bar below it and
-      // correctly reclaims the inset this test is about.
-      await pumpScreen(
-        tester,
-        SdFloatingBarScopeV3(edge: SdFloatingBarEdgeV3.bottom, child: screen),
-      );
+      await pumpScreen(tester, screen);
       await toEnd(tester);
 
       final BuildContext context = tester.element(verticalList(tester).first);
@@ -101,6 +94,6 @@ void main() {
     // pads for, the difference between it and the bar's own footprint is the
     // gap and nothing else. A second inset creeping in anywhere shows up here
     // as a doubled number rather than as a roomy list nobody questions.
-    expect(SdContentPaddingV3.bottomGap, SdSpacingConstant.h16);
+    expect(AppPadding.bottomGap, SDSpacingConstant.h16);
   });
 }

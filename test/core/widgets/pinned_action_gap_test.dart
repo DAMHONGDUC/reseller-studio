@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/core/widgets/app_pinned_action.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -11,6 +12,9 @@ import '../../support/pump_app.dart';
 ///
 /// The gap belongs to the slot, so a screen cannot get it wrong by omission.
 void main() {
+  /// A box with nothing in it; the buttons sit in full-width boxes of their own.
+  bool isGap(Widget child) => child is SizedBox && child.child == null;
+
   /// The height of the box the slot puts between the two buttons.
   double gapBetween(WidgetTester tester) {
     final Column column = tester.widget<Column>(
@@ -21,11 +25,7 @@ void main() {
     );
 
     return tester
-        .widget<SizedBox>(
-          find.byWidget(
-            column.children.firstWhere((Widget child) => child is SizedBox),
-          ),
-        )
+        .widget<SizedBox>(find.byWidget(column.children.firstWhere(isGap)))
         .height!;
   }
 
@@ -38,17 +38,16 @@ void main() {
         body: AppPinnedAction(
           label: 'Save',
           onPressed: () {},
-          secondary: SdButtonV3(
-            variant: SdButtonVariantV3.outlined,
+          secondary: SDButton(
             label: 'Save and add another',
-            expand: true,
+            variant: SDButtonVariant.secondary,
             onPressed: () {},
           ),
         ),
       ),
     );
 
-    expect(gapBetween(tester), SdContentPaddingV3.stackedActionsGap);
+    expect(gapBetween(tester), AppPadding.stackedActionsGap);
   });
 
   testWidgets('one action alone gets no gap above it', (
@@ -71,6 +70,6 @@ void main() {
     // A slot-owned gap over a screen with no second action would be a hole
     // above the primary — which is why an absent action is null, never an
     // empty widget.
-    expect(column.children.whereType<SizedBox>(), isEmpty);
+    expect(column.children.where(isGap), isEmpty);
   });
 }
