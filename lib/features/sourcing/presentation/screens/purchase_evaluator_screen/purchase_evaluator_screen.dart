@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/barcode_scanner_page.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -100,7 +103,10 @@ class _PurchaseEvaluatorScreenState
       setState(() => _soldBefore = null);
 
       if (announceMiss) {
-        SdSnackBarUtilsV3.info(context, context.l10n.sourcingScanNoHistory);
+        SDNotice(
+          message: context.l10n.sourcingScanNoHistory,
+          kind: SDNoticeKind.info,
+        ).show(context);
       }
 
       return;
@@ -160,24 +166,23 @@ class _PurchaseEvaluatorScreenState
             expectedShipping: shipping,
           );
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.sourcingShouldIBuyThis),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.sourcingShouldIBuyThis),
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 _SoldBeforeCard(found: _soldBefore),
                 // The gap belongs to the card under it, and exists only when
                 // the history card above does.
                 if (_soldBefore != null)
-                  SizedBox(height: SdSpacingConstant.h16),
-                SdCardV3(
+                  SizedBox(height: SDSpacingConstant.h16),
+                SDCard(
+                  padding: AppPadding.card,
                   child: Column(
                     children: <Widget>[
                       MoneyField(
@@ -187,7 +192,7 @@ class _PurchaseEvaluatorScreenState
                         textInputAction: TextInputAction.next,
                         onChanged: (_) => setState(() {}),
                       ),
-                      SizedBox(height: SdSpacingConstant.h16),
+                      SizedBox(height: SDSpacingConstant.h16),
                       MoneyField(
                         label: context.l10n.sourcingWhatYouThinkItSellsFor,
                         controller: _sale,
@@ -199,7 +204,7 @@ class _PurchaseEvaluatorScreenState
                         onChanged: (_) =>
                             setState(() => _saleFromHistory = false),
                       ),
-                      SizedBox(height: SdSpacingConstant.h16),
+                      SizedBox(height: SDSpacingConstant.h16),
                       PickerField(
                         label: context.l10n.commonMarketplace,
                         icon: AppIconConstant.storefront,
@@ -226,7 +231,7 @@ class _PurchaseEvaluatorScreenState
                           setState(() => _marketplace = picked);
                         },
                       ),
-                      SizedBox(height: SdSpacingConstant.h16),
+                      SizedBox(height: SDSpacingConstant.h16),
                       MoneyField(
                         label: context.l10n.sourcingPostageYouWillPay,
                         controller: _shipping,
@@ -237,17 +242,17 @@ class _PurchaseEvaluatorScreenState
                     ],
                   ),
                 ),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
                 _Verdict(evaluation: evaluation, marketplace: _marketplace),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 Text(
                   'Fees are the platform\'s published rate, not a quote. The '
                   'real fee arrives with the order.',
-                  style: context.textTheme3.bodySmall!.faint3(context),
+                  style: context.textTheme.bodySmall!.faint(context),
                 ),
                 // With the keyboard up the pinned action is gone, so the
                 // scroll owns the bottom edge again.
-                if (isTyping) SizedBox(height: SdContentPaddingV3.bottomGap),
+                if (isTyping) SizedBox(height: AppPadding.bottomGap),
               ],
             ),
           ),
@@ -255,7 +260,7 @@ class _PurchaseEvaluatorScreenState
           // - hidden while typing: riding the keyboard it covers the verdict
           if (!isTyping)
             AppPinnedAction(
-              variant: SdButtonVariantV3.outlined,
+              variant: SDButtonVariant.secondary,
               label: context.l10n.sourcingScanAction,
               icon: AppIconConstant.barcodeScanner,
               onPressed: _scan,
@@ -281,32 +286,33 @@ class _Verdict extends StatelessWidget {
     final PurchaseEvaluation? row = evaluation;
 
     if (row == null) {
-      return SdCardV3(
+      return SDCard(
+        padding: AppPadding.card,
         child: Text(
           context.l10n.sourcingEnterWhatItWouldSellFor,
-          style: context.textTheme3.bodyMedium!.muted3(context),
+          style: context.textTheme.bodyMedium!.muted(context),
         ),
       );
     }
 
     final bool clears = row.meetsTarget;
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SdBadgeV3(
+          SDStatusPill(
             label: clears ? 'Worth buying' : 'Too expensive',
-            tone: clears ? SdBadgeToneV3.success : SdBadgeToneV3.danger,
-            icon: clears ? AppIconConstant.thumbUp : AppIconConstant.thumbDown,
+            kind: clears ? SDStatusKind.success : SDStatusKind.danger,
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           _EvaluationRow(
             label: context.l10n.itemExpectedProfit,
             value: context.money(row.expectedProfit),
             valueColor: row.expectedProfit.isNegative
-                ? context.sdTheme3.loss
-                : context.sdTheme3.profit,
+                ? context.palette.loss
+                : context.palette.profit,
           ),
           _EvaluationRow(
             label: context.l10n.sourcingExpectedRoi,
@@ -317,13 +323,13 @@ class _Verdict extends StatelessWidget {
             value: context.money(row.maximumBuyPrice),
             isEmphasis: true,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             context.l10n.sourcingTargetRoiNote(
               (PurchaseEvaluation.defaultTargetRoi * 100).round().toString(),
               marketplace.displayName,
             ),
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),
@@ -345,28 +351,30 @@ class _EvaluationRow extends StatelessWidget {
   final bool isEmphasis;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
-    child: Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            style: context.textTheme3.bodyMedium!.muted3(context),
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: context.textTheme.bodyMedium!.muted(context),
+            ),
           ),
-        ),
-        Text(
-          value,
-          style:
-              (isEmphasis
-                      ? context.textTheme3.titleMedium!.bold3
-                      : context.textTheme3.bodyMedium!.semiBold3)
-                  .tabular3
-                  .copyWith(color: valueColor ?? context.sdTheme3.textPrimary),
-        ),
-      ],
-    ),
-  );
+          Text(
+            value,
+            style:
+                (isEmphasis
+                        ? context.textTheme.titleMedium!.semiBold
+                        : context.textTheme.bodyMedium!.semiBold)
+                    .tabular
+                    .copyWith(color: valueColor ?? context.palette.ink),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// What this thing fetched last time, when a scan found it.
@@ -385,34 +393,35 @@ class _SoldBeforeCard extends StatelessWidget {
 
     if (sale == null) return const SizedBox.shrink();
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             context.l10n.sourcingSoldBefore,
-            style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.titleSmall!.semiBold.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             context.l10n.sourcingSoldOnceFor(
               sale.title,
               context.money(sale.salePrice),
               DateTimeUtils.mediumDate(sale.soldAt, locale: context.localeTag),
             ),
-            style: context.textTheme3.bodyMedium!.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             context.l10n.sourcingSoldTimes(
               sale.timesSold,
               DateTimeUtils.mediumDate(sale.soldAt, locale: context.localeTag),
             ),
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),

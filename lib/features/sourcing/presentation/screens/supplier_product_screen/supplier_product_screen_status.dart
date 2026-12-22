@@ -22,8 +22,8 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DateTime? checked = product.lastCheckedAt;
-    final TextStyle figure = context.textTheme3.titleMedium!.tabular3.copyWith(
-      color: context.sdTheme3.textPrimary,
+    final TextStyle figure = context.textTheme.titleMedium!.tabular.copyWith(
+      color: context.palette.ink,
     );
 
     return AppSection(
@@ -33,7 +33,7 @@ class _StatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(context.money(SupplierCost.landed(product)), style: figure),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             checked == null
                 ? context.l10n.supplierProductNeverChecked
@@ -43,39 +43,34 @@ class _StatusCard extends StatelessWidget {
                       locale: context.localeTag,
                     ),
                   ),
-            style: context.textTheme3.bodySmall!.muted3(context),
+            style: context.textTheme.bodySmall!.muted(context),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           if (product.itemId == null)
-            SdButtonV3(
-              variant: SdButtonVariantV3.primary,
+            SDButton(
               label: context.l10n.supplierProductListIt,
-              size: SdButtonSizeV3.small,
-              expand: true,
+              size: SDButtonSize.small,
               onPressed: isBusy ? null : onListIt,
             )
           else
-            SdButtonV3(
-              variant: SdButtonVariantV3.secondary,
+            SDButton(
               label: context.l10n.supplierProductOpenItem,
-              size: SdButtonSizeV3.small,
-              expand: true,
+              variant: SDButtonVariant.secondary,
+              size: SDButtonSize.small,
               onPressed: onOpenItem,
             ),
-          SizedBox(height: SdSpacingConstant.h8),
-          SdButtonV3(
-            variant: SdButtonVariantV3.outlined,
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
             label: context.l10n.supplierProductMarkChecked,
-            size: SdButtonSizeV3.small,
-            expand: true,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: isBusy ? null : onChecked,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
-          SdButtonV3(
-            variant: SdButtonVariantV3.text,
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
             label: context.l10n.supplierProductOrderSample,
-            size: SdButtonSizeV3.small,
-            expand: true,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: isBusy ? null : onSample,
           ),
         ],
