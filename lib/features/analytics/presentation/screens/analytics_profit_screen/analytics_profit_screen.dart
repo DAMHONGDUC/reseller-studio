@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../expenses/domain/entities/expense.dart';
 import '../../../../expenses/providers.dart';
 import '../../../domain/entities/analytics_summary.dart';
@@ -49,12 +52,12 @@ class AnalyticsProfitScreen extends ConsumerWidget {
 
     final Money? profit = summary.netProfit;
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.orderProfitPrefix),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.orderProfitPrefix),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           MetricCard(
             title: context.l10n.analyticsTheStatement,
             rows: <Widget>[
@@ -71,7 +74,10 @@ class AnalyticsProfitScreen extends ConsumerWidget {
                 value: context.money(overheads),
                 caption: 'Overheads not charged to an order',
               ),
-              SdDividerV3(gap: SdSpacingConstant.h8),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
+                child: const SDDivider(),
+              ),
               MetricRow(
                 label: context.l10n.commonNetProfit,
                 value: context.money(profit),
@@ -81,8 +87,8 @@ class AnalyticsProfitScreen extends ConsumerWidget {
                 valueColor: profit == null
                     ? null
                     : profit.isNegative
-                    ? context.sdTheme3.loss
-                    : context.sdTheme3.profit,
+                    ? context.palette.loss
+                    : context.palette.profit,
               ),
               MetricRow(
                 label: context.l10n.commonMargin,
@@ -92,12 +98,13 @@ class AnalyticsProfitScreen extends ConsumerWidget {
             ],
           ),
           if (!summary.isProfitComplete) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h16),
-            SdCardV3(
+            SizedBox(height: SDSpacingConstant.h16),
+            SDCard(
+              padding: AppPadding.card,
               child: Text(
                 context.l10n.analyticsSomeSoldItemsHaveNoRecorded,
-                style: context.textTheme3.bodySmall!.copyWith(
-                  color: context.sdTheme3.warning,
+                style: context.textTheme.bodySmall!.copyWith(
+                  color: context.palette.warning,
                 ),
               ),
             ),
