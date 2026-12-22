@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/utils/text_input_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../sourcing/domain/entities/supplier_product.dart';
 import '../../../workspace/providers.dart';
@@ -34,10 +35,9 @@ class PlaceSupplierOrderSheet extends ConsumerStatefulWidget {
     required Order order,
     required OrderLine line,
     required SupplierProduct product,
-  }) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) =>
-        PlaceSupplierOrderSheet(order: order, line: line, product: product),
+  }) => showSDSheet<void>(
+    context,
+    sheet: PlaceSupplierOrderSheet(order: order, line: line, product: product),
   );
 
   @override
@@ -89,10 +89,10 @@ class _PlaceSupplierOrderSheetState
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -100,15 +100,14 @@ class _PlaceSupplierOrderSheetState
   Widget build(BuildContext context) {
     final bool isBusy = ref.watch(supplierOrderControllerProvider);
     final String currency = ref.watch(workspaceCurrencyProvider);
-    final Widget gap = SizedBox(height: SdSpacingConstant.h16);
+    final Widget gap = SizedBox(height: SDSpacingConstant.h16);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.supplierOrderPlaceTitle,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdTextFieldV3(
+          SDTextField(
             label: context.l10n.supplierOrderNumberLabel,
             controller: _number,
             textInputAction: TextInputAction.next,
@@ -134,10 +133,8 @@ class _PlaceSupplierOrderSheetState
             textInputAction: TextInputAction.done,
           ),
           gap,
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
+          SDButton(
             label: context.l10n.supplierOrderPlaceSubmit,
-            expand: true,
             busy: isBusy,
             onPressed: isBusy ? null : _submit,
           ),

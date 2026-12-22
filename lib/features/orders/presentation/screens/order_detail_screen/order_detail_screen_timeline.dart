@@ -32,19 +32,15 @@ class _Timeline extends StatelessWidget {
         _TimelineEntry(context.l10n.settleTitle, order.settledAt!),
     ];
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
-        children: entries
-            .map(
-              (_TimelineEntry entry) => _OrderDetailRow(
-                label: entry.label,
-                value: DateTimeUtils.dateTime(
-                  entry.at,
-                  locale: context.localeTag,
-                ),
-              ),
-            )
-            .toList(),
+        children: entries.map((_TimelineEntry entry) {
+          return _OrderDetailRow(
+            label: entry.label,
+            value: DateTimeUtils.dateTime(entry.at, locale: context.localeTag),
+          );
+        }).toList(),
       ),
     );
   }
