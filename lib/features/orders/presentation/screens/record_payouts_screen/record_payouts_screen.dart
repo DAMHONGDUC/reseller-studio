@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -80,18 +83,16 @@ class _RecordPayoutsScreenState extends ConsumerState<RecordPayoutsScreen> {
 
       // Back to Payouts, where the marketplace totals have just moved.
       navigator.pop();
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.recordPayoutsDone(payouts.length),
-      );
+      SDNotice(message: context.l10n.recordPayoutsDone(payouts.length))
+          .show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -103,26 +104,27 @@ class _RecordPayoutsScreenState extends ConsumerState<RecordPayoutsScreen> {
     final int filled = _typed(currency).length;
 
     if (orders.isEmpty) {
-      return SdScaffoldV3(
-        appBar: SdAppBarV3(title: context.l10n.recordPayoutsTitle),
-        body: SdEmptyStateV3(
+      return SDScaffold(
+        header: AppHeader(title: context.l10n.recordPayoutsTitle),
+        body: SDEmptyState(
           icon: AppIconConstant.checkCircle,
           title: context.l10n.recordPayoutsAllDone,
-          message: context.l10n.recordPayoutsAllDoneNote,
+          kind: SDEmptyKind.page,
+          body: context.l10n.recordPayoutsAllDoneNote,
         ),
       );
     }
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.recordPayoutsTitle,
         actions: <Widget>[
           // The file is the faster way through the same queue, so it lives on
           // the screen that queue is on rather than a level up.
-          SdAppBarActionButtonV3(
+          SDRoundButton(
             icon: AppIconConstant.upload,
-            tooltip: context.l10n.importPayoutsAction,
-            onPressed: () => context.push(AppRoutes.importPayouts),
+            label: context.l10n.importPayoutsAction,
+            onTap: () => context.push(AppRoutes.importPayouts),
           ),
         ],
       ),
@@ -130,16 +132,14 @@ class _RecordPayoutsScreenState extends ConsumerState<RecordPayoutsScreen> {
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 Text(
                   context.l10n.recordPayoutsIntro,
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
                 for (final Order order in orders) ...<Widget>[
                   _PayoutRow(
                     order: order,
@@ -147,9 +147,9 @@ class _RecordPayoutsScreenState extends ConsumerState<RecordPayoutsScreen> {
                     currency: currency,
                     onChanged: () => setState(() {}),
                   ),
-                  SizedBox(height: SdSpacingConstant.h16),
+                  SizedBox(height: SDSpacingConstant.h16),
                 ],
-                SizedBox(height: SdContentPaddingV3.bottomGap),
+                SizedBox(height: AppPadding.bottomGap),
               ],
             ),
           ),
@@ -192,29 +192,29 @@ class _PayoutRow extends StatelessWidget {
         Row(
           children: <Widget>[
             AppMarketplaceDot(marketplaceId: order.marketplaceId),
-            SizedBox(width: SdSpacingConstant.w6),
+            SizedBox(width: SDSpacingConstant.w6),
             Expanded(
               child: Text(
                 order.lines.isEmpty
                     ? order.marketplaceName
                     : order.lines.first.title,
-                style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+                style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                  color: context.palette.ink,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             Text(
               context.money(order.salePrice),
-              style: context.textTheme3.bodySmall!.tabular3.copyWith(
-                color: context.sdTheme3.textSecondary,
+              style: context.textTheme.bodySmall!.tabular.copyWith(
+                color: context.palette.muted,
               ),
             ),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h6),
         MoneyField(
           label: context.l10n.settlePayout,
           controller: controller,

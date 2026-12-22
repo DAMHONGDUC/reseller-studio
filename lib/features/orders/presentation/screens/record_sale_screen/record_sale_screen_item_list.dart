@@ -27,17 +27,20 @@ class _SaleItemList extends ConsumerWidget {
     final DateTime now = ref.watch(clockProvider).now();
 
     return ListView.separated(
-      padding: SdContentPaddingV3.screen(context),
+      padding: AppPadding.screen(context),
       itemCount: items.length,
-      separatorBuilder: (BuildContext context, int index) =>
-          SizedBox(height: SdContentPaddingV3.listItemGap),
-      itemBuilder: (BuildContext context, int index) => _SaleItemRow(
-        item: items[index],
-        listings: listings[items[index].id] ?? const <Listing>[],
-        now: now,
-        isSelected: selected.contains(items[index].id),
-        isSelecting: selected.isNotEmpty,
-      ),
+      separatorBuilder: (BuildContext context, int index) {
+        return SizedBox(height: AppPadding.listItemGap);
+      },
+      itemBuilder: (BuildContext context, int index) {
+        return _SaleItemRow(
+          item: items[index],
+          listings: listings[items[index].id] ?? const <Listing>[],
+          now: now,
+          isSelected: selected.contains(items[index].id),
+          isSelecting: selected.isNotEmpty,
+        );
+      },
     );
   }
 }
@@ -136,16 +139,15 @@ class _EmptyShelf extends StatelessWidget {
   final bool hasAny;
 
   @override
-  Widget build(BuildContext context) => AppListEmptyState(
-    hasAny: hasAny,
-    noMatchMessage: context.l10n.recordSaleNoMatch,
-    emptyIcon: AppIconConstant.inventory,
-    emptyTitle: context.l10n.recordSaleNothingToSellTitle,
-    emptyMessage: context.l10n.recordSaleNothingToSellBody,
-    emptyAction: SdButtonV3(
-      variant: SdButtonVariantV3.primary,
-      label: context.l10n.commonGoToInventory,
-      onPressed: () => context.go(AppRoutes.inventory),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return AppListEmptyState(
+      hasAny: hasAny,
+      noMatchMessage: context.l10n.recordSaleNoMatch,
+      emptyIcon: AppIconConstant.inventory,
+      emptyTitle: context.l10n.recordSaleNothingToSellTitle,
+      emptyMessage: context.l10n.recordSaleNothingToSellBody,
+      emptyActionLabel: context.l10n.commonGoToInventory,
+      onEmptyAction: () => context.go(AppRoutes.inventory),
+    );
+  }
 }

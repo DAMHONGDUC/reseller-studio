@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../workspace/providers.dart';
 import '../../../domain/entities/order.dart';
@@ -60,18 +63,16 @@ class _ImportPayoutsScreenState extends ConsumerState<ImportPayoutsScreen> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.recordPayoutsDone(payouts.length),
-      );
+      SDNotice(message: context.l10n.recordPayoutsDone(payouts.length))
+          .show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -87,32 +88,30 @@ class _ImportPayoutsScreenState extends ConsumerState<ImportPayoutsScreen> {
         : PayoutCsvImport.parse(_csv.text, currency: currency);
     final PayoutCsvMatch match = PayoutCsvImport.against(queue, read.rows);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.importPayoutsTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.importPayoutsTitle),
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 Text(
                   context.l10n.importPayoutsIntro,
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
-                SdTextFieldV3(
+                SizedBox(height: SDSpacingConstant.h16),
+                SDTextField(
                   label: context.l10n.importPayoutsPasteLabel,
                   controller: _csv,
                   hint: context.l10n.importPayoutsPasteHint,
                   maxLines: OrdersImportConstant.pasteRows,
                   onChanged: (String _) => setState(() {}),
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 if (pasted.isNotEmpty) _ReadSummary(read: read, match: match),
-                SizedBox(height: SdContentPaddingV3.bottomGap),
+                SizedBox(height: AppPadding.bottomGap),
               ],
             ),
           ),
@@ -143,21 +142,22 @@ class _ReadSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!read.isReadable) {
-      return SdCardV3(
-        layer: SdCardLayerV3.sunken,
+      return SDCard(
+        color: context.palette.segment,
+        padding: AppPadding.card,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SdIconV3(
+            SDIcon(
               AppIconConstant.info,
-              size: SdIconV3.smallSize,
-              color: context.sdTheme3.textTertiary,
+              size: SDIconSize.small,
+              color: context.palette.faint,
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             Expanded(
               child: Text(
                 context.l10n.importPayoutsUnreadable,
-                style: context.textTheme3.bodySmall!.muted3(context),
+                style: context.textTheme.bodySmall!.muted(context),
               ),
             ),
           ],
@@ -168,7 +168,7 @@ class _ReadSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdStatTileV3(
+        SDStatTile(
           label: context.l10n.importPayoutsMatched,
           value: '${match.matchedCount}',
           caption: context.l10n.importPayoutsColumns(
@@ -176,30 +176,28 @@ class _ReadSummary extends StatelessWidget {
             read.payoutColumn!,
           ),
           icon: AppIconConstant.checkCircle,
-          tone: match.matchedCount > 0
-              ? SdStatToneV3.profit
-              : SdStatToneV3.neutral,
+          tone: match.matchedCount > 0 ? context.palette.profit : null,
         ),
         // A readable file that matched nothing is not a bad file — it is a
         // set of orders with no platform order number on them, and the fix is
         // on the order rather than in the file.
         if (match.matchedCount == 0 && read.rows.isNotEmpty) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             context.l10n.importPayoutsNoneMatched,
-            style: context.textTheme3.bodySmall!.muted3(context),
+            style: context.textTheme.bodySmall!.muted(context),
           ),
         ],
         // Only when there is something to say: a clean file must not carry a
         // row of zeroes explaining what did not go wrong.
         if (match.unmatched.isNotEmpty || read.skipped > 0) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             context.l10n.importPayoutsLeftOver(
               match.unmatched.length,
               read.skipped,
             ),
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ],

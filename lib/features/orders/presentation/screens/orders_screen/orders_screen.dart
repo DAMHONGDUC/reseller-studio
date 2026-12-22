@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_radius.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/widgets/app_active_filter_bar.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
@@ -15,6 +18,7 @@ import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_pinned_filter_band.dart';
 import '../../../../../core/widgets/app_row_chevron.dart';
+import '../../../../../core/widgets/app_search_header.dart';
 import '../../../../../core/widgets/plan_limit_meters.dart';
 import '../../../../subscription/domain/enums/plan_allowance.dart';
 import '../../../../subscription/domain/services/plan_gate.dart';
@@ -50,7 +54,7 @@ part 'orders_screen_order_progress.dart';
 /// about selling was the one screen a seller could not record a sale on.
 ///
 /// **Search is the header's mode, as on Inventory** (`docs/rules/SCREENS.md`):
-/// `SdSearchHeaderV3` docks the field into the title row as the list scrolls,
+/// `AppSearchHeader` docks the field into the title row as the list scrolls,
 /// and the filter strip pins under it through `AppPinnedFilterBand`. The
 /// query lives in `orderSearchProvider`, so it survives a tab switch.
 class OrdersScreen extends ConsumerStatefulWidget {
@@ -104,23 +108,23 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       // No `appBar`: the search header is a sliver and docks inside the scroll.
       body: CustomScrollView(
         slivers: <Widget>[
-          SdSearchHeaderV3(
+          AppSearchHeader(
             title: context.l10n.navOrders,
             controller: _search,
             hint: context.l10n.ordersSearchHint,
-            clearTooltip: context.l10n.ordersClearSearch,
+            clearLabel: context.l10n.ordersClearSearch,
             onChanged: (String value) =>
                 ref.read(orderSearchProvider.notifier).update(value),
-            actions: <SdAppBarActionV3>[
-              SdAppBarActionV3(
+            actions: <AppSearchHeaderAction>[
+              AppSearchHeaderAction(
                 icon: AppIconConstant.localOffer,
-                tooltip: context.l10n.offersTitle,
-                onPressed: () => context.push(AppRoutes.offers),
+                label: context.l10n.offersTitle,
+                onTap: () => context.push(AppRoutes.offers),
               ),
-              SdAppBarActionV3(
+              AppSearchHeaderAction(
                 icon: AppIconConstant.localShipping,
-                tooltip: context.l10n.shippingQueueTitle,
-                onPressed: () => context.push(AppRoutes.shippingQueue),
+                label: context.l10n.shippingQueueTitle,
+                onTap: () => context.push(AppRoutes.shippingQueue),
               ),
             ],
           ),
@@ -136,14 +140,15 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             AsyncLoading<List<Order>>() when !source.hasValue =>
               const SliverFillRemaining(
                 hasScrollBody: false,
-                child: SdLoadingV3Page(),
+                child: SDLoading(page: true),
               ),
             AsyncError<List<Order>>() => SliverFillRemaining(
               hasScrollBody: false,
-              child: SdEmptyStateV3(
+              child: SDEmptyState(
                 icon: AppIconConstant.error,
                 title: context.l10n.ordersLoadFailed,
-                message: context.l10n.commonCouldNotLoad,
+                kind: SDEmptyKind.page,
+                body: context.l10n.commonCouldNotLoad,
               ),
             ),
             _ when orders.isEmpty => SliverFillRemaining(
@@ -154,14 +159,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 emptyIcon: AppIconConstant.receiptLong,
                 emptyTitle: context.l10n.ordersEmptyTitle,
                 emptyMessage: context.l10n.ordersEmptyBody,
-                // The same action the button is, in the same words. An empty
-                // state that pointed somewhere else would teach a route the
-                // seller then has to unlearn.
-                emptyAction: SdButtonV3(
-                  variant: SdButtonVariantV3.primary,
-                  label: context.l10n.recordSaleTitle,
-                  onPressed: () => _recordSale(context, ref),
-                ),
+                emptyActionLabel: context.l10n.recordSaleTitle,
+                onEmptyAction: () => _recordSale(context, ref),
               ),
             ),
             _ => _OrderList(orders: orders),
