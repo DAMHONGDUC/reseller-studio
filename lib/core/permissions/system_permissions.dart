@@ -32,7 +32,7 @@ class SystemPermissions {
           }) ??
           false;
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.permission,
         'Permission state read',
         <String, Object>{'permission': permission.name, 'blocked': blocked},
@@ -40,7 +40,7 @@ class SystemPermissions {
 
       return blocked;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.permission,
         'Permission state unavailable',
         error: error,
@@ -62,7 +62,7 @@ class SystemPermissions {
           }) ??
           false;
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.permission,
         'Permission grant read',
         <String, Object>{'permission': permission.name, 'granted': granted},
@@ -70,7 +70,7 @@ class SystemPermissions {
 
       return granted;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.permission,
         'Permission grant unavailable',
         error: error,
@@ -88,7 +88,7 @@ class SystemPermissions {
       final bool opened =
           await _channel.invokeMethod<bool>('openAppSettings') ?? false;
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.permission,
         'App settings opened',
         <String, Object>{'opened': opened},
@@ -96,7 +96,7 @@ class SystemPermissions {
 
       return opened;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.permission,
         'App settings did not open',
         error: error,
