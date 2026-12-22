@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/config/app_env.dart';
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/text_measure_utils.dart';
+import '../../../../../core/widgets/app_sheet.dart';
 import '../../../domain/entities/plan_intro_offer.dart';
 import '../../../domain/entities/plan_offering.dart';
 import '../../../domain/entities/subscription_status.dart';
@@ -27,33 +30,33 @@ part 'paywall_screen_footer.dart';
 
 /// The only surface that sells Premium.
 ///
-/// GoRouter owns this as a route, while [SdBottomSheetV3] gives the route its
+/// GoRouter owns this as a route, while [AppSheet] gives the route its
 /// modal presentation. Dismissing it therefore preserves the screen beneath.
 ///
-/// **Nine tenths of the screen, always.** A sheet that resized itself around
+/// **The tallest a sheet may be, always.** A sheet that resized itself around
 /// whatever the store returned read as a different screen on every open, and
 /// the strip of page left above it is what says this one can be dismissed.
 class PaywallScreen extends ConsumerWidget {
   const PaywallScreen({super.key});
 
-  static const double heightFactor = 0.9;
+  static const double heightFactor = SDSheet.maxHeightFactor;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SdBottomSheetV3(
-    title: context.l10n.paywallTitle,
-    closeTooltip: context.l10n.commonClose,
-    heightFactor: heightFactor,
-    child: Column(
-      children: <Widget>[
-        // Expanded, not Flexible: the content takes everything the footer does
-        // not, which is what holds the links against the bottom edge when the
-        // content is shorter than the sheet.
-        Expanded(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) =>
-                SingleChildScrollView(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppSheet(
+      title: context.l10n.paywallTitle,
+      heightFactor: heightFactor,
+      child: Column(
+        children: <Widget>[
+          // Expanded, not Flexible: the content takes everything the footer does
+          // not, which is what holds the links against the bottom edge when the
+          // content is shorter than the sheet.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                return SingleChildScrollView(
                   // - the column is at least the viewport, so the slack of a
-                  //   90% sheet is real space to hand out
+                  //   fixed-height sheet is real space to hand out
                   // - taller content overflows it and the view scrolls as usual
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -68,26 +71,28 @@ class PaywallScreen extends ConsumerWidget {
                       children: <Widget>[
                         const _PaywallBenefits(),
 
-                        SizedBox(height: SdSpacingConstant.h12),
+                        SizedBox(height: SDSpacingConstant.h12),
                         Column(
                           children: <Widget>[
                             const _PaywallOfferings(),
-                            SizedBox(height: SdSpacingConstant.h16),
+                            SizedBox(height: SDSpacingConstant.h16),
                             const _PaywallDisclosure(),
                           ],
                         ),
                       ],
                     ),
                   ),
-                ),
+                );
+              },
+            ),
           ),
-        ),
-        // Out of the scroll, so the one thing the seller came to tap is where
-        // it was when they arrived — however long the benefits list runs.
-        const _PaywallPurchaseAction(),
-        SizedBox(height: SdSpacingConstant.h8),
-        const _PaywallFooter(),
-      ],
-    ),
-  );
+          // Out of the scroll, so the one thing the seller came to tap is where
+          // it was when they arrived — however long the benefits list runs.
+          const _PaywallPurchaseAction(),
+          SizedBox(height: SDSpacingConstant.h8),
+          const _PaywallFooter(),
+        ],
+      ),
+    );
+  }
 }

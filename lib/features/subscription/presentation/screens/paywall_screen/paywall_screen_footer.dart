@@ -12,32 +12,33 @@ class _PaywallFooter extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(
-        context,
-        status.plan.isPaid
+      SDNotice(
+        message: status.plan.isPaid
             ? context.l10n.subscriptionPlanRestored(
                 SubscriptionLabels.name(status.plan),
               )
             : context.l10n.subscriptionNothingToRestore,
-      );
+      ).show(context);
 
       if (status.plan.isPaid) Navigator.of(context).pop();
     } catch (error) {
       // Already logged by SubscriptionController.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PaywallFooterLinks(
-    termsUrl: AppEnv.termsOfServiceUrl,
-    privacyUrl: AppEnv.privacyPolicyUrl,
-    isRestoring: ref.watch(subscriptionControllerProvider),
-    onRestore: () => _restore(context, ref),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PaywallFooterLinks(
+      termsUrl: AppEnv.termsOfServiceUrl,
+      privacyUrl: AppEnv.privacyPolicyUrl,
+      isRestoring: ref.watch(subscriptionControllerProvider),
+      onRestore: () => _restore(context, ref),
+    );
+  }
 }
