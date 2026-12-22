@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/features/analytics/providers.dart';
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/presentation/controllers/order_actions_controller.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/record_payouts_screen/record_payouts_screen.dart';
 import 'package:reseller_studio/features/orders/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -74,7 +74,7 @@ void main() {
       // Nothing typed, so there is nothing to save.
       expect(find.text('Save'), findsOneWidget);
       expect(
-        tester.widget<SdButtonV3>(find.byType(SdButtonV3).last).onPressed,
+        tester.widget<SDButton>(find.byType(SDButton).last).onPressed,
         isNull,
       );
 

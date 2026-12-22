@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/domain/enums/order_status.dart';
 import 'package:reseller_studio/features/orders/domain/services/order_search.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -50,11 +50,11 @@ void main() {
   ) async {
     await pumpScreen(tester, const OrdersScreen());
 
-    final int before = tester.widgetList(find.byType(SdSwipeRowV3)).length;
+    final int before = tester.widgetList(find.byType(SDSwipeRow)).length;
 
     await tester.enterText(
       find.descendant(
-        of: find.byType(SdSearchFieldV3),
+        of: find.byType(SDSearchField),
         matching: find.byType(TextField),
       ),
       'zzz-no-such-order',
@@ -62,6 +62,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(before, greaterThan(0));
-    expect(find.byType(SdSwipeRowV3), findsNothing);
+    expect(find.byType(SDSwipeRow), findsNothing);
   });
 }
