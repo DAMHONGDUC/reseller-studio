@@ -1480,7 +1480,7 @@
   "syncSyncingSubtitle": "En attente du serveur.",
   "syncSyncedTitle": "Tout est synchronisé",
   "syncSyncedSubtitle": "Tout est sauvegardé.",
-  "syncDeviceOnlyTitle": "Enregistré sur cet appareil uniquement",
+  "syncDeviceOnlyTitle": "Enregistré sur cet appareil",
   "syncDeviceOnlySubtitle": "Connectez-vous pour les sauvegarder.",
   "moreSectionGeneral": "Général",
   "permissionCameraTitle": "L'accès à l'appareil photo est désactivé",

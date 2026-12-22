@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import 'core/bootstrap/app_bootstrap.dart';
 import 'core/bootstrap/app_startup_failure.dart';
@@ -26,9 +29,9 @@ import 'l10n/gen/app_localizations.dart';
 /// The app widget.
 ///
 /// **[AppScreenUtil] sits above `MaterialApp` and is not optional.** Every
-/// dimension in the design system resolves through `SdSpacingConstant`, whose
+/// dimension in the design system resolves through `SDSpacingConstant`, whose
 /// getters call screenutil at *runtime* — so without it in the tree, the
-/// first `SdSpacingConstant.w16` a widget reads throws. It also carries the
+/// first `SDSpacingConstant.w16` a widget reads throws. It also carries the
 /// clamp that stops a tablet scaling every token; that widget's own doc has
 /// the rest.
 class ResellerStudioApp extends ConsumerWidget {
@@ -70,35 +73,36 @@ class ResellerStudioApp extends ConsumerWidget {
     ref.watch(pushControllerProvider);
 
     return AppScreenUtil(
-      builder: (BuildContext context) => SdDevWrapper(
-        envName: AppEnv.flavor.name,
-        buildName: packageInfo?.version ?? '',
-        buildNumber: packageInfo?.buildNumber ?? '',
-        // The flavour, never `kDebugMode`: a TestFlight build of the dev
-        // flavour is a release binary and is the one nobody can otherwise
-        // tell apart from the real app in a screenshot.
-        visible: !AppEnv.flavor.isProd,
-        child: MaterialApp.router(
-          routerConfig: router,
-          debugShowCheckedModeBanner: false,
-          onGenerateTitle: (BuildContext context) =>
-              AppLocalizations.of(context).appTitle,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          // Settings owns this now (plan §25). Device-local, so it is read from
-          // preferences rather than from the account — see `ThemeModeController`.
-          themeMode: ref.watch(themeModeProvider),
-          localizationsDelegates: const <LocalizationsDelegate<Object>>[
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: shippingLocales,
-          // Null follows the device; Settings can pin one (`AppLocaleController`).
-          locale: ref.watch(appLocaleProvider),
-          builder: (BuildContext context, Widget? child) =>
-              AnnotatedRegion<SystemUiOverlayStyle>(
+      builder: (BuildContext context) {
+        return SDDevWrapper(
+          envName: AppEnv.flavor.name,
+          buildName: packageInfo?.version ?? '',
+          buildNumber: packageInfo?.buildNumber ?? '',
+          // The flavour, never `kDebugMode`: a TestFlight build of the dev
+          // flavour is a release binary and is the one nobody can otherwise
+          // tell apart from the real app in a screenshot.
+          visible: !AppEnv.flavor.isProd,
+          child: MaterialApp.router(
+            routerConfig: router,
+            debugShowCheckedModeBanner: false,
+            onGenerateTitle: (BuildContext context) =>
+                AppLocalizations.of(context).appTitle,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            // Settings owns this now (plan §25). Device-local, so it is read from
+            // preferences rather than from the account — see `ThemeModeController`.
+            themeMode: ref.watch(themeModeProvider),
+            localizationsDelegates: const <LocalizationsDelegate<Object>>[
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: shippingLocales,
+            // Null follows the device; Settings can pin one (`AppLocaleController`).
+            locale: ref.watch(appLocaleProvider),
+            builder: (BuildContext context, Widget? child) {
+              return AnnotatedRegion<SystemUiOverlayStyle>(
                 // Covers the routes with no app bar — splash, login, a
                 // full-screen sheet — which would otherwise keep whatever the
                 // platform last set. Same derivation the app bar theme uses, so
@@ -130,9 +134,11 @@ class ResellerStudioApp extends ConsumerWidget {
                     ),
                   ),
                 ),
-              ),
-        ),
-      ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -152,21 +158,25 @@ class _StartupErrorApp extends StatelessWidget {
   final AppStartupFailure failure;
 
   @override
-  Widget build(BuildContext context) => AppScreenUtil(
-    builder: (BuildContext context) => MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (BuildContext context) =>
-          AppLocalizations.of(context).appTitle,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      localizationsDelegates: const <LocalizationsDelegate<Object>>[
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: ResellerStudioApp.shippingLocales,
-      home: StartupErrorScreen(failure: failure),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return AppScreenUtil(
+      builder: (BuildContext context) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (BuildContext context) =>
+              AppLocalizations.of(context).appTitle,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          localizationsDelegates: const <LocalizationsDelegate<Object>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: ResellerStudioApp.shippingLocales,
+          home: StartupErrorScreen(failure: failure),
+        );
+      },
+    );
+  }
 }
