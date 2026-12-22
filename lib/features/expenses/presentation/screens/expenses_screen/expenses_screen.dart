@@ -1,14 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/utils/mileage_unit_label.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_row_icon_button.dart';
 import '../../../../../core/widgets/app_section.dart';
@@ -38,14 +42,14 @@ class ExpensesScreen extends ConsumerWidget {
     WidgetRef ref,
     Expense expense,
   ) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.expensesDeleteThisExpense,
         message: context.l10n.expensesItStopsCountingAgainstYourProfit,
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.actionDelete,
             isDestructive: true,
             onPressed: () async {
@@ -56,19 +60,19 @@ class ExpensesScreen extends ConsumerWidget {
 
                 if (!context.mounted) return;
 
-                SdSnackBarUtilsV3.success(context, 'Deleted');
+                const SDNotice(message: 'Deleted').show(context);
               } catch (error) {
                 // Already logged by the controller.
                 if (!context.mounted) return;
 
-                SdSnackBarUtilsV3.error(
-                  context,
-                  FailurePresenter.message(context, error),
-                );
+                SDNotice(
+                  message: FailurePresenter.message(context, error),
+                  kind: SDNoticeKind.error,
+                ).show(context);
               }
             },
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -87,27 +91,26 @@ class ExpensesScreen extends ConsumerWidget {
         .totalOrNull();
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(title: context.l10n.commonExpenses),
+      appBar: AppHeader(title: context.l10n.commonExpenses),
       addLabel: context.l10n.homeQuickAddExpense,
       onAdd: () => _add(context),
       body: switch (source) {
-        AsyncLoading<List<Expense>>() when !source.hasValue =>
-          const SdLoadingV3Page(),
-        _ when expenses.isEmpty => SdEmptyStateV3(
+        AsyncLoading<List<Expense>>() when !source.hasValue => const SDLoading(
+          page: true,
+        ),
+        _ when expenses.isEmpty => SDEmptyState(
           icon: AppIconConstant.receipt,
           title: context.l10n.expensesNoExpensesYet,
-          message: context.l10n.expensesPackagingPostageStorageMileageTheCosts,
-          action: SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.homeQuickAddExpense,
-            onPressed: () => _add(context),
-          ),
+          kind: SDEmptyKind.page,
+          body: context.l10n.expensesPackagingPostageStorageMileageTheCosts,
+          actionLabel: context.l10n.homeQuickAddExpense,
+          onAction: () => _add(context),
         ),
         _ => ListView(
           padding: AppAddFabScaffold.listPadding(context),
           children: <Widget>[
-            SizedBox(height: SdContentPaddingV3.topGap),
-            SdStatTileV3(
+            SizedBox(height: AppPadding.topGap),
+            SDStatTile(
               label: context.l10n.expensesTotalRecorded,
               value: context.money(total),
               caption: '${expenses.length} entries',
@@ -115,63 +118,59 @@ class ExpensesScreen extends ConsumerWidget {
             ),
             const _DueRecurring(),
             if (totals.isNotEmpty) ...<Widget>[
-              SizedBox(height: SdContentPaddingV3.sectionGap),
+              SizedBox(height: AppPadding.sectionGap),
               AppSection.rows(
                 title: context.l10n.analyticsByCategory,
                 first: true,
-                children: totals
-                    .map(
-                      (MapEntry<ExpenseCategory, Money> row) => AppListRow(
-                        title: ExpenseCategoryLabel.of(row.key),
-                        trailingText: context.money(row.value),
-                        showChevron: false,
-                      ),
-                    )
-                    .toList(),
+                children: totals.map((MapEntry<ExpenseCategory, Money> row) {
+                  return AppListRow(
+                    title: ExpenseCategoryLabel.of(row.key),
+                    trailingText: context.money(row.value),
+                    showChevron: false,
+                  );
+                }).toList(),
               ),
             ],
-            SizedBox(height: SdContentPaddingV3.sectionGap),
+            SizedBox(height: AppPadding.sectionGap),
             AppSection.rows(
               title: context.l10n.expensesEverything,
               first: true,
-              children: expenses
-                  .map(
-                    (Expense expense) => AppListRow(
-                      title: ExpenseCategoryLabel.of(expense.category),
-                      subtitle: <String>[
-                        DateTimeUtils.mediumDate(
-                          expense.date,
-                          locale: context.localeTag,
-                        ),
-                        if (expense.vendor != null) expense.vendor!,
-                        // The distance is the whole record for a mileage
-                        // trip — its amount is usually zero on purpose.
-                        if (expense.mileage != null)
-                          '${MileageUnitLabel.distance(expense.mileage!)} '
-                              '${MileageUnitLabel.of(context, ref.watch(taxJurisdictionProvider).mileageUnit).toLowerCase()}',
-                        if (expense.orderId != null) 'on an order',
-                        if (expense.isRecurring) 'recurring',
-                      ].join(' · '),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            context.money(expense.amount),
-                            style: context.textTheme3.bodyMedium!.tabular3
-                                .copyWith(color: context.sdTheme3.textPrimary),
-                          ),
-                          SizedBox(width: SdSpacingConstant.w12),
-                          AppRowIconButton(
-                            icon: AppIconConstant.delete,
-                            tooltip: context.l10n.actionDelete,
-                            onPressed: () =>
-                                _confirmDelete(context, ref, expense),
-                          ),
-                        ],
-                      ),
+              children: expenses.map((Expense expense) {
+                return AppListRow(
+                  title: ExpenseCategoryLabel.of(expense.category),
+                  subtitle: <String>[
+                    DateTimeUtils.mediumDate(
+                      expense.date,
+                      locale: context.localeTag,
                     ),
-                  )
-                  .toList(),
+                    if (expense.vendor != null) expense.vendor!,
+                    // The distance is the whole record for a mileage
+                    // trip — its amount is usually zero on purpose.
+                    if (expense.mileage != null)
+                      '${MileageUnitLabel.distance(expense.mileage!)} '
+                          '${MileageUnitLabel.of(context, ref.watch(taxJurisdictionProvider).mileageUnit).toLowerCase()}',
+                    if (expense.orderId != null) 'on an order',
+                    if (expense.isRecurring) 'recurring',
+                  ].join(' · '),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        context.money(expense.amount),
+                        style: context.textTheme.bodyMedium!.tabular.copyWith(
+                          color: context.palette.ink,
+                        ),
+                      ),
+                      SizedBox(width: SDSpacingConstant.w12),
+                      AppRowIconButton(
+                        icon: AppIconConstant.delete,
+                        tooltip: context.l10n.actionDelete,
+                        onPressed: () => _confirmDelete(context, ref, expense),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
             ),
           ],
         ),

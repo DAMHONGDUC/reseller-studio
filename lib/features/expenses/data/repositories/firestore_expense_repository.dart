@@ -43,7 +43,7 @@ class FirestoreExpenseRepository implements ExpenseRepository {
               SetOptions(merge: true),
             );
 
-        SdLogger.info(LogTagConstant.expense, 'Expense saved', <String, Object>{
+        SDLogger.info(LogTagConstant.expense, 'Expense saved', <String, Object>{
           'expenseId': expense.id,
           'category': expense.category.name,
         });
@@ -57,7 +57,7 @@ class FirestoreExpenseRepository implements ExpenseRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.expense,
           'Expense soft-deleted',
           <String, Object>{'expenseId': id},

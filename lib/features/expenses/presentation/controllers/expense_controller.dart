@@ -44,7 +44,7 @@ class ExpenseController extends Notifier<bool> {
     final bool isMileage = category == ExpenseCategory.mileage;
     final Money? typed = Money.tryParse(amount, currency);
     final Money? parsed = typed ?? (isMileage ? Money.zero(currency) : null);
-    final String expenseId = id ?? SdId.unique();
+    final String expenseId = id ?? SDId.unique();
 
     // A mileage trip is deducted at the authority's published rate per mile,
     // not at what the seller spent, so the money is genuinely optional there
@@ -53,7 +53,7 @@ class ExpenseController extends Notifier<bool> {
     if (parsed == null) return;
 
     state = true;
-    SdLogger.action(LogTagConstant.expense, 'Save expense', <String, Object>{
+    SDLogger.action(LogTagConstant.expense, 'Save expense', <String, Object>{
       'expenseId': expenseId,
       'category': category.name,
       'amountMinor': parsed.minor,
@@ -82,7 +82,7 @@ class ExpenseController extends Notifier<bool> {
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.expense,
         'Failed to save expense',
         error: error,
@@ -110,10 +110,10 @@ class ExpenseController extends Notifier<bool> {
   /// attributed to one sale is not something that recurs.
   Future<void> recordNext(RecurringExpense series) async {
     final Expense template = series.latest;
-    final String expenseId = SdId.unique();
+    final String expenseId = SDId.unique();
 
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.expense,
       'Record recurring expense',
       <String, Object>{
@@ -143,7 +143,7 @@ class ExpenseController extends Notifier<bool> {
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.expense,
         'Failed to record a recurring expense',
         error: error,
@@ -183,7 +183,7 @@ class ExpenseController extends Notifier<bool> {
       // Logged by `PhotoPicker`: a refusal is the seller's call, not a failure.
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.expense,
         'Failed to attach a receipt',
         error: error,
@@ -199,14 +199,14 @@ class ExpenseController extends Notifier<bool> {
 
   Future<void> delete(String id) async {
     state = true;
-    SdLogger.action(LogTagConstant.expense, 'Delete expense', <String, Object>{
+    SDLogger.action(LogTagConstant.expense, 'Delete expense', <String, Object>{
       'expenseId': id,
     });
 
     try {
       await ref.read(expenseRepositoryProvider).delete(id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.expense,
         'Failed to delete expense',
         error: error,
