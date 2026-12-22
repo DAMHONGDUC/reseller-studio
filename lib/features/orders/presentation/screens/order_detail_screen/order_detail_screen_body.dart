@@ -62,10 +62,10 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -92,9 +92,9 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
     final ProfitBreakdown profit = order.profit(otherExpenses: otherExpenses);
 
     return ListView(
-      padding: SdContentPaddingV3.screen(context),
+      padding: AppPadding.screen(context),
       children: <Widget>[
-        SizedBox(height: SdContentPaddingV3.topGap),
+        SizedBox(height: AppPadding.topGap),
         _OrderSection(
           section: OrderDetailSection.order,
           edit: edit,
@@ -121,21 +121,21 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
                 currency: currency,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
+              SizedBox(height: SDSpacingConstant.h16),
+              SDTextField(
                 label: context.l10n.markSoldBuyer,
                 controller: _buyer,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
+              SizedBox(height: SDSpacingConstant.h16),
+              SDTextField(
                 label: context.l10n.orderExternalId,
                 controller: _externalOrderId,
                 hint: context.l10n.orderExternalIdHint,
-                helperText: context.l10n.orderExternalIdHelp,
+                helper: context.l10n.orderExternalIdHelp,
                 textInputAction: TextInputAction.done,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               _OrderDateField(
                 label: context.l10n.orderOrdered,
                 selected: edit.orderedAt,
@@ -144,12 +144,12 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _OrderSectionTitle(title: context.l10n.commonItems),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         _OrderLines(order: order),
         _SupplierSection(order: order),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _OrderSection(
           section: OrderDetailSection.profit,
           edit: edit,
@@ -174,7 +174,7 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
             ),
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _OrderSection(
           section: OrderDetailSection.shipping,
           edit: edit,
@@ -194,20 +194,20 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
                 selected: edit.carrier,
                 onSelected: controller.selectCarrier,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
+              SizedBox(height: SDSpacingConstant.h16),
+              SDTextField(
                 label: context.l10n.orderTracking,
                 controller: _tracking,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               _OrderDateField(
                 label: context.l10n.orderShipBy,
                 selected: edit.shipByDate,
                 onSelected: controller.selectShipByDate,
                 allowFuture: true,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               MoneyField(
                 label: context.l10n.orderShippingCost,
                 controller: _shippingCost,
@@ -217,11 +217,11 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _OrderSectionTitle(title: context.l10n.orderTimeline),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         _Timeline(order: order),
-        SizedBox(height: SdContentPaddingV3.bottomGap),
+        SizedBox(height: AppPadding.bottomGap),
       ],
     );
   }
@@ -262,7 +262,10 @@ class _OrderSection extends StatelessWidget {
       onEdit: edit.editing == null ? () => onEdit(section) : null,
       onCancel: onCancel,
       onSave: onSave,
-      child: SdCardV3(child: isOpen ? editing : reading),
+      child: SDCard(
+        padding: AppPadding.card,
+        child: isOpen ? editing : reading,
+      ),
     );
   }
 }
@@ -364,14 +367,14 @@ class _StatusCard extends StatelessWidget {
   final Order order;
   final DateTime now;
 
-  static SdBadgeToneV3 toneFor(OrderStatus status) => switch (status) {
-    OrderStatus.toShip => SdBadgeToneV3.warning,
-    OrderStatus.awaitingPayment => SdBadgeToneV3.neutral,
-    OrderStatus.shipped => SdBadgeToneV3.info,
-    OrderStatus.delivered => SdBadgeToneV3.success,
-    OrderStatus.returnRequested => SdBadgeToneV3.danger,
-    OrderStatus.returned || OrderStatus.refunded => SdBadgeToneV3.neutral,
-    OrderStatus.cancelled => SdBadgeToneV3.neutral,
+  static SDStatusKind toneFor(OrderStatus status) => switch (status) {
+    OrderStatus.toShip => SDStatusKind.warning,
+    OrderStatus.awaitingPayment => SDStatusKind.neutral,
+    OrderStatus.shipped => SDStatusKind.info,
+    OrderStatus.delivered => SDStatusKind.success,
+    OrderStatus.returnRequested => SDStatusKind.danger,
+    OrderStatus.returned || OrderStatus.refunded => SDStatusKind.neutral,
+    OrderStatus.cancelled => SDStatusKind.neutral,
   };
 
   @override
@@ -383,34 +386,33 @@ class _StatusCard extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            SdBadgeV3(
+            SDStatusPill(
               label: OrderStatusLabel.of(context, order.status),
-              tone: toneFor(order.status),
+              kind: toneFor(order.status),
             ),
             if (isOverdue) ...<Widget>[
-              SizedBox(width: SdSpacingConstant.w6),
-              SdBadgeV3(
+              SizedBox(width: SDSpacingConstant.w6),
+              SDStatusPill(
                 label: context.l10n.orderOverdue,
-                tone: SdBadgeToneV3.danger,
-                icon: AppIconConstant.schedule,
+                kind: SDStatusKind.danger,
               ),
             ],
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           context.money(order.salePrice),
-          style: context.textTheme3.headlineSmall!.bold3.tabular3.copyWith(
-            color: context.sdTheme3.textPrimary,
+          style: context.textTheme.headlineSmall!.semiBold.tabular.copyWith(
+            color: context.palette.ink,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h4),
+        SizedBox(height: SDSpacingConstant.h4),
         Row(
           children: <Widget>[
             // The marketplace stays first in the line; the dot only colours
             // the name that is already there.
             AppMarketplaceDot(marketplaceId: order.marketplaceId),
-            SizedBox(width: SdSpacingConstant.w6),
+            SizedBox(width: SDSpacingConstant.w6),
             Expanded(
               child: Text(
                 <String>[
@@ -421,7 +423,7 @@ class _StatusCard extends StatelessWidget {
                   ),
                   if (order.buyerName != null) order.buyerName!,
                 ].join(' · '),
-                style: context.textTheme3.bodySmall!.faint3(context),
+                style: context.textTheme.bodySmall!.faint(context),
               ),
             ),
           ],
@@ -490,27 +492,27 @@ class _OrderDetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextStyle valueStyle = isEmphasis
-        ? context.textTheme3.bodyLarge!.bold3.tabular3
-        : context.textTheme3.bodyMedium!.semiBold3.tabular3;
+        ? context.textTheme.bodyLarge!.semiBold.tabular
+        : context.textTheme.bodyMedium!.semiBold.tabular;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
               label,
               style: isEmphasis
-                  ? context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                  ? context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     )
-                  : context.textTheme3.bodyMedium!.muted3(context),
+                  : context.textTheme.bodyMedium!.muted(context),
             ),
           ),
           Text(
             value,
             style: valueStyle.copyWith(
-              color: valueColor ?? context.sdTheme3.textPrimary,
+              color: valueColor ?? context.palette.ink,
             ),
           ),
           ?trailing,
@@ -526,12 +528,14 @@ class _OrderSectionTitle extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Text(
-    title,
-    style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-      color: context.sdTheme3.textPrimary,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: context.textTheme.titleSmall!.semiBold.copyWith(
+        color: context.palette.ink,
+      ),
+    );
+  }
 }
 
 /// The tracking number, with the one thing a seller actually wants to do
@@ -559,7 +563,7 @@ class _TrackingRow extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    SdSnackBarUtilsV3.success(context, context.l10n.orderTrackingCopied);
+    SDNotice(message: context.l10n.orderTrackingCopied).show(context);
   }
 
   @override
@@ -588,7 +592,7 @@ class _TrackingRow extends StatelessWidget {
         tooltip: url == null
             ? context.l10n.orderCopyTracking
             : context.l10n.orderTrackParcel,
-        tint: context.colorScheme3.primary,
+        tint: context.palette.primary,
         onPressed: () => url == null ? _copy(context) : _open(context, url),
       ),
     );

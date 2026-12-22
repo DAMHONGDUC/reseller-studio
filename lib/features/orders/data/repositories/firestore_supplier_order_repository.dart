@@ -49,7 +49,7 @@ class FirestoreSupplierOrderRepository implements SupplierOrderRepository {
           );
         }
         await batch.commit();
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.dropship,
           'Supplier order saved',
           <String, Object>{

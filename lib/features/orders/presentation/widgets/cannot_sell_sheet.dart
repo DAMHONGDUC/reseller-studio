@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/constants/log_tag_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../inventory/domain/entities/item.dart';
 import '../../../inventory/domain/services/item_transition.dart';
 import '../../../inventory/item_block_presenter.dart';
@@ -33,78 +35,76 @@ class CannotSellSheet extends StatelessWidget {
     required Item item,
     required List<ItemTransitionBlock> blocks,
   }) {
-    SdLogger.action(LogTagConstant.order, 'Sale blocked', <String, Object>{
+    SDLogger.action(LogTagConstant.order, 'Sale blocked', <String, Object>{
       'itemId': item.id,
       'status': item.status.name,
       'quantity': item.quantity,
       'blocks': blocks.map((ItemTransitionBlock b) => b.name).join(','),
     });
 
-    return showSdBottomSheetV3<void>(
-      context: context,
-      builder: (BuildContext _) =>
-          CannotSellSheet._(item: item, blocks: blocks),
+    return showSDSheet<void>(
+      context,
+      sheet: CannotSellSheet._(item: item, blocks: blocks),
     );
   }
 
   @override
-  Widget build(BuildContext context) => SdBottomSheetV3(
-    title: context.l10n.recordSaleBlockedTitle,
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (final (int index, ItemTransitionBlock block)
-            in blocks.indexed) ...<Widget>[
-          if (index > 0) SizedBox(height: SdSpacingConstant.h8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              SdIconV3(
-                AppIconConstant.warning,
-                size: SdIconV3.smallSize,
-                color: context.sdTheme3.warning,
-              ),
-              SizedBox(width: SdSpacingConstant.w8),
-              Expanded(
-                child: Text(
-                  ItemBlockPresenter.message(context, block),
-                  style: context.textTheme3.bodyMedium!.copyWith(
-                    color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: context.l10n.recordSaleBlockedTitle,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (int index, ItemTransitionBlock block)
+              in blocks.indexed) ...<Widget>[
+            if (index > 0) SizedBox(height: SDSpacingConstant.h8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SDIcon(
+                  AppIconConstant.warning,
+                  size: SDIconSize.small,
+                  color: context.palette.warning,
+                ),
+                SizedBox(width: SDSpacingConstant.w8),
+                Expanded(
+                  child: Text(
+                    ItemBlockPresenter.message(context, block),
+                    style: context.textTheme.bodyMedium!.copyWith(
+                      color: context.palette.ink,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ],
+          SizedBox(height: SDSpacingConstant.h8),
+          Text(
+            context.l10n.recordSaleBlockedHint,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.muted,
+            ),
+          ),
+          SizedBox(height: SDSpacingConstant.h20),
+          SDButton(
+            label: context.l10n.recordSaleOpenItem,
+            onPressed: () {
+              // Pop first: leaving the sheet up behind a pushed screen means the
+              // seller comes back to one they already dealt with.
+              Navigator.of(context).pop();
+              context.push(AppRoutes.item(item.id));
+            },
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
+            label: context.l10n.commonClose,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
-        SizedBox(height: SdSpacingConstant.h8),
-        Text(
-          context.l10n.recordSaleBlockedHint,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.textSecondary,
-          ),
-        ),
-        SizedBox(height: SdSpacingConstant.h20),
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          label: context.l10n.recordSaleOpenItem,
-          expand: true,
-          onPressed: () {
-            // Pop first: leaving the sheet up behind a pushed screen means the
-            // seller comes back to one they already dealt with.
-            Navigator.of(context).pop();
-            context.push(AppRoutes.item(item.id));
-          },
-        ),
-        SizedBox(height: SdSpacingConstant.h8),
-        SdButtonV3(
-          variant: SdButtonVariantV3.text,
-          label: context.l10n.commonClose,
-          expand: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

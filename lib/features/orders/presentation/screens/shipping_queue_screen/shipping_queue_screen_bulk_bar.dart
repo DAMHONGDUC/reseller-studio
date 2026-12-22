@@ -46,18 +46,16 @@ class _ShipBulkBar extends ConsumerWidget {
       if (!context.mounted) return;
 
       ref.read(shippingSelectionProvider.notifier).clear();
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.shippingBulkDone(orders.length),
-      );
+      SDNotice(message: context.l10n.shippingBulkDone(orders.length))
+          .show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -68,13 +66,12 @@ class _ShipBulkBar extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: SdContentPaddingV3.horizontal,
-        right: SdContentPaddingV3.horizontal,
-        bottom: SdContentPaddingV3.bottom(context),
+        left: AppPadding.horizontal,
+        right: AppPadding.horizontal,
+        bottom: AppPadding.bottom(context),
       ),
-      child: SdCardV3(
-        layer: SdCardLayerV3.elevated,
-        elevated: true,
+      child: SDCard(
+        padding: AppPadding.card,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -83,28 +80,29 @@ class _ShipBulkBar extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     context.l10n.shippingSelectedCount(count),
-                    style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
-                SdButtonV3(
-                  variant: SdButtonVariantV3.text,
+                SDButton(
                   label: context.l10n.commonClear,
-                  size: SdButtonSizeV3.small,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
                   onPressed: () =>
                       ref.read(shippingSelectionProvider.notifier).clear(),
                 ),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h8),
-            SdButtonV3(
-              variant: SdButtonVariantV3.primary,
-              label: context.l10n.shippingBulkShip,
-              size: SdButtonSizeV3.small,
-              expand: true,
-              busy: isBusy,
-              onPressed: isBusy ? null : () => _ship(context, ref),
+            SizedBox(height: SDSpacingConstant.h8),
+            SizedBox(
+              width: double.infinity,
+              child: SDButton(
+                label: context.l10n.shippingBulkShip,
+                busy: isBusy,
+                size: SDButtonSize.small,
+                onPressed: isBusy ? null : () => _ship(context, ref),
+              ),
             ),
           ],
         ),
