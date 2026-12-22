@@ -22,15 +22,17 @@ class _Marketplaces extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => count == 0
-      ? _DisplayTag(
-          label: context.l10n.inventoryNotListed,
-          color: context.sdTheme3.danger,
-          icon: AppIconConstant.storefront,
-        )
-      : _DisplayTag(
-          label: context.l10n.inventoryMarketCount(count),
-          color: context.sdTheme3.textSecondary,
-          icon: AppIconConstant.storefront,
-        );
+  Widget build(BuildContext context) {
+    return count == 0
+        ? _DisplayTag(
+            label: context.l10n.inventoryNotListed,
+            color: context.palette.danger,
+            icon: AppIconConstant.storefront,
+          )
+        : _DisplayTag(
+            label: context.l10n.inventoryMarketCount(count),
+            color: context.palette.muted,
+            icon: AppIconConstant.storefront,
+          );
+  }
 }

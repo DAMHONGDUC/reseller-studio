@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 
 /// The line under a filter strip that says how narrowed the list is, and
 /// offers the one control that undoes it.
@@ -29,8 +31,8 @@ class AppActiveFilterBar extends StatelessWidget {
 
   /// The band this occupies, stated so Inventory's pinned sliver can give its
   /// extent before it lays anything out — the same reason
-  /// `SdFilterChipV3.height` exists.
-  static double get height => SdSpacingConstant.h40;
+  /// `SDDimension.touchTarget` exists.
+  static double get height => SDSpacingConstant.h40;
 
   @override
   Widget build(BuildContext context) {
@@ -39,30 +41,28 @@ class AppActiveFilterBar extends StatelessWidget {
     return SizedBox(
       height: height,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV3.horizontal,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
         child: Row(
           children: <Widget>[
-            SdIconV3(
+            SDIcon(
               AppIconConstant.tune,
-              size: SdSpacingConstant.w16,
-              color: context.sdTheme3.textSecondary,
+              size: SDIconSize.small,
+              color: context.palette.muted,
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             Expanded(
               child: Text(
                 context.l10n.filterAppliedCount(count),
-                style: context.textTheme3.bodySmall!.muted3(context),
+                style: context.textTheme.bodySmall!.muted(context),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SdButtonV3(
-              variant: SdButtonVariantV3.text,
-              size: SdButtonSizeV3.small,
+            SDButton(
               icon: AppIconConstant.filterAltOff,
               label: context.l10n.filterReset,
+              variant: SDButtonVariant.secondary,
+              size: SDButtonSize.small,
               onPressed: onReset,
             ),
           ],

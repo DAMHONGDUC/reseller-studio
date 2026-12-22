@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../theme/app_padding.dart';
 import 'app_list_row.dart';
+import 'app_section_header.dart';
 
 /// A section heading over the card it heads — one widget, so the two cannot
 /// drift apart.
 ///
 /// - the heading sits on the card's left edge, and
-///   `SdContentPaddingV3.sectionHeader` holds it off the card
+///   `AppPadding.sectionHeader` holds it off the card
 ///   (`docs/rules/DESIGN_SYSTEM.md`)
 /// - **it carries no gutter**: a `screen()` list places it, and a `fullBleed`
-///   one wraps it in `SdContentPaddingV3.horizontal`, like any shared widget
+///   one wraps it in `AppPadding.horizontal`, like any shared widget
 /// - [AppSection.rows] is the list-of-rows card; the default constructor puts
-///   any content in a plain `SdCardV3`
+///   any content in a plain `SDCard`
 class AppSection extends StatelessWidget {
   const AppSection({
     required this.title,
@@ -44,13 +46,13 @@ class AppSection extends StatelessWidget {
   final Widget? leading;
   final Widget? action;
 
-  /// Drops the gap above — see `SdSectionHeaderV3.first`.
+  /// Drops the gap above — see `AppSectionHeader.first`.
   final bool first;
 
   final Widget? child;
   final List<Widget>? children;
 
-  /// The card's inner padding; null keeps `SdCardV3`'s own.
+  /// The card's inner padding; null keeps `SDCard`'s own.
   final EdgeInsets? padding;
 
   final Color? borderColor;
@@ -62,7 +64,7 @@ class AppSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdSectionHeaderV3(
+        AppSectionHeader(
           title: title,
           subtitle: subtitle,
           leading: leading,
@@ -72,9 +74,9 @@ class AppSection extends StatelessWidget {
         if (rows != null)
           AppListCard(borderColor: borderColor, children: rows)
         else
-          SdCardV3(
-            padding: padding,
-            borderColor: borderColor,
+          SDCard(
+            padding: padding ?? AppPadding.card,
+            outline: borderColor,
             child: child ?? const SizedBox.shrink(),
           ),
       ],
