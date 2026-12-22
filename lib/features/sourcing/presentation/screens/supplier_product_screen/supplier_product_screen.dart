@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
@@ -9,8 +9,12 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/state/form_seed.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/utils/text_input_utils.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/app_section.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -46,7 +50,7 @@ class SupplierProductScreen extends ConsumerStatefulWidget {
 class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
     with FormSeed<SupplierProductScreen> {
   final _ProductFields _fields = _ProductFields();
-  late final String _id = widget.productId ?? SdId.unique();
+  late final String _id = widget.productId ?? SDId.unique();
 
   @override
   void dispose() {
@@ -60,10 +64,10 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -103,10 +107,7 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
             supplierName: ref.read(sourceNamesProvider)[product.sourceId],
           );
       if (mounted) {
-        SdSnackBarUtilsV3.success(
-          context,
-          context.l10n.supplierProductSampleDone,
-        );
+        SDNotice(message: context.l10n.supplierProductSampleDone).show(context);
       }
     },
   );
@@ -122,19 +123,19 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
     });
   }
 
-  Future<void> _confirmDelete(String productId) => showSdDialogV3(
+  Future<void> _confirmDelete(String productId) => AppDialog.show(
     context,
-    SdDialogV3(
+    AppDialog(
       title: context.l10n.supplierProductDeleteTitle,
       message: context.l10n.supplierProductDeleteBody,
       icon: AppIconConstant.warning,
-      actions: <SdDialogActionV3>[
-        SdDialogActionV3(
+      actions: <AppDialogAction>[
+        AppDialogAction(
           label: context.l10n.actionDelete,
           isDestructive: true,
           onPressed: () => _delete(productId),
         ),
-        SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+        AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
       ],
     ),
   );
@@ -153,18 +154,18 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
 
     if (existing != null) seedOnce(() => _fields.seed(existing));
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: id == null
             ? context.l10n.supplierProductAdd
             : context.l10n.supplierProductEditTitle,
         actions: <Widget>[
           if (existing != null)
-            SdAppBarActionButtonV3(
+            SDRoundButton(
               icon: AppIconConstant.delete,
-              tooltip: context.l10n.actionDelete,
-              tint: context.sdTheme3.danger,
-              onPressed: isSaving ? null : () => _confirmDelete(existing.id),
+              label: context.l10n.actionDelete,
+              onTap: isSaving ? null : () => _confirmDelete(existing.id),
+              iconColor: context.palette.danger,
             ),
         ],
       ),
@@ -172,11 +173,9 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 if (existing != null) ...<Widget>[
                   _StatusCard(
                     product: existing,
@@ -191,14 +190,14 @@ class _SupplierProductScreenState extends ConsumerState<SupplierProductScreen>
                     ),
                     onSample: () => _orderSample(existing),
                   ),
-                  SizedBox(height: SdContentPaddingV3.sectionGap),
+                  SizedBox(height: AppPadding.sectionGap),
                 ],
                 _FieldsForm(
                   fields: _fields,
                   currency: currency,
                   onChanged: () => setState(() {}),
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
               ],
             ),
           ),

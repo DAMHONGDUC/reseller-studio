@@ -1,14 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../domain/entities/purchase.dart';
@@ -38,10 +40,10 @@ class PurchasesScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -58,7 +60,7 @@ class PurchasesScreen extends ConsumerWidget {
               .toList();
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(
+      appBar: AppHeader(
         title: context.l10n.sourcingPurchases,
         // The name, not the id: a seller who arrived from an ROI row has to
         // be able to see which shop this is.
@@ -67,8 +69,9 @@ class PurchasesScreen extends ConsumerWidget {
       addLabel: context.l10n.homeQuickRecordPurchase,
       onAdd: () => _add(context, ref),
       body: switch (source) {
-        AsyncLoading<List<Purchase>>() when !source.hasValue =>
-          const SdLoadingV3Page(),
+        AsyncLoading<List<Purchase>>() when !source.hasValue => const SDLoading(
+          page: true,
+        ),
         // `hasAny` reads the unfiltered list: a business with purchases from
         // other shops has started, whatever this source shows.
         _ when purchases.isEmpty => AppListEmptyState(
@@ -77,37 +80,31 @@ class PurchasesScreen extends ConsumerWidget {
           emptyIcon: AppIconConstant.localMall,
           emptyTitle: context.l10n.sourcingNoPurchasesYet,
           emptyMessage: context.l10n.sourcingRecordABuyingTripAndEvery,
-          emptyAction: SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.homeQuickRecordPurchase,
-            onPressed: () => _add(context, ref),
-          ),
+          emptyActionLabel: context.l10n.homeQuickRecordPurchase,
+          onEmptyAction: () => _add(context, ref),
         ),
         _ => ListView(
           padding: AppAddFabScaffold.listPadding(context),
           children: <Widget>[
-            SizedBox(height: SdContentPaddingV3.topGap),
+            SizedBox(height: AppPadding.topGap),
             AppListCard(
-              children: purchases
-                  .map(
-                    (Purchase purchase) => AppListRow(
-                      title: DateTimeUtils.mediumDate(
-                        purchase.purchaseDate,
-                        locale: context.localeTag,
-                      ),
-                      subtitle: <String>[
-                        sourceNames[purchase.sourceId] ??
-                            context.l10n.purchasesNoSource,
-                        if (purchase.itemCount > 0)
-                          context.l10n.purchasesItemCount(purchase.itemCount),
-                      ].join(' · '),
-                      icon: AppIconConstant.localMall,
-                      trailingText: context.money(purchase.totalCost),
-                      onTap: () =>
-                          context.push(AppRoutes.purchase(purchase.id)),
-                    ),
-                  )
-                  .toList(),
+              children: purchases.map((Purchase purchase) {
+                return AppListRow(
+                  title: DateTimeUtils.mediumDate(
+                    purchase.purchaseDate,
+                    locale: context.localeTag,
+                  ),
+                  subtitle: <String>[
+                    sourceNames[purchase.sourceId] ??
+                        context.l10n.purchasesNoSource,
+                    if (purchase.itemCount > 0)
+                      context.l10n.purchasesItemCount(purchase.itemCount),
+                  ].join(' · '),
+                  icon: AppIconConstant.localMall,
+                  trailingText: context.money(purchase.totalCost),
+                  onTap: () => context.push(AppRoutes.purchase(purchase.id)),
+                );
+              }).toList(),
             ),
           ],
         ),

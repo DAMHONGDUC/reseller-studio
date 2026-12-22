@@ -40,12 +40,12 @@ class SourcingController extends Notifier<bool> {
     String? notes,
   }) async {
     final String trimmed = name.trim();
-    final String sourceId = id ?? SdId.unique();
+    final String sourceId = id ?? SDId.unique();
 
     if (trimmed.isEmpty) return null;
 
     state = true;
-    SdLogger.action(LogTagConstant.sourcing, 'Save source', <String, Object>{
+    SDLogger.action(LogTagConstant.sourcing, 'Save source', <String, Object>{
       'sourceId': sourceId,
       'isNew': id == null,
       'hasType': type != null,
@@ -69,7 +69,7 @@ class SourcingController extends Notifier<bool> {
 
       return sourceId;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to save source',
         error: error,
@@ -85,14 +85,14 @@ class SourcingController extends Notifier<bool> {
 
   Future<void> deleteSource(String id) async {
     state = true;
-    SdLogger.action(LogTagConstant.sourcing, 'Delete source', <String, Object>{
+    SDLogger.action(LogTagConstant.sourcing, 'Delete source', <String, Object>{
       'sourceId': id,
     });
 
     try {
       await ref.read(sourceRepositoryProvider).delete(id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to delete source',
         error: error,
@@ -122,11 +122,11 @@ class SourcingController extends Notifier<bool> {
     String? receiptUrl,
     int itemCount = 0,
   }) async {
-    final String purchaseId = id ?? SdId.unique();
+    final String purchaseId = id ?? SDId.unique();
     final String currency = ref.read(workspaceCurrencyProvider);
 
     state = true;
-    SdLogger.action(LogTagConstant.sourcing, 'Save purchase', <String, Object>{
+    SDLogger.action(LogTagConstant.sourcing, 'Save purchase', <String, Object>{
       'purchaseId': purchaseId,
       'isNew': id == null,
       'hasSource': sourceId != null,
@@ -151,7 +151,7 @@ class SourcingController extends Notifier<bool> {
 
       return purchaseId;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to save purchase',
         error: error,
@@ -187,7 +187,7 @@ class SourcingController extends Notifier<bool> {
       // Logged by `PhotoPicker`: a refusal is the seller's call, not a failure.
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to attach a receipt',
         error: error,
@@ -220,27 +220,25 @@ class SourcingController extends Notifier<bool> {
     ]);
 
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.sourcing,
       'Apportion purchase across items',
       <String, Object>{'items': items.length, 'totalMinor': total.minor},
     );
 
     try {
-      await ref
-          .read(itemRepositoryProvider)
-          .saveAll(<Item>[
-            for (int i = 0; i < items.length; i++)
-              items[i].copyWith(purchasePrice: shares[i]),
-          ]);
+      await ref.read(itemRepositoryProvider).saveAll(<Item>[
+        for (int i = 0; i < items.length; i++)
+          items[i].copyWith(purchasePrice: shares[i]),
+      ]);
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.sourcing,
         'Purchase apportioned',
         <String, Object>{'items': items.length, 'totalMinor': total.minor},
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to apportion purchase',
         error: error,
@@ -256,7 +254,7 @@ class SourcingController extends Notifier<bool> {
 
   Future<void> deletePurchase(String id) async {
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.sourcing,
       'Delete purchase',
       <String, Object>{'purchaseId': id},
@@ -265,7 +263,7 @@ class SourcingController extends Notifier<bool> {
     try {
       await ref.read(purchaseRepositoryProvider).delete(id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sourcing,
         'Failed to delete purchase',
         error: error,
