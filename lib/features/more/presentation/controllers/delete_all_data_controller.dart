@@ -33,7 +33,7 @@ class DeleteAllDataController extends Notifier<bool> {
     try {
       return await purge.deleteAllRecords();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Delete all data failed',
         error: error,

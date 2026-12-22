@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/config/app_env.dart';
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/link_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 
@@ -21,10 +24,10 @@ class ContactSupportScreen extends StatelessWidget {
 
     // LinkUtils already logged the failure; this only tells the seller.
     if (context.mounted && !opened) {
-      SdSnackBarUtilsV3.error(
-        context,
-        context.l10n.moreContactSupportFailed(address),
-      );
+      SDNotice(
+        message: context.l10n.moreContactSupportFailed(address),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -32,19 +35,19 @@ class ContactSupportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool configured = AppEnv.hasSupportEmail;
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.moreContactSupport),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.moreContactSupport),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Text(
             context.l10n.contactSupportIntro,
-            style: context.textTheme3.bodyMedium!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.muted,
             ),
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           AppListCard(
             children: <Widget>[
               AppListRow(
@@ -59,7 +62,7 @@ class ContactSupportScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: AppPinnedAction(
+      bottom: AppPinnedAction(
         label: context.l10n.contactSupportSend,
         icon: AppIconConstant.mail,
         onPressed: configured ? () => _send(context) : null,

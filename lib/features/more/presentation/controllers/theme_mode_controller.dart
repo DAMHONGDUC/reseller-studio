@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_design_core/common.dart';
 
@@ -45,7 +45,7 @@ class ThemeModeController extends Notifier<ThemeMode> {
     final SharedPreferences? prefs = ref.read(sharedPreferencesProvider).value;
 
     if (prefs == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.settings,
         'Could not persist theme — preferences not ready',
       );
@@ -55,7 +55,7 @@ class ThemeModeController extends Notifier<ThemeMode> {
 
     try {
       await prefs.setString(PrefsKeyConstant.themeMode, mode.name);
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.settings,
         'Theme changed',
         <String, String>{'mode': mode.name},
@@ -64,7 +64,7 @@ class ThemeModeController extends Notifier<ThemeMode> {
       // Logged rather than rethrown: the theme has already changed on screen
       // and the route the caller came from may be gone. The cost of the failed
       // write is one launch in the old theme.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Persist theme failed',
         error: error,
