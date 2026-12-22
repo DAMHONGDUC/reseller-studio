@@ -18,7 +18,7 @@ class _ItemResult extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         ItemCard(
           item: item,
           listings: listings,

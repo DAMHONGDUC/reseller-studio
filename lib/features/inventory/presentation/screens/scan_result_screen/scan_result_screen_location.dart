@@ -19,7 +19,7 @@ class _LocationResult extends ConsumerWidget {
         subtitle: path,
         child: Text(
           context.l10n.scanResultNothingHere,
-          style: context.textTheme3.bodyMedium!.muted3(context),
+          style: context.textTheme.bodyMedium!.muted(context),
         ),
       );
     }
