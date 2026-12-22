@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../../../core/theme/app_padding.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/widgets/app_row_chevron.dart';
 
 /// One figure in an analytics breakdown: a label, and a number on the right.
@@ -35,44 +37,46 @@ class MetricRow extends StatelessWidget {
   final bool isEmphasis;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: isEmphasis
-                    ? context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                        color: context.sdTheme3.textPrimary,
-                      )
-                    : context.textTheme3.bodyMedium!.muted3(context),
-              ),
-              if (caption != null)
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
                 Text(
-                  caption!,
-                  style: context.textTheme3.bodySmall!.faint3(context),
+                  label,
+                  style: isEmphasis
+                      ? context.textTheme.bodyMedium!.semiBold.copyWith(
+                          color: context.palette.ink,
+                        )
+                      : context.textTheme.bodyMedium!.muted(context),
                 ),
-            ],
+                if (caption != null)
+                  Text(
+                    caption!,
+                    style: context.textTheme.bodySmall!.faint(context),
+                  ),
+              ],
+            ),
           ),
-        ),
-        SizedBox(width: SdSpacingConstant.w12),
-        Text(
-          value,
-          style:
-              (isEmphasis
-                      ? context.textTheme3.titleMedium!.bold3
-                      : context.textTheme3.bodyMedium!.semiBold3)
-                  .tabular3
-                  .copyWith(color: valueColor ?? context.sdTheme3.textPrimary),
-        ),
-      ],
-    ),
-  );
+          SizedBox(width: SDSpacingConstant.w12),
+          Text(
+            value,
+            style:
+                (isEmphasis
+                        ? context.textTheme.titleMedium!.semiBold
+                        : context.textTheme.bodyMedium!.semiBold)
+                    .tabular
+                    .copyWith(color: valueColor ?? context.palette.ink),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A titled card of [MetricRow]s.
@@ -100,28 +104,34 @@ class MetricCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Row(
-        children: <Widget>[
-          if (leading != null) ...<Widget>[
-            leading!,
-            SizedBox(width: SdSpacingConstant.w8),
-          ],
-          Expanded(
-            child: Text(
-              title,
-              style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-                color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            if (leading != null) ...<Widget>[
+              leading!,
+              SizedBox(width: SDSpacingConstant.w8),
+            ],
+            Expanded(
+              child: Text(
+                title,
+                style: context.textTheme.titleSmall!.semiBold.copyWith(
+                  color: context.palette.ink,
+                ),
               ),
             ),
-          ),
-          if (onTap != null) const AppRowChevron(),
-        ],
-      ),
-      SizedBox(height: SdSpacingConstant.h8),
-      SdCardV3(onTap: onTap, child: Column(children: rows)),
-    ],
-  );
+            if (onTap != null) const AppRowChevron(),
+          ],
+        ),
+        SizedBox(height: SDSpacingConstant.h8),
+        SDCard(
+          onTap: onTap,
+          padding: AppPadding.card,
+          child: Column(children: rows),
+        ),
+      ],
+    );
+  }
 }

@@ -21,16 +21,16 @@ class _ProfitTrend extends ConsumerWidget {
       title: context.l10n.analyticsTrend,
       subtitle: context.l10n.analyticsTrendCaption,
       child: buckets.isEmpty
-          ? SdEmptyStateV3(
-              variant: SdEmptyStateVariantV3.inline,
+          ? SDEmptyState(
               icon: AppIconConstant.barChart,
               title: context.l10n.analyticsTrendEmpty,
+              kind: SDEmptyKind.section,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 _TrendChart(buckets: buckets, grain: grain),
-                SizedBox(height: SdSpacingConstant.h12),
+                SizedBox(height: SDSpacingConstant.h12),
                 const _TrendLegend(),
               ],
             ),
@@ -42,7 +42,7 @@ class _ProfitTrend extends ConsumerWidget {
 ///
 /// **They grow in from the axis the first time they are drawn, and move to
 /// a new period rather than jumping** (`docs/plans/UI_POLISH_PLAN.md`) — the
-/// chart's own tween, on `SdMotionV3` timing, and none under reduced motion.
+/// chart's own tween, on `SDMotion` timing, and none under reduced motion.
 class _TrendChart extends StatefulWidget {
   const _TrendChart({required this.buckets, required this.grain});
 
@@ -50,10 +50,10 @@ class _TrendChart extends StatefulWidget {
   /// one hue reads as one subject, and the wash holds up on a dark page where
   /// the tonal container colour all but disappeared.
   static Color revenueColor(BuildContext context) =>
-      context.colorScheme3.primary.withValues(alpha: 0.32);
+      context.palette.primary.withValues(alpha: 0.32);
 
   /// The chart's own height — what it is, not configuration about it.
-  static double get height => SdSpacingConstant.h160;
+  static double get height => SDSpacingConstant.h160;
 
   final List<TrendBucket> buckets;
   final TrendGrain grain;
@@ -88,10 +88,10 @@ class _TrendChartState extends State<_TrendChart> {
     final TrendGrain grain = widget.grain;
     final double grow = _drawn ? 1 : 0;
     final Color revenue = _TrendChart.revenueColor(context);
-    final Color profit = context.colorScheme3.primary;
-    final Color loss = context.sdTheme3.loss;
+    final Color profit = context.palette.primary;
+    final Color loss = context.palette.loss;
     final String locale = context.localeTag;
-    final double barWidth = SdSpacingConstant.w8;
+    final double barWidth = SDSpacingConstant.w8;
     final double lowest = buckets
         .map((TrendBucket b) => b.profit?.major ?? 0)
         .fold(0, (double low, double v) => v < low ? v : low);
@@ -102,17 +102,17 @@ class _TrendChartState extends State<_TrendChart> {
       child: SizedBox(
         height: _TrendChart.height,
         child: BarChart(
-          duration: SdMotionV3.of(context, SdMotionV3.slow),
-          curve: SdMotionV3.standard,
+          duration: SDMotion.of(context, SDMotion.slow),
+          curve: SDMotion.enter,
           BarChartData(
             minY: lowest * grow,
-            barTouchData: BarTouchData(enabled: false),
+            barTouchData: const BarTouchData(enabled: false),
             borderData: FlBorderData(show: false),
             gridData: FlGridData(
               drawVerticalLine: false,
               getDrawingHorizontalLine: (double value) => FlLine(
-                color: context.sdTheme3.chartGrid,
-                strokeWidth: SdSpacingConstant.w2 / 2,
+                color: context.palette.chartGrid,
+                strokeWidth: SDSpacingConstant.w2 / 2,
               ),
             ),
             titlesData: FlTitlesData(
@@ -122,15 +122,16 @@ class _TrendChartState extends State<_TrendChart> {
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: SdSpacingConstant.h24,
-                  getTitlesWidget: (double value, TitleMeta meta) =>
-                      SideTitleWidget(
-                        meta: meta,
-                        child: Text(
-                          _label(buckets[value.toInt()].start, grain, locale),
-                          style: context.textTheme3.labelSmall!.faint3(context),
-                        ),
+                  reservedSize: SDSpacingConstant.h24,
+                  getTitlesWidget: (double value, TitleMeta meta) {
+                    return SideTitleWidget(
+                      meta: meta,
+                      child: Text(
+                        _label(buckets[value.toInt()].start, grain, locale),
+                        style: context.textTheme.labelSmall!.faint(context),
                       ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -138,13 +139,13 @@ class _TrendChartState extends State<_TrendChart> {
               for (int i = 0; i < buckets.length; i++)
                 BarChartGroupData(
                   x: i,
-                  barsSpace: SdSpacingConstant.w2,
+                  barsSpace: SDSpacingConstant.w2,
                   barRods: <BarChartRodData>[
                     BarChartRodData(
                       toY: buckets[i].revenue.major * grow,
                       color: revenue,
                       width: barWidth,
-                      borderRadius: SdRadiusV3.chipAll,
+                      borderRadius: AppRadius.chipAll,
                     ),
                     BarChartRodData(
                       toY: (buckets[i].profit?.major ?? 0) * grow,
@@ -152,7 +153,7 @@ class _TrendChartState extends State<_TrendChart> {
                           ? loss
                           : profit,
                       width: barWidth,
-                      borderRadius: SdRadiusV3.chipAll,
+                      borderRadius: AppRadius.chipAll,
                     ),
                   ],
                 ),
@@ -169,20 +170,22 @@ class _TrendLegend extends StatelessWidget {
   const _TrendLegend();
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: SdSpacingConstant.w16,
-    runSpacing: SdSpacingConstant.h4,
-    children: <Widget>[
-      _LegendKey(
-        color: _TrendChart.revenueColor(context),
-        label: context.l10n.commonRevenue,
-      ),
-      _LegendKey(
-        color: context.colorScheme3.primary,
-        label: context.l10n.itemProfit,
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: SDSpacingConstant.w16,
+      runSpacing: SDSpacingConstant.h4,
+      children: <Widget>[
+        _LegendKey(
+          color: _TrendChart.revenueColor(context),
+          label: context.l10n.commonRevenue,
+        ),
+        _LegendKey(
+          color: context.palette.primary,
+          label: context.l10n.itemProfit,
+        ),
+      ],
+    );
+  }
 }
 
 class _LegendKey extends StatelessWidget {
@@ -192,19 +195,21 @@ class _LegendKey extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      Container(
-        width: SdSpacingConstant.w12,
-        height: SdSpacingConstant.w12,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: SdRadiusV3.chipAll,
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: SDSpacingConstant.w12,
+          height: SDSpacingConstant.w12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: AppRadius.chipAll,
+          ),
         ),
-      ),
-      SizedBox(width: SdSpacingConstant.w6),
-      Text(label, style: context.textTheme3.bodySmall!.muted3(context)),
-    ],
-  );
+        SizedBox(width: SDSpacingConstant.w6),
+        Text(label, style: context.textTheme.bodySmall!.muted(context)),
+      ],
+    );
+  }
 }

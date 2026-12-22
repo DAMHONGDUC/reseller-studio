@@ -21,12 +21,11 @@ class _MarketplaceBreakdown extends ConsumerWidget {
       return AppSection(
         title: context.l10n.analyticsByMarketplace,
         subtitle: context.l10n.analyticsWhereTheMoneyActuallyComesFrom,
-        child: SdEmptyStateV3(
-          variant: SdEmptyStateVariantV3.inline,
+        child: SDEmptyState(
           icon: AppIconConstant.barChart,
           title: context.l10n.analyticsNoSalesYet,
-          message:
-              context.l10n.analyticsMarketplacePerformanceAppearsOnceYouHave,
+          kind: SDEmptyKind.section,
+          body: context.l10n.analyticsMarketplacePerformanceAppearsOnceYouHave,
         ),
       );
     }
@@ -43,7 +42,7 @@ class _MarketplaceBreakdown extends ConsumerWidget {
           for (int i = 0; i < rows.length; i++)
             Padding(
               padding: EdgeInsets.only(
-                bottom: i == rows.length - 1 ? 0 : SdSpacingConstant.h16,
+                bottom: i == rows.length - 1 ? 0 : SDSpacingConstant.h16,
               ),
               child: _MarketplaceRow(row: rows[i], maxRevenue: maxRevenue),
             ),

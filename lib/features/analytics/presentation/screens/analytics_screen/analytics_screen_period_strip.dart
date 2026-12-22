@@ -46,7 +46,7 @@ class _PeriodStrip extends ConsumerWidget {
       child: AppFilterStrip(
         children: <Widget>[
           for (final AnalyticsPeriod period in AnalyticsPeriod.values)
-            SdFilterChipV3(
+            SDChoiceChip(
               label: period == AnalyticsPeriod.custom && custom != null
                   ? context.l10n.analyticsPeriodRange(
                       DateTimeUtils.shortDate(custom.from, locale: locale),
@@ -54,7 +54,7 @@ class _PeriodStrip extends ConsumerWidget {
                     )
                   : period.label(context),
               selected: period == selected,
-              onSelected: () => period == AnalyticsPeriod.custom
+              onTap: () => period == AnalyticsPeriod.custom
                   ? _pickCustom(context, ref, custom)
                   : ref.read(analyticsPeriodProvider.notifier).select(period),
             ),

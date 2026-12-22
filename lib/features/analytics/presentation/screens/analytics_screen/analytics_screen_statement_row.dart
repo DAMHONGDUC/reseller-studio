@@ -14,30 +14,30 @@ class _StatementRow extends StatelessWidget {
   final bool isTotal;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
-    child: Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            isDeduction ? '− $label' : label,
-            style: isTotal
-                ? context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
-                  )
-                : context.textTheme3.bodyMedium!.muted3(context),
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              isDeduction ? '− $label' : label,
+              style: isTotal
+                  ? context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
+                    )
+                  : context.textTheme.bodyMedium!.muted(context),
+            ),
           ),
-        ),
-        Text(
-          value,
-          style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-            color: isTotal
-                ? context.sdTheme3.textPrimary
-                : context.sdTheme3.textSecondary,
-            fontWeight: isTotal ? FontWeight.w600 : null,
+          Text(
+            value,
+            style: context.textTheme.bodyMedium!.tabular.copyWith(
+              color: isTotal ? context.palette.ink : context.palette.muted,
+              fontWeight: isTotal ? FontWeight.w600 : null,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
