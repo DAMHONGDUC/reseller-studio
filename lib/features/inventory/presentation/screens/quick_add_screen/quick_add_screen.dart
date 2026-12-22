@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../subscription/domain/services/plan_gate.dart';
@@ -93,7 +95,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       // hard rule 6 allows.
       if (!mounted) return null;
 
-      SdSnackBarUtilsV3.error(context, context.l10n.errorGenericMessage);
+      SDNotice(
+        message: context.l10n.errorGenericMessage,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return null;
     }
@@ -103,19 +108,17 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   Widget build(BuildContext context) {
     final QuickAddState state = ref.watch(quickAddControllerProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.quickAddTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.quickAddTitle),
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
-                SdTextFieldV3(
+                SizedBox(height: AppPadding.topGap),
+                SDTextField(
                   controller: _title,
                   focusNode: _titleFocus,
                   label: context.l10n.quickAddNameLabel,
@@ -123,7 +126,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   isRequired: true,
                   // The field's own helper, not a Text under it: one control owns
                   // the message so it cannot drift out of the field's layout.
-                  helperText: context.l10n.quickAddHelp,
+                  helper: context.l10n.quickAddHelp,
                   textInputAction: TextInputAction.done,
                   onChanged: ref
                       .read(quickAddControllerProvider.notifier)
@@ -132,7 +135,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     if (state.canSubmit) _submit();
                   },
                 ),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
                 // In the body, not the app bar (owner's rule): for the seller
                 // who found the item already carries a code.
                 AppListCard(
@@ -155,10 +158,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
             // Above Save and quieter than it: the common case is one item,
             // and the button under the resting thumb stays the one that
             // finishes (`docs/rules/SCREENS.md`).
-            secondary: SdButtonV3(
-              variant: SdButtonVariantV3.outlined,
+            secondary: SDButton(
               label: context.l10n.quickAddSaveAndAnother,
-              expand: true,
+              variant: SDButtonVariant.secondary,
               onPressed: state.canSubmit ? _submitAndContinue : null,
             ),
           ),
