@@ -51,7 +51,7 @@ Ordered; the order is the contract:
 2. **Submodules onto their branch, not the pinned commit** — read `submodule.<name>.branch` from `.gitmodules`, check out, `pull --ff-only`, and **report per submodule when a step fails instead of dying**: a developer mid-edit in one still gets a working setup.
 3. Dependencies: the app, every `packages/*/pubspec.yaml`, and script-tools' own Dart tools.
 4. Localizations and codegen (`generate_code.sh`).
-5. **Env templates** — copy `env/env.example.json` into each missing flavour file, collect the names, and warn loudly at the end, where it is still on screen. One template serves both flavours: they only differed by filled-in values, and a second checked-in copy is a key list that goes stale in one place. Never overwrite: a developer's `dev.json` holds ids they filled in.
+5. **Env templates** — write each missing `env_assets/<flavour>/env.json` from the key list in `env/env.example.json`, collect the names, and warn loudly at the end, where it is still on screen. One template serves both flavours: they only differed by filled-in values, and a second checked-in copy is a key list that goes stale in one place. Never overwrite: a developer's `dev.json` holds ids they filled in.
 6. `npm ci` in `functions/` when it exists.
 
 No `pod install`: every iOS plugin resolves as a Swift Package, which Xcode handles on the first build.
@@ -89,7 +89,7 @@ Everything a release needs but the build, owned by the app: the installed config
 
 ### `env-*` and the IPA
 
-See `docs/rules/RELEASE.md`. One line each: nothing else ties `env/<flavour>.json` to the installed `GoogleService-Info.plist`; and `build_ipa.sh` — reached through `release-ios-*` — is **the only place an archive is made** — not `gym`, never Xcode's Product > Archive, both of which skip `--dart-define-from-file` and produce a binary that dies on `[core/no-app] No Firebase App '[DEFAULT]' has been created`.
+See `docs/rules/RELEASE.md`. One line each: nothing else ties `env_assets/<flavour>/env.json` to the installed `GoogleService-Info.plist`; and `build_ipa.sh` — reached through `release-ios-*` — is **the only place an archive is made** — not `gym`, never Xcode's Product > Archive, both of which skip `--dart-define-from-file` and produce a binary that dies on `[core/no-app] No Firebase App '[DEFAULT]' has been created`.
 
 ### `deploy-be-*` — the one that reaches real users
 

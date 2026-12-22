@@ -7,8 +7,7 @@ Read before opening any file that might hold a key, and before writing anything 
 Not with Read, `cat`, `grep`, `sed` or `head`, not "just one field", not to check a key is set. **The harm is the copy landing in a transcript, not its size.**
 
 ```text
-env/dev.json
-env/prod.json
+env/*.json (but env.example.json)
 env_assets/**
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
@@ -18,7 +17,7 @@ functions/.env*
 **/*.p8   **/*.p12   **/*.keystore   **/*.jks
 ```
 
-**`env_assets/` is listed because it holds the same values one step upstream.** It was added after an agent listed the keys of `env_assets/dev.json`, then printed both flavours' files in full while tidying templates. The list named `env/*.json` but not their source copies, so the whole discipline was worth nothing. A value blocked here is blocked wherever else it lives.
+**`env_assets/` is listed because it holds the same values one step upstream.** It was added after an agent listed the keys of the dev file, then printed both flavours' files in full while tidying templates. The list named `env/*.json` but not their source copies, so the whole discipline was worth nothing. A value blocked here is blocked wherever else it lives.
 
 **A script may read one; you may not print one.** `packages/script-tools/flutter/prepare_env.sh` copies these files — fine, and why it says it copies bytes and never reads them. The line is the transcript: any command whose output holds a value from these files has already done the harm — `cat`, `git diff`, `PlistBuddy Print`, or a Python script echoing what it wrote. Redirect to the file, never to stdout.
 
@@ -27,7 +26,7 @@ functions/.env*
 
 **This does not contradict "nothing in `env/` is secret"** (root `CLAUDE.md`, "Configuration and secrets"). Both hold; they answer different questions:
 
-- *Is a leaked `env/dev.json` a breach?* No. `--dart-define-from-file` compiles those values into the binary, so anyone with the `.ipa` has them. They are public identifiers protected by `firestore.rules`.
+- *Is a leaked `env_assets/dev/env.json` a breach?* No. `--dart-define-from-file` compiles those values into the binary, so anyone with the `.ipa` has them. They are public identifiers protected by `firestore.rules`.
 - *Should the agent read one anyway?* No. No task needs the value, `prod.json` is the file most likely to gain something sensitive later, and a transcript is forwarded, pasted and archived far outside the repo.
 
 The real secrets — marketplace OAuth secrets — are not here at all: they live in Secret Manager, read only by Cloud Functions (hard rule 10). `test/core/config/app_env_test.dart` fails any env key whose name contains `SECRET` or `PRIVATE`, so the discipline is enforced, not trusted.
@@ -39,8 +38,7 @@ Owner's rule, wider than the path list: **nothing belonging to the production fl
 Blocked, whatever the tool:
 
 ```text
-env/prod.json                    env_assets/prod.json
-env_assets/prod-*                .firebaserc
+env_assets/prod/**               .firebaserc
 ```
 
 …plus everything the prod Firebase project holds — Firestore documents, Storage objects, function logs, the console — and every release credential, since they exist to reach prod: `ios/fastlane/.env*`, the App Store Connect key, the match passphrase.
@@ -58,10 +56,10 @@ env_assets/prod-*                .firebaserc
 Hard rule 9 in root `CLAUDE.md`, repeated here because this is the file people read when thinking about it:
 
 - No password, OAuth token, API key, session cookie or buyer address.
-- `SdLogger.error` reports to Crashlytics in release, so a log line is the shortest path from this code to a third-party dashboard.
+- `SDLogger.error` reports to Crashlytics in release, so a log line is the shortest path from this code to a third-party dashboard.
 - Log the **shape** of a failure — `'marketplace token refresh failed'`, the key name, the count, the collection — never the contents.
-- `SdCrashReporter.setUserId` takes a Firebase UID and nothing else.
-- `SdLogger.action`, `info` and `warning` leave a Crashlytics breadcrumb in every build — tag and message, never the data argument. So **a value goes in the data argument, never in the message string**: an interpolated message leaves the device; its data does not.
+- `SDCrashReporter.setUserId` takes a Firebase UID and nothing else.
+- `SDLogger.action`, `info` and `warning` leave a Crashlytics breadcrumb in every build — tag and message, never the data argument. So **a value goes in the data argument, never in the message string**: an interpolated message leaves the device; its data does not.
 
 ## Buyer data
 
