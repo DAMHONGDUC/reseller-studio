@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 // `Override` is not in the main entrypoint's `show` list; `misc.dart` is
 // where hooks_riverpod exports it.
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/analytics/presentation/screens/analytics_screen/analytics_screen.dart';
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -35,7 +35,7 @@ void main() {
     expect(
       find.ancestor(
         of: find.text('No sales yet'),
-        matching: find.byType(SdCardV3),
+        matching: find.byType(SDCard),
       ),
       findsOneWidget,
     );
@@ -47,10 +47,7 @@ void main() {
     await pumpWithNoSales(tester);
 
     final Finder card = find
-        .ancestor(
-          of: find.text('No sales yet'),
-          matching: find.byType(SdCardV3),
-        )
+        .ancestor(of: find.text('No sales yet'), matching: find.byType(SDCard))
         .first;
     final Rect box = tester.getRect(card);
     final Rect content = tester.getRect(
