@@ -116,7 +116,7 @@ class IntakeSessionController extends Notifier<IntakeSessionState> {
   /// nothing to write.
   Future<bool> add({required String title, Money? cost}) async {
     final String trimmed = title.trim();
-    final String id = SdId.unique();
+    final String id = SDId.unique();
     final ItemRepository repository = ref.read(itemRepositoryProvider);
 
     // The same whole of the validation Quick Add has: a title with something
@@ -124,7 +124,7 @@ class IntakeSessionController extends Notifier<IntakeSessionState> {
     if (trimmed.isEmpty || state.isSaving) return false;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(LogTagConstant.intake, 'Intake line', <String, Object>{
+    SDLogger.action(LogTagConstant.intake, 'Intake line', <String, Object>{
       'itemId': id,
       'hasCost': cost != null,
       'hasSource': state.sourceId != null,
@@ -155,7 +155,7 @@ class IntakeSessionController extends Notifier<IntakeSessionState> {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.intake,
         'Intake line failed to save',
         error: error,
@@ -172,14 +172,14 @@ class IntakeSessionController extends Notifier<IntakeSessionState> {
   /// Close the trip: write the purchase, then point every item at it.
   Future<void> finish({Money? receiptTotal}) async {
     final List<IntakeLine> lines = state.lines;
-    final String purchaseId = SdId.unique();
+    final String purchaseId = SDId.unique();
     final PurchaseRepository purchases = ref.read(purchaseRepositoryProvider);
     final ItemRepository items = ref.read(itemRepositoryProvider);
 
     if (lines.isEmpty || state.isSaving) return;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(LogTagConstant.intake, 'Finish intake', <String, Object>{
+    SDLogger.action(LogTagConstant.intake, 'Finish intake', <String, Object>{
       'purchaseId': purchaseId,
       'lines': lines.length,
       'hasReceiptTotal': receiptTotal != null,
@@ -216,14 +216,14 @@ class IntakeSessionController extends Notifier<IntakeSessionState> {
           ),
       ]);
 
-      SdLogger.info(LogTagConstant.intake, 'Intake finished', <String, Object>{
+      SDLogger.info(LogTagConstant.intake, 'Intake finished', <String, Object>{
         'purchaseId': purchaseId,
         'items': lines.length,
       });
 
       state = state.copyWith(isSaving: false, isFinished: true);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.intake,
         'Failed to finish intake',
         error: error,
