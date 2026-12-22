@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/widgets/app_dialog.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_sheet_action_row.dart';
 import '../../../../core/widgets/app_sheet_option_list.dart';
 import '../../domain/entities/order.dart';
@@ -35,10 +37,7 @@ class OrderActionsSheet extends ConsumerWidget {
   final Order order;
 
   static Future<void> show(BuildContext context, Order order) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => OrderActionsSheet(order: order),
-      );
+      showSDSheet<void>(context, sheet: OrderActionsSheet(order: order));
 
   /// Runs an action, closes the sheet, and presents failures only.
   ///
@@ -60,10 +59,10 @@ class OrderActionsSheet extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -74,27 +73,27 @@ class OrderActionsSheet extends ConsumerWidget {
 
     Navigator.of(context).pop();
 
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.orderReturnDialogTitle,
         message: context.l10n.orderReturnDialogBody,
         icon: AppIconConstant.assignmentReturn,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.orderRestock,
             isPrimary: true,
             onPressed: () =>
                 _run(context, () => actions.markReturned(order, restock: true)),
           ),
-          SdDialogActionV3(
+          AppDialogAction(
             label: context.l10n.orderDoNotRestock,
             onPressed: () => _run(
               context,
               () => actions.markReturned(order, restock: false),
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -159,12 +158,13 @@ class OrderActionsSheet extends ConsumerWidget {
       ),
     ];
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.orderTitle(order.marketplaceName),
-      closeTooltip: context.l10n.commonClose,
       child: AppSheetOptionList(
         itemCount: rows.length,
-        itemBuilder: (BuildContext context, int index) => rows[index],
+        itemBuilder: (BuildContext context, int index) {
+          return rows[index];
+        },
       ),
     );
   }

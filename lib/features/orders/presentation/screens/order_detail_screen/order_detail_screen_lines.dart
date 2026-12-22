@@ -14,21 +14,21 @@ class _OrderLines extends StatelessWidget {
   final Order order;
 
   @override
-  Widget build(BuildContext context) => AppListCard(
-    children: order.lines
-        .map(
-          (OrderLine line) => AppListRow(
-            title: line.title,
-            subtitle: line.quantity == 1
-                ? context.l10n.orderLineCost(context.money(line.unitCost))
-                : context.l10n.orderLineQuantityCost(
-                    line.quantity,
-                    context.money(line.unitCost),
-                  ),
-            trailingText: context.money(line.lineTotal),
-            onTap: () => context.push(AppRoutes.item(line.itemId)),
-          ),
-        )
-        .toList(),
-  );
+  Widget build(BuildContext context) {
+    return AppListCard(
+      children: order.lines.map((OrderLine line) {
+        return AppListRow(
+          title: line.title,
+          subtitle: line.quantity == 1
+              ? context.l10n.orderLineCost(context.money(line.unitCost))
+              : context.l10n.orderLineQuantityCost(
+                  line.quantity,
+                  context.money(line.unitCost),
+                ),
+          trailingText: context.money(line.lineTotal),
+          onTap: () => context.push(AppRoutes.item(line.itemId)),
+        );
+      }).toList(),
+    );
+  }
 }
