@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/account/account_kind.dart';
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/local/drain/drain_destination.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_sheet_action_row.dart';
 import '../../../../core/widgets/app_sheet_option_list.dart';
 import '../../domain/entities/workspace.dart';
@@ -69,10 +71,10 @@ class _GuestDrainGateState extends ConsumerState<GuestDrainGate> {
       // Lets the router leave the splash for the setup form.
       ref.read(guestDrainFailedProvider.notifier).record();
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       // Not `_asked = false`: a drain that failed is retried on the next
       // launch, not immediately, so a broken connection does not put this
@@ -111,12 +113,9 @@ class GuestDrainSheet extends ConsumerWidget {
   final List<Workspace> candidates;
 
   static Future<void> show(BuildContext context, List<Workspace> candidates) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        // Dismissing leaves the records on the device, which is safe and
-        // recoverable: the next launch asks again.
-        builder: (BuildContext context) =>
-            GuestDrainSheet(candidates: candidates),
+      showSDSheet<void>(
+        context,
+        sheet: GuestDrainSheet(candidates: candidates),
       );
 
   Future<void> _choose(
@@ -140,36 +139,38 @@ class GuestDrainSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SdBottomSheetV3(
-    title: context.l10n.guestSyncTitle,
-    closeTooltip: context.l10n.commonClose,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          context.l10n.guestSyncBody,
-          style: context.textTheme3.bodyMedium!.muted3(context),
-        ),
-        SizedBox(height: SdSpacingConstant.h16),
-        AppSheetOptionList(
-          itemCount: candidates.length + 1,
-          itemBuilder: (BuildContext context, int index) =>
-              index == candidates.length
-              // Last, not first: the default a seller reaches for is the
-              // business they already keep books in, and a new one is the
-              // deliberate answer.
-              ? AppSheetActionRow(
-                  icon: AppIconConstant.add,
-                  label: context.l10n.guestSyncKeepSeparate,
-                  onTap: () => _choose(context, ref, null),
-                )
-              : AppSheetActionRow(
-                  icon: AppIconConstant.business,
-                  label: candidates[index].name,
-                  onTap: () => _choose(context, ref, candidates[index].id),
-                ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppSheet(
+      title: context.l10n.guestSyncTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            context.l10n.guestSyncBody,
+            style: context.textTheme.bodyMedium!.muted(context),
+          ),
+          SizedBox(height: SDSpacingConstant.h16),
+          AppSheetOptionList(
+            itemCount: candidates.length + 1,
+            itemBuilder: (BuildContext context, int index) {
+              return index == candidates.length
+                  // Last, not first: the default a seller reaches for is the
+                  // business they already keep books in, and a new one is the
+                  // deliberate answer.
+                  ? AppSheetActionRow(
+                      icon: AppIconConstant.add,
+                      label: context.l10n.guestSyncKeepSeparate,
+                      onTap: () => _choose(context, ref, null),
+                    )
+                  : AppSheetActionRow(
+                      icon: AppIconConstant.business,
+                      label: candidates[index].name,
+                      onTap: () => _choose(context, ref, candidates[index].id),
+                    );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }
