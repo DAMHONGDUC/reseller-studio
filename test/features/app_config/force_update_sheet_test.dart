@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
 import 'package:reseller_studio/features/app_config/domain/entities/app_config.dart';
 import 'package:reseller_studio/features/app_config/domain/entities/app_update_policy.dart';
@@ -49,8 +49,9 @@ void main() {
       appBuildNumberProvider.overrideWith((Ref ref) async => 40),
     ],
     // Where the app mounts it: above the router's navigator, not in a route.
-    builder: (BuildContext context, Widget? child) =>
-        ForceUpdateGate(child: child ?? const SizedBox.shrink()),
+    builder: (BuildContext context, Widget? child) {
+      return ForceUpdateGate(child: child ?? const SizedBox.shrink());
+    },
   );
 
   testWidgets('it names the version and offers the store', (
@@ -102,7 +103,7 @@ void main() {
     await pumpBlocked(tester);
 
     // Every other sheet in the app carries one; this is the exception, and it
-    // is the exception on purpose — see `SdBottomSheetExitV3.blocked`.
+    // is the exception on purpose — see `AppSheet.canClose`.
     expect(find.byTooltip('Close'), findsNothing);
   });
 }

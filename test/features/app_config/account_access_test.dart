@@ -217,7 +217,7 @@ void main() {
   });
 
   test('a log line carries counts, never addresses', () {
-    // Hard rule 9: `SdLogger.error` reports to Crashlytics in release, so a
+    // Hard rule 9: `SDLogger.error` reports to Crashlytics in release, so a
     // log line is the shortest path from a config document to a third-party
     // dashboard.
     final Map<String, Object?> data = configWith(
