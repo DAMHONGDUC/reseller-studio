@@ -18,7 +18,7 @@ class PaywallSelectionController extends Notifier<BillingPeriod> {
   void select(BillingPeriod period) {
     if (state == period) return;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.subscription,
       'Paywall period selected',
       <String, String>{'period': period.name},
