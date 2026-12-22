@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/date_picker_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/app_section.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -105,10 +108,10 @@ class _IntakeSessionScreenState extends ConsumerState<IntakeSessionScreen> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -124,15 +127,15 @@ class _IntakeSessionScreenState extends ConsumerState<IntakeSessionScreen> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.intakeFinished);
+      SDNotice(message: context.l10n.intakeFinished).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -141,8 +144,8 @@ class _IntakeSessionScreenState extends ConsumerState<IntakeSessionScreen> {
     final IntakeSessionState state = ref.watch(intakeSessionControllerProvider);
     final String currency = ref.watch(workspaceCurrencyProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.intakeTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.intakeTitle),
       body: Column(
         children: <Widget>[
           Expanded(child: _form(context, state, currency)),
@@ -166,56 +169,57 @@ class _IntakeSessionScreenState extends ConsumerState<IntakeSessionScreen> {
     BuildContext context,
     IntakeSessionState state,
     String currency,
-  ) => ListView(
-    // No bottom inset: the pinned action owns the bottom edge.
-    padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
-    children: <Widget>[
-      SizedBox(height: SdContentPaddingV3.topGap),
-      _TripHeader(state: state),
-      SizedBox(height: SdSpacingConstant.h16),
-      SdTextFieldV3(
-        label: context.l10n.intakeItemTitle,
-        controller: _title,
-        focusNode: _titleFocus,
-        isRequired: true,
-        textInputAction: TextInputAction.next,
-      ),
-      SizedBox(height: SdSpacingConstant.h12),
-      MoneyField(
-        label: context.l10n.intakeItemCost,
-        controller: _cost,
-        currency: currency,
-        // The whole reason this screen exists, said out loud: nobody
-        // remembers a week later.
-        helperText: context.l10n.intakeCostHelper,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _add(),
-      ),
-      SizedBox(height: SdSpacingConstant.h12),
-      SdButtonV3(
-        variant: SdButtonVariantV3.secondary,
-        label: context.l10n.intakeAdd,
-        icon: AppIconConstant.add,
-        expand: true,
-        busy: state.isSaving,
-        onPressed: state.isSaving ? null : _add,
-      ),
-      if (state.lines.isNotEmpty) ...<Widget>[
-        SizedBox(height: SdContentPaddingV3.sectionGap),
-        MoneyField(
-          label: context.l10n.intakeReceiptTotal,
-          controller: _receiptTotal,
-          currency: currency,
-          // `Purchase.totalCost` is what left the pocket, and it is
-          // allowed to disagree with the items — a box lot apportioned
-          // across eleven things is the case it exists for.
-          helperText: context.l10n.intakeReceiptTotalHelper,
-          textInputAction: TextInputAction.done,
+  ) {
+    return ListView(
+      // No bottom inset: the pinned action owns the bottom edge.
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      children: <Widget>[
+        SizedBox(height: AppPadding.topGap),
+        _TripHeader(state: state),
+        SizedBox(height: SDSpacingConstant.h16),
+        SDTextField(
+          label: context.l10n.intakeItemTitle,
+          controller: _title,
+          focusNode: _titleFocus,
+          isRequired: true,
+          textInputAction: TextInputAction.next,
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
-        _TakenIn(state: state),
+        SizedBox(height: SDSpacingConstant.h12),
+        MoneyField(
+          label: context.l10n.intakeItemCost,
+          controller: _cost,
+          currency: currency,
+          // The whole reason this screen exists, said out loud: nobody
+          // remembers a week later.
+          helperText: context.l10n.intakeCostHelper,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _add(),
+        ),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDButton(
+          label: context.l10n.intakeAdd,
+          icon: AppIconConstant.add,
+          busy: state.isSaving,
+          variant: SDButtonVariant.secondary,
+          onPressed: state.isSaving ? null : _add,
+        ),
+        if (state.lines.isNotEmpty) ...<Widget>[
+          SizedBox(height: AppPadding.sectionGap),
+          MoneyField(
+            label: context.l10n.intakeReceiptTotal,
+            controller: _receiptTotal,
+            currency: currency,
+            // `Purchase.totalCost` is what left the pocket, and it is
+            // allowed to disagree with the items — a box lot apportioned
+            // across eleven things is the case it exists for.
+            helperText: context.l10n.intakeReceiptTotalHelper,
+            textInputAction: TextInputAction.done,
+          ),
+          SizedBox(height: AppPadding.sectionGap),
+          _TakenIn(state: state),
+        ],
+        SizedBox(height: AppPadding.bottomGap),
       ],
-      SizedBox(height: SdContentPaddingV3.bottomGap),
-    ],
-  );
+    );
+  }
 }
