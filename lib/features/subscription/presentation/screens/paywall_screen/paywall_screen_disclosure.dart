@@ -26,8 +26,8 @@ class _PaywallDisclosure extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final TextStyle style = context.textTheme3.bodySmall!.copyWith(
-      color: context.sdTheme3.textTertiary,
+    final TextStyle style = context.textTheme.bodySmall!.copyWith(
+      color: context.palette.faint,
     );
     final List<PlanOffering> offerings =
         ref.watch(planOfferingsProvider).value ?? const <PlanOffering>[];
@@ -51,32 +51,33 @@ class _PaywallDisclosure extends ConsumerWidget {
       children: <Widget>[
         if (trials.isNotEmpty) ...<Widget>[
           LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) =>
-                SizedBox(
-                  // Measured, not rendered: the terms of a period the seller
-                  // did not pick are a promise this one does not make.
-                  height: TextMeasureUtils.tallestHeight(
-                    texts: <String>[
-                      for (final PlanOffering offering in trials)
-                        _trialTerms(context, offering),
-                    ],
-                    style: style,
-                    maxWidth: constraints.maxWidth,
-                    textDirection: Directionality.of(context),
-                    textScaler: MediaQuery.textScalerOf(context),
-                  ),
-                  child: trialTerms == null
-                      ? null
-                      : Text(trialTerms, style: style),
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SizedBox(
+                // Measured, not rendered: the terms of a period the seller
+                // did not pick are a promise this one does not make.
+                height: TextMeasureUtils.tallestHeight(
+                  texts: <String>[
+                    for (final PlanOffering offering in trials)
+                      _trialTerms(context, offering),
+                  ],
+                  style: style,
+                  maxWidth: constraints.maxWidth,
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
                 ),
+                child: trialTerms == null
+                    ? null
+                    : Text(trialTerms, style: style),
+              );
+            },
           ),
-          SizedBox(height: SdSpacingConstant.h6),
+          SizedBox(height: SDSpacingConstant.h6),
         ],
         Text(context.l10n.paywallStoreAccountNote, style: style),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h6),
         Text(context.l10n.subscriptionRenewalTerms, style: style),
         if (sellsLifetime) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h6),
+          SizedBox(height: SDSpacingConstant.h6),
           Text(context.l10n.paywallLifetimeTerms, style: style),
         ],
       ],

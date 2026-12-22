@@ -22,7 +22,7 @@ class _PaywallPlanOptions extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (int index = 0; index < offerings.length; index++) ...<Widget>[
-            if (index > 0) SizedBox(width: SdSpacingConstant.w12),
+            if (index > 0) SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: _PaywallPlanOption(
                 offering: offerings[index],
@@ -68,15 +68,14 @@ class _PaywallPlanOption extends StatelessWidget {
         ? context.l10n.paywallTrialTag(intro.duration(context))
         : null;
 
-    return SdCardV3(
-      layer: SdCardLayerV3.elevated,
-      padding: EdgeInsets.all(SdSpacingConstant.w12),
-      borderColor: isSelected ? context.colorScheme3.primary : null,
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.w12),
       onTap: onSelected,
       semanticLabel:
           '${SubscriptionLabels.periodName(offering.period)}, '
           '${offering.formattedPrice} ${SubscriptionLabels.period(offering.period)}'
           '${trial == null ? '' : ', $trial'}',
+      outline: isSelected ? context.palette.primary : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -85,48 +84,47 @@ class _PaywallPlanOption extends StatelessWidget {
               Expanded(
                 child: Text(
                   SubscriptionLabels.periodName(offering.period),
-                  style: context.textTheme3.labelLarge!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.labelLarge!.semiBold.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
               ),
-              SdIconV3(
+              SDIcon(
                 isSelected
                     ? AppIconConstant.checkCircle
                     : AppIconConstant.radioButtonUnchecked,
-                size: SdIconV3.smallSize,
+                size: SDIconSize.small,
                 color: isSelected
-                    ? context.colorScheme3.primary
-                    : context.sdTheme3.textTertiary,
+                    ? context.palette.primary
+                    : context.palette.faint,
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             offering.formattedPrice,
-            style: context.textTheme3.titleMedium!.semiBold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.titleMedium!.semiBold.copyWith(
+              color: context.palette.ink,
             ),
           ),
           Text(
             SubscriptionLabels.period(offering.period),
-            style: context.textTheme3.bodySmall!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.muted,
             ),
           ),
           if (trial != null)
             Text(
               trial,
-              style: context.textTheme3.bodySmall!.semiBold3.copyWith(
-                color: context.colorScheme3.primary,
+              style: context.textTheme.bodySmall!.semiBold.copyWith(
+                color: context.palette.primary,
               ),
             ),
           if (isBestValue) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h8),
-            const SdBadgeV3(
+            SizedBox(height: SDSpacingConstant.h8),
+            const SDStatusPill(
               label: SubscriptionLabels.bestValue,
-              tone: SdBadgeToneV3.success,
-              size: SdBadgeSizeV3.compact,
+              kind: SDStatusKind.success,
             ),
           ],
         ],

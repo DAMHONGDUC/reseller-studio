@@ -26,19 +26,17 @@ class _PaywallPurchaseAction extends ConsumerWidget {
 
       if (!context.mounted || !status.plan.isAtLeast(offering.plan)) return;
 
-      SdSnackBarUtilsV3.success(
-        context,
-        '${SubscriptionLabels.name(status.plan)} is active',
-      );
+      SDNotice(message: '${SubscriptionLabels.name(status.plan)} is active')
+          .show(context);
       Navigator.of(context).pop();
     } catch (error) {
       // Already logged by SubscriptionController.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -58,17 +56,20 @@ class _PaywallPurchaseAction extends ConsumerWidget {
     final PlanIntroOffer? trial = selected?.introOffer;
 
     return Padding(
-      padding: EdgeInsets.only(top: SdContentPaddingV3.pinnedActionsGap),
-      child: SdButtonV3(
-        variant: SdButtonVariantV3.primary,
-        // The button names what the tap starts: "Continue" hides a free week
-        // from the one place the seller is looking.
-        label: trial != null && trial.isFree
-            ? context.l10n.paywallStartTrial(trial.duration(context))
-            : context.l10n.paywallContinue,
-        expand: true,
-        busy: isBusy,
-        onPressed: selected == null ? null : () => _buy(context, ref, selected),
+      padding: EdgeInsets.only(top: AppPadding.pinnedActionsGap),
+      child: SizedBox(
+        width: double.infinity,
+        child: SDButton(
+          // The button names what the tap starts: "Continue" hides a free week
+          // from the one place the seller is looking.
+          label: trial != null && trial.isFree
+              ? context.l10n.paywallStartTrial(trial.duration(context))
+              : context.l10n.paywallContinue,
+          busy: isBusy,
+          onPressed: selected == null
+              ? null
+              : () => _buy(context, ref, selected),
+        ),
       ),
     );
   }

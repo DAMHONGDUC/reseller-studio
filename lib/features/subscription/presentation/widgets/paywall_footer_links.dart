@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/link_utils.dart';
 
 /// The paywall's whole footer: restore, Terms of Use and Privacy Policy, as
@@ -34,7 +35,10 @@ class PaywallFooterLinks extends StatelessWidget {
     final bool opened = await LinkUtils.open(url);
 
     if (context.mounted && !opened) {
-      SdSnackBarUtilsV3.error(context, context.l10n.legalCouldNotOpen);
+      SDNotice(
+        message: context.l10n.legalCouldNotOpen,
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -73,9 +77,8 @@ class PaywallFooterLinks extends StatelessWidget {
   }
 }
 
-/// One underlined link in the paywall's footer row — the design system's
-/// link variant, which is type with a rule under it rather than a control,
-/// so three of them do not read as an action bar.
+/// One underlined link in the paywall's footer row: type with a rule under it,
+/// not a button, so three of them do not read as an action bar.
 class PaywallFooterLink extends StatelessWidget {
   const PaywallFooterLink({
     required this.label,
@@ -89,12 +92,31 @@ class PaywallFooterLink extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => SdButtonV3(
-    variant: SdButtonVariantV3.link,
-    label: label,
-    busy: busy,
-    onPressed: onPressed,
-  );
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: busy ? null : onPressed,
+        child: Container(
+          constraints: BoxConstraints(minHeight: SDDimension.touchTarget),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w8),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              style: context.textTheme.bodySmall!.copyWith(
+                color: busy ? context.palette.faint : context.palette.muted,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The separator between two footer links. Decorative, so it says nothing to
@@ -103,12 +125,14 @@ class PaywallFooterDot extends StatelessWidget {
   const PaywallFooterDot({super.key});
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Text(
-      '•',
-      style: context.textTheme3.bodySmall!.copyWith(
-        color: context.sdTheme3.textTertiary,
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Text(
+        '•',
+        style: context.textTheme.bodySmall!.copyWith(
+          color: context.palette.faint,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
