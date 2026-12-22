@@ -12,42 +12,44 @@ class _TakenIn extends StatelessWidget {
   final IntakeSessionState state;
 
   @override
-  Widget build(BuildContext context) => AppSection(
-    title: context.l10n.intakeTakenIn(state.count),
-    first: true,
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: <Widget>[
-        for (int i = 0; i < state.lines.length; i++) ...<Widget>[
-          Padding(
-            padding: SdContentPaddingV3.row,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    state.lines[i].title,
-                    style: context.textTheme3.bodyMedium!.copyWith(
-                      color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return AppSection(
+      title: context.l10n.intakeTakenIn(state.count),
+      first: true,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < state.lines.length; i++) ...<Widget>[
+            Padding(
+              padding: AppPadding.row,
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      state.lines[i].title,
+                      style: context.textTheme.bodyMedium!.copyWith(
+                        color: context.palette.ink,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                SizedBox(width: SdSpacingConstant.w8),
-                // `—` where no cost was entered, never a zero: a blank
-                // box means nobody said, not that it was free.
-                Text(
-                  context.money(state.lines[i].cost),
-                  style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-                    color: context.sdTheme3.textSecondary,
+                  SizedBox(width: SDSpacingConstant.w8),
+                  // `—` where no cost was entered, never a zero: a blank
+                  // box means nobody said, not that it was free.
+                  Text(
+                    context.money(state.lines[i].cost),
+                    style: context.textTheme.bodyMedium!.tabular.copyWith(
+                      color: context.palette.muted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (i != state.lines.length - 1) const SdDividerV3(),
+            if (i != state.lines.length - 1) const SDDivider(),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
