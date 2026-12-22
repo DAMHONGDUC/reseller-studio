@@ -14,10 +14,7 @@ class _ItemAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool titleInBar;
 
   @override
-  Size get preferredSize => Size.fromHeight(
-    SdAppBarV3.toolbarHeight +
-        (item?.sku == null ? 0 : SdAppBarV3.subtitleHeight),
-  );
+  Size get preferredSize => Size.fromHeight(AppHeader.height);
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +22,14 @@ class _ItemAppBar extends StatelessWidget implements PreferredSizeWidget {
     final bool showTitle = value != null && titleInBar;
 
     return AnimatedSwitcher(
-      duration: SdMotionV3.of(context, SdMotionV3.fast),
-      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
-        alignment: Alignment.topCenter,
-        children: <Widget>[...previous, ?current],
-      ),
-      child: SdAppBarV3(
+      duration: SDMotion.of(context, SDMotion.fast),
+      layoutBuilder: (Widget? current, List<Widget> previous) {
+        return Stack(
+          alignment: Alignment.topCenter,
+          children: <Widget>[...previous, ?current],
+        );
+      },
+      child: AppHeader(
         key: ValueKey<bool>(showTitle),
         title: showTitle ? value.title : context.l10n.itemTitleFallback,
         subtitle: value?.sku,

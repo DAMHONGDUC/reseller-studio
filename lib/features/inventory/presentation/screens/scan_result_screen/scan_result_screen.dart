@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/log_tag_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/app_section.dart';
@@ -43,20 +46,20 @@ class ScanResultScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ScanMatch? match = ref.watch(scanMatchProvider(code));
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.scanResultTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.scanResultTitle),
       body: match == null
-          ? const Center(child: SdLoadingV3())
+          ? const Center(child: SDLoading())
           : Column(
               children: <Widget>[
                 Expanded(
                   child: ListView(
                     // No bottom inset: the pinned action owns the bottom edge.
                     padding: EdgeInsets.symmetric(
-                      horizontal: SdContentPaddingV3.horizontal,
+                      horizontal: AppPadding.horizontal,
                     ),
                     children: <Widget>[
-                      SizedBox(height: SdContentPaddingV3.topGap),
+                      SizedBox(height: AppPadding.topGap),
                       _ScannedCode(match: match),
                       switch (match) {
                         ScanMatchItem(:final Item item) => _ItemResult(
@@ -65,7 +68,7 @@ class ScanResultScreen extends ConsumerWidget {
                         ScanMatchLocation() => _LocationResult(match: match),
                         ScanMatchNone() => _NoMatchResult(code: match.code),
                       },
-                      SizedBox(height: SdContentPaddingV3.bottomGap),
+                      SizedBox(height: AppPadding.bottomGap),
                     ],
                   ),
                 ),
@@ -73,7 +76,7 @@ class ScanResultScreen extends ConsumerWidget {
                   label: context.l10n.scannerScanAgain,
                   icon: AppIconConstant.barcodeScanner,
                   onPressed: () {
-                    SdLogger.action(LogTagConstant.scanner, 'Scan again');
+                    SDLogger.action(LogTagConstant.scanner, 'Scan again');
                     context.pop();
                   },
                 ),
