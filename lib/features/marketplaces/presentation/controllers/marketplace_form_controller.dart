@@ -53,7 +53,7 @@ class MarketplaceFormController extends Notifier<MarketplaceFormState> {
   /// Returns the id written, or null when the name was empty.
   Future<String?> submit({required String name, String? marketplaceId}) async {
     final String trimmed = name.trim();
-    final String id = marketplaceId ?? SdId.unique();
+    final String id = marketplaceId ?? SDId.unique();
 
     final AppTagHue hue = state.hue;
 
@@ -62,7 +62,7 @@ class MarketplaceFormController extends Notifier<MarketplaceFormState> {
     }
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.marketplace,
       'Marketplace form submitted',
       <String, Object>{
@@ -98,7 +98,7 @@ class MarketplaceFormController extends Notifier<MarketplaceFormState> {
 
       return id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.marketplace,
         'Marketplace form failed to save',
         error: error,
@@ -113,7 +113,7 @@ class MarketplaceFormController extends Notifier<MarketplaceFormState> {
   }
 
   Future<void> delete(String marketplaceId) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.marketplace,
       'Delete marketplace',
       <String, Object>{'marketplaceId': marketplaceId},
@@ -122,7 +122,7 @@ class MarketplaceFormController extends Notifier<MarketplaceFormState> {
     try {
       await ref.read(marketplaceRepositoryProvider).delete(marketplaceId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.marketplace,
         'Failed to delete marketplace',
         error: error,
