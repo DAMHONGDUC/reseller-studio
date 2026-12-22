@@ -19,11 +19,11 @@ class _OrderProgressTrack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color done = context.sdTheme3.textPrimary;
-    final Color pending = context.sdTheme3.border;
+    final Color done = context.palette.ink;
+    final Color pending = context.palette.line;
     final Color upcoming = isOverdue
-        ? context.sdTheme3.danger
-        : context.sdTheme3.textPrimary;
+        ? context.palette.danger
+        : context.palette.ink;
 
     return Semantics(
       label: OrderStage.values
@@ -40,7 +40,7 @@ class _OrderProgressTrack extends StatelessWidget {
                 if (stage != OrderStage.values.first)
                   Expanded(
                     child: Container(
-                      height: SdSpacingConstant.h2,
+                      height: SDSpacingConstant.h2,
                       color: reached.contains(stage) ? done : pending,
                     ),
                   ),
@@ -51,7 +51,7 @@ class _OrderProgressTrack extends StatelessWidget {
               ],
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -59,10 +59,10 @@ class _OrderProgressTrack extends StatelessWidget {
                 Text(
                   stage.label(context),
                   style: stage == next
-                      ? context.textTheme3.bodySmall!.semiBold3.copyWith(
+                      ? context.textTheme.bodySmall!.semiBold.copyWith(
                           color: upcoming,
                         )
-                      : context.textTheme3.bodySmall!.faint3(context),
+                      : context.textTheme.bodySmall!.faint(context),
                 ),
             ],
           ),
@@ -80,15 +80,17 @@ class _StageDot extends StatelessWidget {
   final Color ring;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: SdSpacingConstant.w12,
-    height: SdSpacingConstant.w12,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: fill ?? context.sdTheme3.surfaceElevated,
-      border: fill == null
-          ? Border.all(color: ring, width: SdSpacingConstant.w2)
-          : null,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Container(
+      width: SDSpacingConstant.w12,
+      height: SDSpacingConstant.w12,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill ?? context.palette.surface,
+        border: fill == null
+            ? Border.all(color: ring, width: SDSpacingConstant.w2)
+            : null,
+      ),
+    );
+  }
 }

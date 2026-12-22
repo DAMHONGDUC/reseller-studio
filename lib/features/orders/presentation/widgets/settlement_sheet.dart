@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../workspace/providers.dart';
 import '../../domain/entities/order.dart';
@@ -28,10 +29,7 @@ class SettleOrderSheet extends ConsumerStatefulWidget {
   final Order order;
 
   static Future<void> show(BuildContext context, Order order) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => SettleOrderSheet(order: order),
-      );
+      showSDSheet<void>(context, sheet: SettleOrderSheet(order: order));
 
   @override
   ConsumerState<SettleOrderSheet> createState() => _SettleOrderSheetState();
@@ -75,15 +73,15 @@ class _SettleOrderSheetState extends ConsumerState<SettleOrderSheet> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.commonSaved);
+      SDNotice(message: context.l10n.commonSaved).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -92,20 +90,24 @@ class _SettleOrderSheetState extends ConsumerState<SettleOrderSheet> {
     final bool isBusy = ref.watch(orderActionsControllerProvider);
     final String currency = ref.watch(workspaceCurrencyProvider);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.settleTitle,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.actionSave,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdStatTileV3(
+          SDStatTile(
             label: context.l10n.orderPlatformFees,
             value: context.money(_feeOf(currency)),
             caption: context.l10n.settleFeeImplied(
               context.money(widget.order.salePrice),
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           MoneyField(
             label: context.l10n.settlePayout,
             controller: _payout,
@@ -116,14 +118,6 @@ class _SettleOrderSheetState extends ConsumerState<SettleOrderSheet> {
             onChanged: (_) => setState(() {}),
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.actionSave,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
           ),
         ],
       ),
