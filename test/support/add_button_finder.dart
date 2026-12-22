@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 /// Finds a screen's add button by what it does.
 ///
@@ -7,7 +7,7 @@ import 'package:system_design_v3/v3.dart';
 /// semantics label — `find.text` cannot see them.
 final class AddButtonFinder {
   static Finder named(String label) => find.descendant(
-    of: find.byType(SdFabV3),
+    of: find.byType(SDFloatingButton),
     matching: find.bySemanticsLabel(label),
   );
 }
