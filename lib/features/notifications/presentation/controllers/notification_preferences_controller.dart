@@ -31,7 +31,7 @@ class NotificationPreferencesController extends Notifier<bool> {
     try {
       await repository.setEnabled(type, enabled: enabled);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Failed to save notification preference',
         error: error,

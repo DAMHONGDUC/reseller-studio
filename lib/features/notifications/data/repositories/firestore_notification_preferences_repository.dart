@@ -47,7 +47,7 @@ class FirestoreNotificationPreferencesRepository
           _field: <String, Object?>{type.name: enabled},
         }, SetOptions(mergeFields: <String>['$_field.${type.name}']));
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.notification,
           'Set notification preference',
           <String, Object>{'type': type.name, 'enabled': enabled},
