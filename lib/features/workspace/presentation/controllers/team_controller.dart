@@ -73,7 +73,7 @@ class TeamController extends Notifier<bool> {
     if (repository == null) return;
 
     state = true;
-    SdLogger.action(LogTagConstant.team, 'Accept invitation', <String, Object>{
+    SDLogger.action(LogTagConstant.team, 'Accept invitation', <String, Object>{
       'inviteId': inviteId,
     });
 
@@ -86,7 +86,7 @@ class TeamController extends Notifier<bool> {
           .read(workspaceSwitchControllerProvider.notifier)
           .switchTo(workspaceId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.team,
         'Failed to accept an invitation',
         error: error,
@@ -115,7 +115,7 @@ class TeamController extends Notifier<bool> {
     if (repository == null || workspaceId == null) return;
 
     state = true;
-    SdLogger.action(LogTagConstant.team, what, <String, Object>{
+    SDLogger.action(LogTagConstant.team, what, <String, Object>{
       'workspaceId': workspaceId,
       ...data,
     });
@@ -123,7 +123,7 @@ class TeamController extends Notifier<bool> {
     try {
       await call(repository, workspaceId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.team,
         'Failed to $what',
         error: error,

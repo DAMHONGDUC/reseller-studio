@@ -68,7 +68,7 @@ class GuestDrainController extends Notifier<bool> {
         throw StateError('No guest business or no account to drain into');
       }
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.workspace,
         'Create business from guest records',
         <String, Object>{'country': guest.country, 'currency': guest.currency},
@@ -86,7 +86,7 @@ class GuestDrainController extends Notifier<bool> {
             carriers: ref.read(defaultCarriersProvider),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Could not create a business from guest records',
         error: error,
@@ -111,7 +111,7 @@ class GuestDrainController extends Notifier<bool> {
 
       if (uid == null) return;
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.workspace,
         'Sync guest records',
         <String, Object>{'workspaceId': workspaceId},
@@ -128,7 +128,7 @@ class GuestDrainController extends Notifier<bool> {
       ref.invalidate(guestRowsOwedProvider);
       AppAnalytics.instance.guestRecordsSynced();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Could not sync guest records',
         error: error,

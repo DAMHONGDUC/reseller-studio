@@ -13,18 +13,20 @@ class _MemberRow extends StatelessWidget {
   final bool canManage;
 
   @override
-  Widget build(BuildContext context) => AppListRow(
-    title:
-        member.displayName ?? member.email ?? context.l10n.teamMemberFallback,
-    subtitle: member.email,
-    icon: AppIconConstant.person,
-    showChevron: canManage,
-    onTap: canManage ? () => MemberActionsSheet.show(context, member) : null,
-    trailing: SdBadgeV3(
-      label: RoleLabel.of(context, member.role),
-      tone: member.role == MemberRole.owner
-          ? SdBadgeToneV3.info
-          : SdBadgeToneV3.neutral,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return AppListRow(
+      title:
+          member.displayName ?? member.email ?? context.l10n.teamMemberFallback,
+      subtitle: member.email,
+      icon: AppIconConstant.person,
+      showChevron: canManage,
+      onTap: canManage ? () => MemberActionsSheet.show(context, member) : null,
+      trailing: SDStatusPill(
+        label: RoleLabel.of(context, member.role),
+        kind: member.role == MemberRole.owner
+            ? SDStatusKind.info
+            : SDStatusKind.neutral,
+      ),
+    );
+  }
 }
