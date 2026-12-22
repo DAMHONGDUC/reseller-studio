@@ -67,7 +67,7 @@ class _ScopeField extends ConsumerWidget {
           onSelected: onScope,
         ),
         if (scope != PricingRuleScope.all) ...<Widget>[
-          SizedBox(height: SdContentPaddingV3.listItemGap),
+          SizedBox(height: AppPadding.listItemGap),
           PickerField(
             label: targetLabel,
             value: value,
