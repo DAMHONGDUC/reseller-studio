@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/app_row_chevron.dart';
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/domain/enums/order_status.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/widgets/ship_order_sheet.dart';
 import 'package:reseller_studio/features/orders/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -16,7 +16,7 @@ import '../../support/pump_app.dart';
 void main() {
   /// The card holding [title] — titles are unique in the seed.
   Finder cardOf(String title) =>
-      find.ancestor(of: find.text(title), matching: find.byType(SdCardV3));
+      find.ancestor(of: find.text(title), matching: find.byType(SDCard));
 
   Future<List<Order>> seededOrders(WidgetTester tester) async {
     final ProviderContainer container = ProviderScope.containerOf(
@@ -31,9 +31,8 @@ void main() {
   ) async {
     await pumpScreen(tester, const OrdersScreen());
 
-    final Order order = (await seededOrders(
-      tester,
-    )).firstWhere((Order o) => o.status == OrderStatus.toShip);
+    final Order order = (await seededOrders(tester))
+        .firstWhere((Order o) => o.status == OrderStatus.toShip);
     final Finder card = cardOf(order.lines.first.title);
 
     await tester.scrollUntilVisible(
@@ -52,7 +51,7 @@ void main() {
 
     final Finder ship = find.descendant(
       of: card,
-      matching: find.widgetWithText(SdButtonV3, 'Ship it'),
+      matching: find.widgetWithText(SDButton, 'Ship it'),
     );
 
     expect(ship, findsOneWidget);
@@ -68,9 +67,8 @@ void main() {
       'card', (WidgetTester tester) async {
     await pumpScreen(tester, const OrdersScreen());
 
-    final Order order = (await seededOrders(
-      tester,
-    )).firstWhere((Order o) => o.status == OrderStatus.toShip);
+    final Order order = (await seededOrders(tester))
+        .firstWhere((Order o) => o.status == OrderStatus.toShip);
     final Finder title = find.text(order.lines.first.title);
     final Finder card = cardOf(order.lines.first.title);
 
@@ -88,7 +86,7 @@ void main() {
     final Rect ship = tester.getRect(
       find.descendant(
         of: card,
-        matching: find.widgetWithText(SdButtonV3, 'Ship it'),
+        matching: find.widgetWithText(SDButton, 'Ship it'),
       ),
     );
 
