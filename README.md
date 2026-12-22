@@ -12,7 +12,7 @@ SOURCE → PURCHASE → INVENTORY → LIST → SELL → SHIP → PROFIT → ANAL
 | State | Riverpod |
 | Backend | Firebase |
 | Navigation | `go_router`, five-tab shell |
-| Design system | `packages/flutter-system-design-kit` v3 submodule |
+| Design system | `packages/mobile-system-design-kit` submodule |
 | Launch markets | United States and United Kingdom |
 
 ## Setup

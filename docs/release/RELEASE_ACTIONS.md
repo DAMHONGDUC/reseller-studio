@@ -14,7 +14,7 @@ Tasks that need an external account, credential, private key or production decis
 | 6 | Configure APNs and Scheduler | Push delivery and `dailyDigest` work |
 | 7 | Configure RevenueCat | One Premium entitlement and offering expose monthly/yearly products |
 | 8 | Host legal pages | Privacy and Terms URLs open from Paywall and About. **Re-host after the guest-mode rewrite** — the live text still says the app cannot be used without an account |
-| 9 | Replace sign-in glyphs | Approved Apple and Google artwork passes external review; both at once, into `SdVendorButtonV3.leading` |
+| 9 | Replace sign-in glyphs | Approved Apple and Google artwork passes external review; both at once, into `AppVendorButton.leading` |
 | 10 | Configure signing and stores | TestFlight/Play upload succeeds |
 | 11 | Configure CI release credentials | Manual release workflow completes without local files |
 

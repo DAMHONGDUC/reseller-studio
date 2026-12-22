@@ -30,7 +30,7 @@
 | Missing values | Render as `—`, never `0` |
 | Errors | Mapped to `AppFailure`; technical messages stay out of UI |
 | Localization | Seven locales — en, es, fr, de, pt, zh, vi — every ARB complete, pinned by a test |
-| Design system | v3, light/dark themes, shared spacing and chrome |
+| Design system | `mobile-system-design-kit`, light/dark themes, shared spacing and chrome |
 | Backend | Firestore repositories, rules, indexes, Cloud Functions written |
 | Deep links | `selleros://` registered on iOS and Android |
 | CI | App analyze/tests; Functions lint/build/rules tests |
