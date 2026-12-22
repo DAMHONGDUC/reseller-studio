@@ -26,7 +26,7 @@ final class LinkUtils {
     final Uri? uri = url.isEmpty ? null : Uri.tryParse(url);
 
     if (uri == null || !uri.hasScheme) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.link,
         'Refused to open a link with no scheme',
         data: <String, Object>{'length': url.length},
@@ -42,11 +42,11 @@ final class LinkUtils {
       );
 
       if (opened) {
-        SdLogger.action(LogTagConstant.link, 'Opened link', <String, Object>{
+        SDLogger.action(LogTagConstant.link, 'Opened link', <String, Object>{
           'host': uri.host,
         });
       } else {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.link,
           'Nothing handled the link',
           data: <String, Object>{'host': uri.host},
@@ -55,7 +55,7 @@ final class LinkUtils {
 
       return opened;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.link,
         'Opening a link threw',
         error: error,

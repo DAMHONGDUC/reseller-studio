@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 /// Moving a scroll view under program control, on the app's own timing.
 ///
@@ -23,8 +23,8 @@ final class ScrollUtils {
 
       await controller.animateTo(
         end,
-        duration: SdMotionV3.normal,
-        curve: SdMotionV3.standard,
+        duration: SDMotion.base,
+        curve: SDMotion.enter,
       );
     }
   }
