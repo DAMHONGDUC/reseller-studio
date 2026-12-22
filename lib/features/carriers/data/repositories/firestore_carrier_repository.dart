@@ -30,7 +30,7 @@ class FirestoreCarrierRepository implements CarrierRepository {
               CarrierDto.toMap(carrier, createdBy: _context.uid),
               SetOptions(merge: true),
             );
-        SdLogger.info(LogTagConstant.order, 'Carrier saved', <String, Object>{
+        SDLogger.info(LogTagConstant.order, 'Carrier saved', <String, Object>{
           'carrierId': carrier.id,
         });
       });
@@ -50,7 +50,7 @@ class FirestoreCarrierRepository implements CarrierRepository {
         );
       }
       await batch.commit();
-      SdLogger.info(LogTagConstant.order, 'Carriers seeded', <String, Object>{
+      SDLogger.info(LogTagConstant.order, 'Carriers seeded', <String, Object>{
         'count': carriers.length,
       });
     },
@@ -64,7 +64,7 @@ class FirestoreCarrierRepository implements CarrierRepository {
         'deletedAt': Timestamp.now(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-      SdLogger.info(LogTagConstant.order, 'Carrier deleted', <String, Object>{
+      SDLogger.info(LogTagConstant.order, 'Carrier deleted', <String, Object>{
         'carrierId': carrierId,
       });
     },

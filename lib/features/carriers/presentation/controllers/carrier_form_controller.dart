@@ -11,12 +11,12 @@ class CarrierFormController extends Notifier<bool> {
 
   Future<String?> submit({required String name, String? carrierId}) async {
     final String trimmed = name.trim();
-    final String id = carrierId ?? SdId.unique();
+    final String id = carrierId ?? SDId.unique();
 
     if (trimmed.isEmpty || state) return null;
 
     state = true;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.order,
       'Carrier form submitted',
       <String, Object>{'carrierId': id, 'isEditing': carrierId != null},
@@ -41,7 +41,7 @@ class CarrierFormController extends Notifier<bool> {
 
       return id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Carrier form failed to save',
         error: error,
@@ -58,7 +58,7 @@ class CarrierFormController extends Notifier<bool> {
     try {
       await ref.read(carrierRepositoryProvider).delete(carrierId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Failed to delete carrier',
         error: error,
