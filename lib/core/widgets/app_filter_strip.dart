@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../theme/app_padding.dart';
 
 /// The horizontal row of chips that filters a list.
 ///
@@ -12,7 +14,7 @@ import 'package:system_design_v3/v3.dart';
 /// exactly the height of the tallest chip and no opinion about what is above
 /// or below it.
 ///
-/// **The screen places `SdContentPaddingV3.topGap` above it and the same
+/// **The screen places `AppPadding.topGap` above it and the same
 /// below** — owner's rule, and the reason this widget has no margin: the gap
 /// belongs to the screen on both sides, so there is one owner and one value.
 ///
@@ -22,7 +24,7 @@ import 'package:system_design_v3/v3.dart';
 class AppFilterStrip extends StatelessWidget {
   const AppFilterStrip({required this.children, super.key});
 
-  /// The chips, in the order they are offered. Pass `SdFilterChipV3`s.
+  /// The chips, in the order they are offered. Pass `SDChoiceChip`s.
   final List<Widget> children;
 
   /// What the strip measures — its chips and nothing else.
@@ -30,19 +32,21 @@ class AppFilterStrip extends StatelessWidget {
   /// Stated so a `SliverPersistentHeader` can pin it: a pinned sliver has to
   /// give its extent before it lays anything out. Inventory reads this;
   /// screens that simply stack the strip in a `Column` never need it.
-  static double get height => SdFilterChipV3.height;
+  static double get height => SDDimension.touchTarget;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
-    child: Row(
-      children: <Widget>[
-        for (int i = 0; i < children.length; i++) ...<Widget>[
-          if (i != 0) SizedBox(width: SdSpacingConstant.w8),
-          children[i],
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < children.length; i++) ...<Widget>[
+            if (i != 0) SizedBox(width: SDSpacingConstant.w8),
+            children[i],
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import 'app_header.dart';
 
 /// The app bar a detail screen wears while one of its sections is open.
 ///
@@ -29,20 +29,17 @@ class AppEditingAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onCancel;
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(SdAppBarV3.toolbarHeight + SdAppBarV3.subtitleHeight);
+  Size get preferredSize => Size.fromHeight(AppHeader.height);
 
   @override
-  Widget build(BuildContext context) => SdAppBarV3(
-    title: context.l10n.editingSectionTitle(section),
-    subtitle: recordTitle,
-    automaticallyImplyLeading: false,
-    leading: Center(
-      child: SdAppBarActionButtonV3(
-        icon: AppIconConstant.close,
-        tooltip: context.l10n.actionCancel,
-        onPressed: onCancel,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return SDHeaderBar(
+      title: context.l10n.editingSectionTitle(section),
+      subtitle: recordTitle,
+      close: true,
+      leadingLabel: context.l10n.actionCancel,
+      // The button keeps its place while saving, so the title does not jump.
+      onLeading: onCancel ?? () {},
+    );
+  }
 }

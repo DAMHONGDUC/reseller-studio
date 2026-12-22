@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/marketplaces/providers.dart';
 import '../theme/app_tag_hue.dart';
+import 'app_colour_dot.dart';
 
 /// A marketplace's name, wearing the colour the seller gave it.
 ///
@@ -22,7 +23,6 @@ class AppMarketplaceTag extends ConsumerWidget {
   const AppMarketplaceTag({
     required this.marketplaceId,
     required this.name,
-    this.size = SdBadgeSizeV3.regular,
     super.key,
   });
 
@@ -32,14 +32,13 @@ class AppMarketplaceTag extends ConsumerWidget {
   /// carries the name it was sold under, which is the name that must show.
   final String name;
 
-  final SdBadgeSizeV3 size;
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SdBadgeV3(
-    label: name,
-    color: AppMarketplaceDot.hueOf(ref, marketplaceId).of(context),
-    size: size,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SDTagPill(
+      label: name,
+      color: AppMarketplaceDot.hueOf(ref, marketplaceId).of(context),
+    );
+  }
 }
 
 /// A marketplace's colour as a dot, for a line that already reads its name.
@@ -52,24 +51,13 @@ class AppMarketplaceDot extends ConsumerWidget {
 
   final String marketplaceId;
 
-  /// Small enough to read as punctuation beside a line of text rather than as
-  /// a control asking to be tapped.
-  static const double diameter = 8;
-
   /// The hue for a stored id. The one lookup — see the class comment on
   /// [AppMarketplaceTag].
   static AppTagHue hueOf(WidgetRef ref, String marketplaceId) =>
       ref.watch(marketplaceHuesProvider)[marketplaceId] ?? AppTagHue.grey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ExcludeSemantics(
-    child: Container(
-      width: diameter,
-      height: diameter,
-      decoration: BoxDecoration(
-        color: hueOf(ref, marketplaceId).of(context),
-        shape: BoxShape.circle,
-      ),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppColourDot(color: hueOf(ref, marketplaceId).of(context));
+  }
 }

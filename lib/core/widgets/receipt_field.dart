@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import '../theme/app_theme_context.dart';
 import 'app_photo.dart';
 import 'app_row_icon_button.dart';
 
@@ -32,7 +33,7 @@ class ReceiptField extends StatelessWidget {
   final VoidCallback onLibrary;
   final VoidCallback onRemove;
 
-  static double get thumbnailSize => SdSpacingConstant.r64;
+  static double get thumbnailSize => SDSpacingConstant.r64;
 
   @override
   Widget build(BuildContext context) {
@@ -43,26 +44,26 @@ class ReceiptField extends StatelessWidget {
       children: <Widget>[
         Text(
           context.l10n.receiptLabel,
-          style: context.textTheme3.labelMedium!.muted3(context),
+          style: context.textTheme.labelMedium!.muted(context),
         ),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h6),
         if (attached != null)
           Row(
             children: <Widget>[
               AppPhoto(url: attached, size: thumbnailSize),
-              SizedBox(width: SdSpacingConstant.w12),
+              SizedBox(width: SDSpacingConstant.w12),
               Expanded(
                 child: Text(
                   context.l10n.receiptAttached,
-                  style: context.textTheme3.bodyMedium!.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyMedium!.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
               ),
               AppRowIconButton(
                 icon: AppIconConstant.close,
                 tooltip: context.l10n.receiptRemoveTooltip,
-                tint: context.sdTheme3.danger,
+                tint: context.palette.danger,
                 onPressed: onRemove,
               ),
             ],
@@ -71,25 +72,23 @@ class ReceiptField extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: SdButtonV3(
-                  variant: SdButtonVariantV3.outlined,
+                child: SDButton(
                   label: context.l10n.actionPhotograph,
                   icon: AppIconConstant.photoCamera,
-                  size: SdButtonSizeV3.small,
-                  expand: true,
                   busy: isBusy,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
                   onPressed: isBusy ? null : onCamera,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
-                child: SdButtonV3(
-                  variant: SdButtonVariantV3.outlined,
+                child: SDButton(
                   label: context.l10n.actionChoose,
                   icon: AppIconConstant.photoLibrary,
-                  size: SdButtonSizeV3.small,
-                  expand: true,
                   busy: isBusy,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
                   onPressed: isBusy ? null : onLibrary,
                 ),
               ),
