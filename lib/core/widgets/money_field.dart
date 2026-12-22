@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../money/currency_decimals.dart';
 import '../money/currency_input_formatter.dart';
+import '../theme/app_theme_context.dart';
 import 'app_row_icon_button.dart';
 
 /// A field that takes an amount of money.
@@ -70,31 +71,40 @@ class MoneyField extends StatelessWidget {
       : '0.${'0' * CurrencyDecimals.of(currency)}';
 
   @override
-  Widget build(BuildContext context) => SdTextFieldV3(
-    label: label,
-    controller: controller,
-    hint: _hint,
-    isRequired: isRequired,
-    errorText: errorText,
-    helperText: helperText,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: <CurrencyInputFormatter>[CurrencyInputFormatter(currency)],
-    textInputAction: textInputAction,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    suffix: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(currency, style: context.textTheme3.bodySmall!.faint3(context)),
-        if (onInfo != null) ...<Widget>[
-          SizedBox(width: SdSpacingConstant.w6),
-          AppRowIconButton(
-            icon: AppIconConstant.info,
-            tooltip: infoTooltip ?? '',
-            onPressed: onInfo!,
-          ),
-        ],
+  Widget build(BuildContext context) {
+    return SDTextField(
+      label: label,
+      controller: controller,
+      hint: _hint,
+      isRequired: isRequired,
+      errorText: errorText,
+      helper: helperText,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: <CurrencyInputFormatter>[
+        CurrencyInputFormatter(currency),
       ],
-    ),
-  );
+      textInputAction: textInputAction,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      suffix: Padding(
+        padding: EdgeInsetsDirectional.only(
+          end: onInfo == null ? SDSpacingConstant.w16 : SDSpacingConstant.w8,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(currency, style: context.textTheme.bodySmall!.faint(context)),
+            if (onInfo != null) ...<Widget>[
+              SizedBox(width: SDSpacingConstant.w6),
+              AppRowIconButton(
+                icon: AppIconConstant.info,
+                tooltip: infoTooltip ?? '',
+                onPressed: onInfo!,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
