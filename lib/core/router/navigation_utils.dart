@@ -23,7 +23,7 @@ final class NavigationUtils {
   /// this, a seller who signs in from a tab signs in successfully and keeps
   /// looking at the login form. `go` is what clears that stack.
   static void afterSignIn(BuildContext context) {
-    SdLogger.action(LogTagConstant.navigation, 'Signed in — routing on');
+    SDLogger.action(LogTagConstant.navigation, 'Signed in — routing on');
 
     context.go(AppRoutes.home);
   }
@@ -52,7 +52,7 @@ final class NavigationUtils {
 
     if (signedIn) return true;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.navigation,
       'Account required before action',
       <String, String>{'from': GoRouterState.of(context).matchedLocation},
