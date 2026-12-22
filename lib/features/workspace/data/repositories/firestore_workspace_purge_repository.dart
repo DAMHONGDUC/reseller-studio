@@ -53,7 +53,7 @@ class FirestoreWorkspacePurgeRepository implements WorkspacePurgeRepository {
       deleted += await _sweep(table);
     }
 
-    SdLogger.action(LogTagConstant.workspace, logMessage, <String, Object>{
+    SDLogger.action(LogTagConstant.workspace, logMessage, <String, Object>{
       'workspaceId': _context.workspaceId,
       'documents': deleted,
       'tables': tables.length,
@@ -88,7 +88,7 @@ class FirestoreWorkspacePurgeRepository implements WorkspacePurgeRepository {
       await batch.commit();
       deleted += page.docs.length;
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.workspace,
         'Table page deleted',
         <String, Object>{'table': name, 'documents': page.docs.length},

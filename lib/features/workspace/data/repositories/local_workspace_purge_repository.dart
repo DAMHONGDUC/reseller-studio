@@ -50,7 +50,7 @@ class LocalWorkspacePurgeRepository implements WorkspacePurgeRepository {
       return total;
     });
 
-    SdLogger.action(LogTagConstant.workspace, logMessage, <String, Object>{
+    SDLogger.action(LogTagConstant.workspace, logMessage, <String, Object>{
       'documents': deleted,
       'tables': tables.length,
     });
