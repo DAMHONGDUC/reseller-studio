@@ -35,6 +35,5 @@ linter:
     - throw_in_finally
     - type_annotate_public_apis
     - unawaited_futures
-    - unnecessary_await_in_return
     - unnecessary_parenthesis
     - use_named_constants
