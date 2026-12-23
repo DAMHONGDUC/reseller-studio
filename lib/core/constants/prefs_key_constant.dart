@@ -30,7 +30,7 @@ final class PrefsKeyConstant {
 
   /// Which environment the last launch ran as — `dev`, `staging`, `prod`.
   ///
-  /// `SdFreshInstall`'s stamp, read before anything else on the device is
+  /// `SDFreshInstall`'s stamp, read before anything else on the device is
   /// trusted. Two flavours sharing a bundle id share this store, so it is the
   /// only record of whose data is sitting here — and it is written *after* a
   /// wipe, never before, because the wipe clears the store it lives in.

@@ -20,24 +20,26 @@ class _ChoiceField<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SdFieldLabelV3(label: label),
-      SizedBox(height: SdSpacingConstant.h6),
-      Wrap(
-        spacing: SdSpacingConstant.w8,
-        runSpacing: SdSpacingConstant.h8,
-        children: <Widget>[
-          for (final T value in values)
-            SdTagV3(
-              label: labelOf(value),
-              color: colorOf(value),
-              selected: value == selected,
-              onSelected: () => onSelected(value),
-            ),
-        ],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppFieldLabel(label: label),
+        SizedBox(height: SDSpacingConstant.h6),
+        Wrap(
+          spacing: SDSpacingConstant.w8,
+          runSpacing: SDSpacingConstant.h8,
+          children: <Widget>[
+            for (final T value in values)
+              SDChoiceChip(
+                label: labelOf(value),
+                selected: value == selected,
+                onTap: () => onSelected(value),
+                leading: AppColourDot(color: colorOf(value)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

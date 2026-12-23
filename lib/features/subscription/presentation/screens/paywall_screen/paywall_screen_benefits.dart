@@ -9,45 +9,47 @@ class _PaywallBenefits extends StatelessWidget {
   const _PaywallBenefits();
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(
-        SubscriptionLabels.tagline(SellerPlan.premium),
-        style: context.textTheme3.bodyMedium!.copyWith(
-          color: context.sdTheme3.textSecondary,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          SubscriptionLabels.tagline(SellerPlan.premium),
+          style: context.textTheme.bodyMedium!.copyWith(
+            color: context.palette.muted,
+          ),
         ),
-      ),
-      SizedBox(height: SdSpacingConstant.h12),
-      // A well, not a raised card: this is the thing being bought, read and
-      // never tapped, so the option cards below it own the sheet's one raised
-      // depth.
-      SdCardV3(
-        layer: SdCardLayerV3.sunken,
-        padding: EdgeInsets.all(SdSpacingConstant.w12),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double columnWidth =
-                (constraints.maxWidth - SdSpacingConstant.w12) / 2;
+        SizedBox(height: SDSpacingConstant.h12),
+        // A well, not a raised card: this is the thing being bought, read and
+        // never tapped, so the option cards below it own the sheet's one raised
+        // depth.
+        SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.w12),
+          color: context.palette.segment,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double columnWidth =
+                  (constraints.maxWidth - SDSpacingConstant.w12) / 2;
 
-            return Wrap(
-              spacing: SdSpacingConstant.w12,
-              runSpacing: SdSpacingConstant.h8,
-              children: <Widget>[
-                for (final String line in SubscriptionLabels.allowances(
-                  SellerPlan.premium,
-                ))
-                  SizedBox(
-                    width: columnWidth,
-                    child: _PaywallBenefitLine(label: line),
-                  ),
-              ],
-            );
-          },
+              return Wrap(
+                spacing: SDSpacingConstant.w12,
+                runSpacing: SDSpacingConstant.h8,
+                children: <Widget>[
+                  for (final String line in SubscriptionLabels.allowances(
+                    SellerPlan.premium,
+                  ))
+                    SizedBox(
+                      width: columnWidth,
+                      child: _PaywallBenefitLine(label: line),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _PaywallBenefitLine extends StatelessWidget {
@@ -56,23 +58,25 @@ class _PaywallBenefitLine extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SdIconV3(
-        AppIconConstant.check,
-        size: SdIconV3.smallSize,
-        color: context.sdTheme3.success,
-      ),
-      SizedBox(width: SdSpacingConstant.w6),
-      Expanded(
-        child: Text(
-          label,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SDIcon(
+          AppIconConstant.check,
+          size: SDIconSize.small,
+          color: context.palette.success,
+        ),
+        SizedBox(width: SDSpacingConstant.w6),
+        Expanded(
+          child: Text(
+            label,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.ink,
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

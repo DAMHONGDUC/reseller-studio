@@ -137,9 +137,9 @@ void main() {
 
   test('every pending offer in the seed can actually be accepted', () async {
     final ProviderContainer container = await withOffers();
-    final List<Offer> pending = offersIn(
-      container,
-    ).where((Offer row) => row.status == OfferStatus.pending).toList();
+    final List<Offer> pending = offersIn(container)
+        .where((Offer row) => row.status == OfferStatus.pending)
+        .toList();
 
     expect(pending, isNotEmpty);
 

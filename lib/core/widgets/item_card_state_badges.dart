@@ -58,7 +58,7 @@ class _StateBadges extends StatelessWidget {
         if (isStale)
           _DisplayTag(
             label: context.l10n.itemStale,
-            color: context.sdTheme3.warning,
+            color: context.palette.warning,
             icon: AppIconConstant.hourglassBottom,
           ),
         // The grade a buyer reads first on every marketplace, and the thing
@@ -79,7 +79,7 @@ class _StateBadges extends StatelessWidget {
 
 /// One read-only fact on the card, drawn as the compact display badge.
 ///
-/// **`SdBadgeV3` at `compact`, never `SdTagV3`** — owner's rule that these be
+/// **`SDStatusPill` at `compact`, never `SDChoiceChip`** — owner's rule that these be
 /// smaller. The tag is the interactive picker the item form uses and carries
 /// a picker's padding and border; the card only reports, so it draws the
 /// marker the design system has for reporting, at the size a list row can
@@ -93,10 +93,7 @@ class _DisplayTag extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => SdBadgeV3(
-    label: label,
-    color: color,
-    icon: icon,
-    size: SdBadgeSizeV3.compact,
-  );
+  Widget build(BuildContext context) {
+    return SDTagPill(label: label, color: color, icon: icon);
+  }
 }

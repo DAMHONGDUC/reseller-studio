@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../sourcing/providers.dart';
 import '../../widgets/metric_card.dart';
 
@@ -41,18 +44,19 @@ class AnalyticsSourcesScreen extends ConsumerWidget {
             return right.compareTo(left);
           });
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.analyticsBySource),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.analyticsBySource),
       body: rows.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.storefront,
               title: context.l10n.analyticsNoSourcesYet,
-              message: context.l10n.analyticsRecordWhereStockComesFromAnd,
+              kind: SDEmptyKind.page,
+              body: context.l10n.analyticsRecordWhereStockComesFromAnd,
             )
           : ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 for (final SourcePerformance row in rows) ...<Widget>[
                   MetricCard(
                     title: names[row.sourceId] ?? row.sourceId,
@@ -69,8 +73,8 @@ class AnalyticsSourcesScreen extends ConsumerWidget {
                         valueColor: row.roi == null
                             ? null
                             : row.roi! < 0
-                            ? context.sdTheme3.loss
-                            : context.sdTheme3.profit,
+                            ? context.palette.loss
+                            : context.palette.profit,
                       ),
                       MetricRow(
                         label: context.l10n.analyticsSpent,
@@ -91,7 +95,7 @@ class AnalyticsSourcesScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: SdContentPaddingV3.sectionGap),
+                  SizedBox(height: AppPadding.sectionGap),
                 ],
               ],
             ),

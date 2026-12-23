@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../entities/item.dart';
 import 'item_status.dart';
 
@@ -47,6 +47,6 @@ extension ItemWarningDisplay on ItemWarning {
   /// one colour, and a figure meaning "something is wrong" takes the semantic
   /// token rather than a tag hue.
   Color color(BuildContext context) => switch (this) {
-    ItemWarning.emptyShelf => context.sdTheme3.danger,
+    ItemWarning.emptyShelf => context.palette.danger,
   };
 }

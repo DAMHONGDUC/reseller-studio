@@ -104,11 +104,7 @@ final class SubscriptionLabels {
       switch (allowance) {
         PlanAllowance.items => _countLine(limit, 'item', 'items'),
         PlanAllowance.orders => _countLine(limit, 'order', 'orders'),
-        PlanAllowance.workspaces => _countLine(
-          limit,
-          'business',
-          'businesses',
-        ),
+        PlanAllowance.workspaces => _countLine(limit, 'business', 'businesses'),
       };
 
   static String _countLine(int? limit, String one, String many) =>

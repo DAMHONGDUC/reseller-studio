@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/widgets/app_dialog.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_sheet_action_row.dart';
 import '../../../../core/widgets/app_sheet_option_list.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
@@ -46,10 +48,9 @@ class ItemActionsSheet extends ConsumerWidget {
     BuildContext context,
     Item item, {
     bool isOnDetail = false,
-  }) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) =>
-        ItemActionsSheet(item: item, isOnDetail: isOnDetail),
+  }) => showSDSheet<void>(
+    context,
+    sheet: ItemActionsSheet(item: item, isOnDetail: isOnDetail),
   );
 
   /// Runs [action] if the move is allowed, and says what is missing if not.
@@ -64,10 +65,10 @@ class ItemActionsSheet extends ConsumerWidget {
         .check(item, target);
 
     if (!check.isAllowed) {
-      SdSnackBarUtilsV3.error(
-        context,
-        ItemBlockPresenter.messages(context, check.blocks),
-      );
+      SDNotice(
+        message: ItemBlockPresenter.messages(context, check.blocks),
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -81,7 +82,10 @@ class ItemActionsSheet extends ConsumerWidget {
     final Map<String, String> paths = ref.read(locationPathsProvider);
 
     if (locations.isEmpty) {
-      SdSnackBarUtilsV3.info(context, context.l10n.itemAddLocationFirst);
+      SDNotice(
+        message: context.l10n.itemAddLocationFirst,
+        kind: SDNoticeKind.info,
+      ).show(context);
 
       return;
     }
@@ -130,14 +134,14 @@ class ItemActionsSheet extends ConsumerWidget {
   );
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.itemDeleteConfirmTitle,
         message: context.l10n.itemDeleteConfirmBody,
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.actionDelete,
             isDestructive: true,
             onPressed: () => _run(
@@ -147,7 +151,7 @@ class ItemActionsSheet extends ConsumerWidget {
                   .delete(item.id),
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -170,10 +174,10 @@ class ItemActionsSheet extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -265,12 +269,13 @@ class ItemActionsSheet extends ConsumerWidget {
       ),
     ];
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: item.title,
-      closeTooltip: context.l10n.commonClose,
       child: AppSheetOptionList(
         itemCount: actions.length,
-        itemBuilder: (BuildContext context, int index) => actions[index],
+        itemBuilder: (BuildContext context, int index) {
+          return actions[index];
+        },
       ),
     );
   }

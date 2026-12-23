@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/auth/providers.dart';
 import 'package:reseller_studio/features/more/more_constant.dart';
 import 'package:reseller_studio/features/more/presentation/screens/more_screen/more_screen.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:reseller_studio/reseller_studio_app.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/load_app_fonts.dart';
 import '../../support/pump_app.dart';
@@ -17,7 +17,7 @@ void main() {
 
   /// A destination's tile: the card whose semantic label is its name.
   Finder tileOf(String label) => find.byWidgetPredicate(
-    (Widget widget) => widget is SdCardV3 && widget.semanticLabel == label,
+    (Widget widget) => widget is SDCard && widget.semanticLabel == label,
   );
 
   test('every More destination belongs to its representative section', () {
@@ -168,10 +168,10 @@ void main() {
 
     expect(
       tester
-          .widget<SdIconTileV3>(
-            find.descendant(of: tile, matching: find.byType(SdIconTileV3)),
+          .widget<SDRoundIcon>(
+            find.descendant(of: tile, matching: find.byType(SDRoundIcon)),
           )
-          .tint,
+          .color,
       MoreHue.of(sourcing.kind).of(context),
     );
   });

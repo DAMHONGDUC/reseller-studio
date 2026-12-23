@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/constants/date_picker_constant.dart';
@@ -9,8 +9,10 @@ import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/permissions/permission_blocked.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/utils/mileage_unit_label.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../core/widgets/permission_settings_sheet.dart';
@@ -27,10 +29,8 @@ import '../controllers/expense_controller.dart';
 class ExpenseFormSheet extends ConsumerStatefulWidget {
   const ExpenseFormSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => const ExpenseFormSheet(),
-  );
+  static Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: const ExpenseFormSheet());
 
   @override
   ConsumerState<ExpenseFormSheet> createState() => _ExpenseFormSheetState();
@@ -45,7 +45,7 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
   /// The id is minted here rather than in the controller, so a receipt
   /// uploaded before the expense is saved already lands under the record it
   /// belongs to.
-  final String _expenseId = SdId.unique();
+  final String _expenseId = SDId.unique();
 
   ExpenseCategory _category = ExpenseCategory.shipping;
   DateTime _date = DateTime.now();
@@ -95,10 +95,10 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -147,10 +147,10 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -159,9 +159,13 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
     final bool isBusy = ref.watch(expenseControllerProvider);
     final DateTime now = DateTime.now();
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.expensesNewExpense,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.actionSave,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -192,7 +196,7 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
               setState(() => _category = picked);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           MoneyField(
             label: context.l10n.commonAmount,
             controller: _amount,
@@ -205,7 +209,7 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
                 : null,
           ),
           if (_isMileage) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _MileageField(
               controller: _distance,
               date: _date,
@@ -216,7 +220,7 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
               ),
             ),
           ],
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           PickerField(
             label: context.l10n.commonDate,
             isRequired: true,
@@ -237,19 +241,19 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
               setState(() => _date = picked);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdTextFieldV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
             label: context.l10n.expensesVendorOptional,
             controller: _vendor,
             textInputAction: TextInputAction.next,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdTextFieldV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
             label: context.l10n.sourcingNotesOptional,
             controller: _notes,
             maxLines: 2,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           ReceiptField(
             url: _receiptUrl,
             isBusy: isBusy,
@@ -257,25 +261,17 @@ class _ExpenseFormSheetState extends ConsumerState<ExpenseFormSheet> {
             onLibrary: () => _attach(fromCamera: false),
             onRemove: () => setState(() => _receiptUrl = null),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             value: _isRecurring,
             onChanged: (bool value) => setState(() => _isRecurring = value),
             title: Text(
               context.l10n.expensesHappensEveryMonth,
-              style: context.textTheme3.bodyMedium!.copyWith(
-                color: context.sdTheme3.textPrimary,
+              style: context.textTheme.bodyMedium!.copyWith(
+                color: context.palette.ink,
               ),
             ),
-          ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.actionSave,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
           ),
         ],
       ),
@@ -321,7 +317,7 @@ class _MileageField extends ConsumerWidget {
             currency: currency,
           );
 
-    return SdTextFieldV3(
+    return SDTextField(
       label: context.l10n.expensesDistanceDriven,
       controller: controller,
       hint: '0',
@@ -329,16 +325,19 @@ class _MileageField extends ConsumerWidget {
       // the distance is required and the money is not.
       isRequired: true,
       errorText: errorText,
-      helperText: _helper(context, driven, deduction),
+      helper: _helper(context, driven, deduction),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: <TextInputFormatter>[
         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
       ],
       textInputAction: TextInputAction.next,
       onChanged: onChanged,
-      suffix: Text(
-        MileageUnitLabel.of(context, jurisdiction.mileageUnit),
-        style: context.textTheme3.bodySmall!.faint3(context),
+      suffix: Padding(
+        padding: EdgeInsetsDirectional.only(end: SDSpacingConstant.w16),
+        child: Text(
+          MileageUnitLabel.of(context, jurisdiction.mileageUnit),
+          style: context.textTheme.bodySmall!.faint(context),
+        ),
       ),
     );
   }

@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/fresh_install/app_fresh_install.dart';
 import 'package:reseller_studio/core/local/local_database.dart';
 import 'package:reseller_studio/core/local/local_providers.dart';
 import 'package:reseller_studio/core/theme/app_theme.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
 import 'package:reseller_studio/core/widgets/splash_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 /// **Nothing below the splash is built until the wipe finishes.**
 ///
@@ -23,7 +23,9 @@ class _Marker extends StatelessWidget {
   const _Marker();
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
 }
 
 /// Pumped by hand rather than through `pumpScreen`: the splash draws an
@@ -31,7 +33,7 @@ class _Marker extends StatelessWidget {
 /// job.
 Future<void> _pumpSplash(
   WidgetTester tester,
-  Future<SdFreshInstallOutcome> Function(Ref ref) check, {
+  Future<SDFreshInstallOutcome> Function(Ref ref) check, {
   Widget? child,
   LocalDatabase? db,
 }) => tester.pumpWidget(
@@ -45,19 +47,21 @@ Future<void> _pumpSplash(
       if (db != null) localDatabaseProvider.overrideWithValue(db),
     ],
     child: AppScreenUtil(
-      builder: (BuildContext context) => MaterialApp(
-        theme: AppTheme.light,
-        home: SplashScreen(child: child),
-      ),
+      builder: (BuildContext context) {
+        return MaterialApp(
+          theme: AppTheme.light,
+          home: SplashScreen(child: child),
+        );
+      },
     ),
   ),
 );
 
-Future<SdFreshInstallOutcome> _running(Ref ref) =>
-    Completer<SdFreshInstallOutcome>().future;
+Future<SDFreshInstallOutcome> _running(Ref ref) =>
+    Completer<SDFreshInstallOutcome>().future;
 
-Future<SdFreshInstallOutcome> _done(Ref ref) async =>
-    SdFreshInstallOutcome.normalLaunch;
+Future<SDFreshInstallOutcome> _done(Ref ref) async =>
+    SDFreshInstallOutcome.normalLaunch;
 
 void main() {
   late LocalDatabase db;
@@ -72,7 +76,7 @@ void main() {
     await _pumpSplash(tester, _running, child: const _Marker());
     await tester.pump();
 
-    expect(find.byType(SdLoadingV3Page), findsOneWidget);
+    expect(find.byType(SDLoading), findsOneWidget);
     expect(find.byType(_Marker), findsNothing);
   });
 
@@ -84,7 +88,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(_Marker), findsOneWidget);
-    expect(find.byType(SdLoadingV3Page), findsNothing);
+    expect(find.byType(SDLoading), findsNothing);
   });
 
   testWidgets('the router route has no child and just keeps loading', (
@@ -97,6 +101,6 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(SdLoadingV3Page), findsOneWidget);
+    expect(find.byType(SDLoading), findsOneWidget);
   });
 }

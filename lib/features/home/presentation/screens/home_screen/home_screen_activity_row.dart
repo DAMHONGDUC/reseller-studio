@@ -10,15 +10,14 @@ class _ActivityRow extends StatelessWidget {
     final Money? profit = order.profit().netProfit;
 
     return Padding(
-      padding: SdContentPaddingV3.row,
+      padding: AppPadding.row,
       child: Row(
         children: <Widget>[
-          SdIconTileV3(
-            icon: AppIconConstant.shoppingBag,
-            tint: context.sdTheme3.textSecondary,
-            size: SdIconTileSizeV3.small,
+          SDRoundIcon(
+            AppIconConstant.shoppingBag,
+            color: context.palette.muted,
           ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,8 +26,8 @@ class _ActivityRow extends StatelessWidget {
                   order.lines.isEmpty
                       ? 'Order ${order.id}'
                       : order.lines.first.title,
-                  style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                    color: context.palette.ink,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -36,11 +35,11 @@ class _ActivityRow extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     AppMarketplaceDot(marketplaceId: order.marketplaceId),
-                    SizedBox(width: SdSpacingConstant.w6),
+                    SizedBox(width: SDSpacingConstant.w6),
                     Expanded(
                       child: Text(
                         order.marketplaceName,
-                        style: context.textTheme3.bodySmall!.muted3(context),
+                        style: context.textTheme.bodySmall!.muted(context),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -50,25 +49,26 @@ class _ActivityRow extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: SdSpacingConstant.w8),
+          SizedBox(width: SDSpacingConstant.w8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Text(
                 context.money(order.salePrice),
-                style: context.textTheme3.bodyMedium!.semiBold3.tabular3
-                    .copyWith(color: context.sdTheme3.textPrimary),
+                style: context.textTheme.bodyMedium!.semiBold.tabular.copyWith(
+                  color: context.palette.ink,
+                ),
               ),
               // A dash rather than an approximation: the payout is not in
               // yet, so this sale's profit is unknown (hard rule 5).
               Text(
                 context.money(profit),
-                style: context.textTheme3.bodySmall!.tabular3.copyWith(
+                style: context.textTheme.bodySmall!.tabular.copyWith(
                   color: profit == null
-                      ? context.sdTheme3.textTertiary
+                      ? context.palette.faint
                       : profit.isNegative
-                      ? context.sdTheme3.loss
-                      : context.sdTheme3.profit,
+                      ? context.palette.loss
+                      : context.palette.profit,
                 ),
               ),
             ],

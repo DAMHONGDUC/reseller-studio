@@ -9,7 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../analytics/app_analytics.dart';
 import '../config/app_env.dart';
@@ -20,10 +20,10 @@ import 'app_startup_failure.dart';
 
 /// This app's startup steps — the SDKs, and nothing about how they are run.
 ///
-/// [SdBootstrap] owns the guarded zone, the ordering, the per-step `try`, the
+/// [SDBootstrap] owns the guarded zone, the ordering, the per-step `try`, the
 /// logging and the three framework error hooks; the design system imports no
-/// vendor SDK, so what actually comes up arrives as [SdBootstrapStep]s. Same
-/// split as `SdCrashReporter` and `SdFreshInstallHost`.
+/// vendor SDK, so what actually comes up arrives as [SDBootstrapStep]s. Same
+/// split as `SDCrashReporter` and `SDFreshInstallHost`.
 ///
 /// **Firebase goes first** so Crashlytics is attached before anything else can
 /// fail. Every step here runs before `runApp`, where an unhandled throw does
@@ -35,7 +35,7 @@ import 'app_startup_failure.dart';
 /// image and a wipe that takes a second looks like a hang.
 ///
 /// **A step that fails does not stop the launch, and one of them still can
-/// end it.** `SdBootstrap` guards each step and always calls `runApp`, so the
+/// end it.** `SDBootstrap` guards each step and always calls `runApp`, so the
 /// app opens whatever went wrong; [onStepFailed] is where this app decides
 /// whether what it opens into is the router or `StartupErrorScreen`.
 /// [StartupFailurePolicy] holds that judgement.
@@ -48,17 +48,20 @@ import 'app_startup_failure.dart';
 /// local plugin call, not a network round trip, so this costs milliseconds.
 final class AppBootstrap {
   /// Starts the app.
-  static Future<void> init(Widget Function() builder) => SdBootstrap.run(
+  static Future<void> init(Widget Function() builder) => SDBootstrap.run(
     logTag: LogTagConstant.bootstrap,
     builder: builder,
-    steps: <SdBootstrapStep>[
-      SdBootstrapStep(name: 'Preferences', run: _loadPreferences),
-      SdBootstrapStep(name: 'Firebase', run: _initializeFirebase),
-      SdBootstrapStep(name: 'Google Sign-In', run: _initializeGoogleSignIn),
-      SdBootstrapStep(name: 'Billing', run: _initializeBilling),
-      SdBootstrapStep(name: 'Portrait orientation', run: lockPortrait),
-      SdBootstrapStep(name: 'Edge-to-edge', run: _goEdgeToEdge),
-      SdBootstrapStep(name: 'Environment', run: _logEnvironment),
+    steps: <SDBootstrapStep>[
+      const SDBootstrapStep(name: 'Preferences', run: _loadPreferences),
+      const SDBootstrapStep(name: 'Firebase', run: _initializeFirebase),
+      const SDBootstrapStep(
+        name: 'Google Sign-In',
+        run: _initializeGoogleSignIn,
+      ),
+      const SDBootstrapStep(name: 'Billing', run: _initializeBilling),
+      const SDBootstrapStep(name: 'Portrait orientation', run: lockPortrait),
+      const SDBootstrapStep(name: 'Edge-to-edge', run: _goEdgeToEdge),
+      const SDBootstrapStep(name: 'Environment', run: _logEnvironment),
     ],
     onStepFailed: _recordFailure,
   );
@@ -73,18 +76,18 @@ final class AppBootstrap {
 
   /// Keep the first fatal failure, and let every other one through.
   ///
-  /// `SdBootstrap` has already logged the throw itself; the line below is the
+  /// `SDBootstrap` has already logged the throw itself; the line below is the
   /// separate fact that the app is about to show an error screen instead of
   /// the router, which is what somebody reading the console is looking for.
   ///
   /// **The first, not the last**: a step that fails because Firebase did is a
   /// consequence, and naming it would send the reader to the wrong SDK.
-  static void _recordFailure(SdBootstrapStep step, Object error) {
+  static void _recordFailure(SDBootstrapStep step, Object error) {
     if (_startupFailure != null || !StartupFailurePolicy.isFatal(error)) return;
 
     _startupFailure = AppStartupFailure(step: step.name, error: error);
 
-    SdLogger.error(
+    SDLogger.error(
       LogTagConstant.bootstrap,
       'Fatal startup failure — the app opens on the error screen',
       error: error,
@@ -136,9 +139,9 @@ final class AppBootstrap {
 
   /// Bring Firebase up, and attach Crashlytics if it comes up.
   ///
-  /// **A throw here is [SdBootstrap]'s to catch, and it prints the stack
+  /// **A throw here is [SDBootstrap]'s to catch, and it prints the stack
   /// rather than reporting it** — the reporter is what just failed. The app
-  /// still starts, `SdCrashReporter` stays a no-op, and the seller sees a
+  /// still starts, `SDCrashReporter` stays a no-op, and the seller sees a
   /// working offline app rather than a white screen. Standing in a store with
   /// no signal is a normal Tuesday, not an error state.
   ///
@@ -154,7 +157,7 @@ final class AppBootstrap {
       // Distinct from a thrown init failure on purpose: "no project
       // configured" and "configured but unreachable" look identical from the
       // exception and want completely different responses.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'No Firebase config in this build — running without a backend. '
         'Fill the FIREBASE_* keys in env/${AppEnv.flavor.name}.json once '
@@ -183,7 +186,7 @@ final class AppBootstrap {
     // buries the real ones from real users.
     await crashlytics.setCrashlyticsCollectionEnabled(kReleaseMode);
 
-    SdCrashReporter.attach(FirebaseCrashReporter(crashlytics));
+    SDCrashReporter.attach(FirebaseCrashReporter(crashlytics));
     AppAnalytics.attach(FirebaseAnalytics.instance);
   }
 
@@ -227,7 +230,7 @@ final class AppBootstrap {
         : AppEnv.revenueCatApiKeyIos;
 
     if (key.isEmpty) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'No RevenueCat key in this build — every seller reads as Free. '
         'Fill the RevenueCat build configuration for this flavor.',
@@ -242,7 +245,7 @@ final class AppBootstrap {
     // entitlement and the offering too, and without them the paywall is empty
     // while this step still reads as a success.
     if (AppEnv.missingBillingKeys.isNotEmpty) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'Billing configuration incomplete — the paywall will list nothing',
         <String, List<String>>{'missingKeys': AppEnv.missingBillingKeys},
@@ -254,7 +257,7 @@ final class AppBootstrap {
   ///
   /// **Names keys, never values** — hard rule 9.
   static Future<void> _logEnvironment() async {
-    SdLogger.info(LogTagConstant.bootstrap, 'Environment', <String, String>{
+    SDLogger.info(LogTagConstant.bootstrap, 'Environment', <String, String>{
       'config': AppEnv.summary,
     });
 
@@ -262,7 +265,7 @@ final class AppBootstrap {
       // A release build with no Firebase config will fail on every screen.
       // Say so once, naming every missing key at once rather than one per
       // rebuild.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'Release build is missing required env keys',
         <String, String>{'keys': AppEnv.missingReleaseKeys.join(', ')},

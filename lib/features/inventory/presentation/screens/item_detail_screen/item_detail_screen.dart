@@ -1,19 +1,23 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/item_card_metric_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/app_detail_action_button.dart';
 import '../../../../../core/widgets/app_editable_section.dart';
 import '../../../../../core/widgets/app_editing_app_bar.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_photo.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/item_card.dart';
 import '../../../../../core/widgets/item_warning_lines.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -91,7 +95,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
         ?.findRenderObject();
     final double summaryHeight = summary is RenderBox ? summary.size.height : 0;
     final bool past =
-        notification.metrics.pixels > SdContentPaddingV3.topGap + summaryHeight;
+        notification.metrics.pixels > AppPadding.topGap + summaryHeight;
 
     // Depth 0 only: the photo strip scrolls sideways inside the list.
     if (notification.depth == 0 && past != _titleInBar) {
@@ -126,30 +130,34 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) cancel?.call();
       },
-      child: SdScaffoldV3(
-        appBar: editing != null && value != null
+      child: SDScaffold(
+        header: editing != null && value != null
             ? AppEditingAppBar(
                 section: ItemDetailSectionLabel.of(context, editing),
                 recordTitle: value.title,
                 onCancel: cancel,
               )
             : _ItemAppBar(item: value, titleInBar: _titleInBar),
-        bottomNavigationBar: value != null && value.status.isOnHand
+        bottom: value != null && value.status.isOnHand
             ? _PinnedActions(item: value)
             : null,
         body: switch (item) {
-          AsyncLoading<Item?>() when !item.hasValue => const SdLoadingV3Page(),
-          AsyncError<Item?>() => SdEmptyStateV3(
+          AsyncLoading<Item?>() when !item.hasValue => const SDLoading(
+            page: true,
+          ),
+          AsyncError<Item?>() => SDEmptyState(
             icon: AppIconConstant.error,
             title: context.l10n.itemLoadFailed,
-            message: context.l10n.commonCouldNotLoad,
+            kind: SDEmptyKind.page,
+            body: context.l10n.commonCouldNotLoad,
           ),
           // Null rather than an error: the row may have been deleted by a
           // teammate while this screen was open, which is not a failure.
-          AsyncData<Item?>(value: null) => SdEmptyStateV3(
+          AsyncData<Item?>(value: null) => SDEmptyState(
             icon: AppIconConstant.searchOff,
             title: context.l10n.itemNotFound,
-            message: context.l10n.commonMayHaveBeenDeleted,
+            kind: SDEmptyKind.page,
+            body: context.l10n.commonMayHaveBeenDeleted,
           ),
           _ => NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

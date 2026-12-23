@@ -17,8 +17,8 @@ class _LocationRow extends StatelessWidget {
   /// rather than a layout to design for.
   static double indentFor(LocationKind kind) => switch (kind) {
     LocationKind.warehouse => 0,
-    LocationKind.shelf => SdSpacingConstant.w16,
-    LocationKind.bin => SdSpacingConstant.w32,
+    LocationKind.shelf => SDSpacingConstant.w16,
+    LocationKind.bin => SDSpacingConstant.w32,
   };
 
   static IconData iconFor(LocationKind kind) => switch (kind) {
@@ -28,22 +28,24 @@ class _LocationRow extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(left: indentFor(location.kind)),
-    child: AppListRow(
-      title: location.name,
-      subtitle: <String>[
-        LocationKindLabel.of(context, location.kind),
-        if (itemCount > 0) context.l10n.locationItemCount(itemCount),
-        if (location.barcode != null) location.barcode!,
-      ].join(' · '),
-      icon: iconFor(location.kind),
-      showChevron: false,
-      trailing: AppRowIconButton(
-        icon: AppIconConstant.delete,
-        tooltip: context.l10n.actionDelete,
-        onPressed: () => onDelete(itemCount),
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: indentFor(location.kind)),
+      child: AppListRow(
+        title: location.name,
+        subtitle: <String>[
+          LocationKindLabel.of(context, location.kind),
+          if (itemCount > 0) context.l10n.locationItemCount(itemCount),
+          if (location.barcode != null) location.barcode!,
+        ].join(' · '),
+        icon: iconFor(location.kind),
+        showChevron: false,
+        trailing: AppRowIconButton(
+          icon: AppIconConstant.delete,
+          tooltip: context.l10n.actionDelete,
+          onPressed: () => onDelete(itemCount),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_padding.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
+import '../../../../core/widgets/app_field_label.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../listings/domain/entities/title_parts.dart';
 import '../../../listings/domain/services/title_builder.dart';
 import '../../../marketplaces/domain/entities/marketplace.dart';
@@ -20,10 +25,9 @@ class TitleBuilderSheet extends ConsumerStatefulWidget {
   final String? condition;
 
   static Future<String?> show(BuildContext context, {String? condition}) =>
-      showSdBottomSheetV3<String>(
-        context: context,
-        builder: (BuildContext context) =>
-            TitleBuilderSheet(condition: condition),
+      showSDSheet<String>(
+        context,
+        sheet: TitleBuilderSheet(condition: condition),
       );
 
   @override
@@ -68,15 +72,17 @@ class _TitleBuilderSheetState extends ConsumerState<TitleBuilderSheet> {
     maxLength: TitleBuilder.maxLengthFor(_marketplaceId),
   );
 
-  Widget _field(TextEditingController controller, String label) => Padding(
-    padding: EdgeInsets.only(bottom: SdSpacingConstant.h12),
-    child: SdTextFieldV3(
-      label: label,
-      controller: controller,
-      textInputAction: TextInputAction.next,
-      onChanged: (String _) => setState(() {}),
-    ),
-  );
+  Widget _field(TextEditingController controller, String label) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h12),
+      child: SDTextField(
+        label: label,
+        controller: controller,
+        textInputAction: TextInputAction.next,
+        onChanged: (String _) => setState(() {}),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +92,14 @@ class _TitleBuilderSheetState extends ConsumerState<TitleBuilderSheet> {
     final String title = _title();
     final int limit = TitleBuilder.maxLengthFor(_marketplaceId);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.titleBuilderTitle,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.titleBuilderUse,
+        onPressed: title.isEmpty
+            ? null
+            : () => Navigator.of(context).pop(title),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -97,53 +108,44 @@ class _TitleBuilderSheetState extends ConsumerState<TitleBuilderSheet> {
           _field(_attributes, context.l10n.titleBuilderAttributes),
           _field(_color, context.l10n.titleBuilderColor),
           _field(_size, context.l10n.titleBuilderSize),
-          SdFieldLabelV3(label: context.l10n.titleBuilderFor),
-          SizedBox(height: SdSpacingConstant.h6),
+          AppFieldLabel(label: context.l10n.titleBuilderFor),
+          SizedBox(height: SDSpacingConstant.h6),
           Wrap(
-            spacing: SdSpacingConstant.w8,
-            runSpacing: SdSpacingConstant.h8,
+            spacing: SDSpacingConstant.w8,
+            runSpacing: SDSpacingConstant.h8,
             children: <Widget>[
               for (final Marketplace marketplace in marketplaces)
-                SdTagV3(
+                SDChoiceChip(
                   label: marketplace.name,
-                  color: marketplace.hue.of(context),
                   selected: marketplace.id == _marketplaceId,
-                  onSelected: () =>
-                      setState(() => _marketplaceId = marketplace.id),
+                  onTap: () => setState(() => _marketplaceId = marketplace.id),
+                  leading: AppColourDot(color: marketplace.hue.of(context)),
                 ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdCardV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDCard(
+            padding: AppPadding.card,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 AnimatedSwitcher(
-                  duration: SdMotionV3.fast,
+                  duration: SDMotion.fast,
                   child: Text(
                     title.isEmpty ? '—' : title,
                     key: ValueKey<String>(title),
-                    style: context.textTheme3.bodyMedium!.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
-                SizedBox(height: SdSpacingConstant.h4),
+                SizedBox(height: SDSpacingConstant.h4),
                 Text(
                   context.l10n.titleBuilderLength(title.length, limit),
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
               ],
             ),
-          ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.titleBuilderUse,
-            expand: true,
-            onPressed: title.isEmpty
-                ? null
-                : () => Navigator.of(context).pop(title),
           ),
         ],
       ),

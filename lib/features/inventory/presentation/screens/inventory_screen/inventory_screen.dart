@@ -1,24 +1,29 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/list_motion_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_radius.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/add_stock_sheet.dart';
 import '../../../../../core/widgets/app_active_filter_bar.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
 import '../../../../../core/widgets/app_appear.dart';
+import '../../../../../core/widgets/app_dialog.dart';
 import '../../../../../core/widgets/app_filter_strip.dart';
 import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_pinned_filter_band.dart';
+import '../../../../../core/widgets/app_search_header.dart';
 import '../../../../../core/widgets/item_card.dart';
 import '../../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../../core/widgets/plan_limit_meters.dart';
@@ -51,7 +56,7 @@ part 'inventory_screen_item_list.dart';
 /// opens the whole sheet, and every chip after it opens one group of it
 /// (`docs/rules/SCREENS.md`).
 ///
-/// **The chrome collapses as the list scrolls.** `SdSearchHeaderV3` docks the
+/// **The chrome collapses as the list scrolls.** `AppSearchHeader` docks the
 /// search field into the title's row and pins the filter strip under it, so a
 /// seller 300 rows down still has search, filters and the scanner without
 /// scrolling back to the top — and pays one bar of height for them instead of
@@ -107,27 +112,27 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       floatingNav: true,
       showAdd: !isSelecting,
       bottomNavigationBar: isSelecting ? const _BulkActionBar() : null,
-      // No `appBar`: `SdSearchHeaderV3` is a sliver and has to live in the
+      // No `appBar`: `AppSearchHeader` is a sliver and has to live in the
       // scroll view to dock into the title's row as the list moves.
       body: CustomScrollView(
         slivers: <Widget>[
-          SdSearchHeaderV3(
+          AppSearchHeader(
             title: context.l10n.navInventory,
             controller: _search,
             hint: context.l10n.inventorySearchHint,
-            clearTooltip: context.l10n.inventoryClearSearch,
+            clearLabel: context.l10n.inventoryClearSearch,
             onChanged: (String value) =>
                 ref.read(inventorySearchProvider.notifier).update(value),
-            actions: <SdAppBarActionV3>[
-              SdAppBarActionV3(
+            actions: <AppSearchHeaderAction>[
+              AppSearchHeaderAction(
                 icon: AppIconConstant.addBox,
-                tooltip: context.l10n.inventoryAddItem,
-                onPressed: () => _add(AppRoutes.addItem),
+                label: context.l10n.inventoryAddItem,
+                onTap: () => _add(AppRoutes.addItem),
               ),
-              SdAppBarActionV3(
+              AppSearchHeaderAction(
                 icon: AppIconConstant.barcodeScanner,
-                tooltip: context.l10n.inventoryScan,
-                onPressed: () => context.push(AppRoutes.scanner),
+                label: context.l10n.inventoryScan,
+                onTap: () => context.push(AppRoutes.scanner),
               ),
             ],
           ),
@@ -147,9 +152,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           // list and every empty state share it, rather than each sliver
           // padding itself and drifting from the others.
           SliverPadding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV3.horizontal,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
             sliver: SliverMainAxisGroup(
               slivers: <Widget>[
                 // Under the pinned strip, so it scrolls away with the list:
@@ -162,7 +165,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 // only when the meter does.
                 if (hasMeter)
                   SliverToBoxAdapter(
-                    child: SizedBox(height: SdContentPaddingV3.listItemGap),
+                    child: SizedBox(height: AppPadding.listItemGap),
                   ),
                 switch (source) {
                   // A screen that has not loaded is not empty — saying "No items"
@@ -170,14 +173,15 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   AsyncLoading<List<Item>>() when !source.hasValue =>
                     const SliverFillRemaining(
                       hasScrollBody: false,
-                      child: SdLoadingV3Page(),
+                      child: SDLoading(page: true),
                     ),
                   AsyncError<List<Item>>() => SliverFillRemaining(
                     hasScrollBody: false,
-                    child: SdEmptyStateV3(
+                    child: SDEmptyState(
                       icon: AppIconConstant.error,
                       title: context.l10n.inventoryLoadFailed,
-                      message: context.l10n.commonCouldNotLoad,
+                      kind: SDEmptyKind.page,
+                      body: context.l10n.commonCouldNotLoad,
                     ),
                   ),
                   _ when items.isEmpty => SliverFillRemaining(
@@ -188,14 +192,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       emptyIcon: AppIconConstant.inventory,
                       emptyTitle: context.l10n.inventoryEmptyTitle,
                       emptyMessage: context.l10n.inventoryEmptyBody,
-                      // The FAB says the same thing, and it is the wrong place to
-                      // find it: on the first empty screen a seller ever sees, the
-                      // eye is in the middle, not the corner.
-                      emptyAction: SdButtonV3(
-                        variant: SdButtonVariantV3.primary,
-                        label: context.l10n.quickAddTitle,
-                        onPressed: () => _add(AppRoutes.quickAdd),
-                      ),
+                      emptyActionLabel: context.l10n.quickAddTitle,
+                      onEmptyAction: () => _add(AppRoutes.quickAdd),
                     ),
                   ),
                   _ => _ItemList(items: items),

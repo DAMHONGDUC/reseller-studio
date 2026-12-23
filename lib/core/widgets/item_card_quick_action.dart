@@ -49,13 +49,13 @@ class _QuickAction extends StatelessWidget {
 
     return Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: SdButtonV3(
-        variant: SdButtonVariantV3.secondary,
-        size: SdButtonSizeV3.small,
+      child: SDButton(
         icon: reprice ? AppIconConstant.priceChange : AppIconConstant.sell,
         label: reprice
             ? context.l10n.itemActionReprice
             : context.l10n.itemActionList,
+        variant: SDButtonVariant.secondary,
+        size: SDButtonSize.small,
         onPressed: reprice ? onReprice : onMarketPrices,
       ),
     );

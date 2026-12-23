@@ -25,7 +25,7 @@ class WorkspaceSwitchController extends Notifier<void> {
     final String? uid = ref.read(currentUidProvider);
 
     if (uid == null) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Workspace switch with nobody signed in',
         error: StateError('No uid at workspace switch'),
@@ -37,7 +37,7 @@ class WorkspaceSwitchController extends Notifier<void> {
 
     if (workspaceId == ref.read(currentWorkspaceIdProvider)) return;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Workspace switch requested',
       <String, String>{'workspaceId': workspaceId},
@@ -47,14 +47,14 @@ class WorkspaceSwitchController extends Notifier<void> {
       await ref
           .read(workspaceRepositoryProvider)
           .setLastWorkspace(uid: uid, workspaceId: workspaceId);
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.workspace,
         'Workspace switched',
         <String, String>{'workspaceId': workspaceId},
       );
       AppAnalytics.instance.workspaceSwitched();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Workspace switch failed',
         error: error,

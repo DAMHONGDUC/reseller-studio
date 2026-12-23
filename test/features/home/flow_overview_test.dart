@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/extensions/context_extensions.dart';
+import 'package:reseller_studio/core/widgets/app_section_header.dart';
 import 'package:reseller_studio/features/home/presentation/screens/home_screen/home_screen.dart';
 import 'package:reseller_studio/features/home/presentation/widgets/flow_overview_sheet.dart';
 import 'package:reseller_studio/features/more/workflow_constant.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -38,7 +39,7 @@ void main() {
     await tester.tap(
       find.ancestor(
         of: find.text(context.l10n.flowOverviewIntro),
-        matching: find.byType(SdCardV3),
+        matching: find.byType(SDCard),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,7 +66,7 @@ void main() {
 
     final Finder card = find.ancestor(
       of: find.text(context.l10n.flowOverviewIntro),
-      matching: find.byType(SdCardV3),
+      matching: find.byType(SDCard),
     );
 
     expect(card, findsOneWidget);
@@ -79,7 +80,7 @@ void main() {
     expect(
       find.ancestor(
         of: find.text(context.l10n.homeFlowOverview),
-        matching: find.byType(SdSectionHeaderV3),
+        matching: find.byType(AppSectionHeader),
       ),
       findsNothing,
     );
@@ -166,7 +167,7 @@ void main() {
     final double screenHeight =
         tester.view.physicalSize.height / tester.view.devicePixelRatio;
 
-    expect(FlowOverviewSheet.heightFactor, 0.9);
+    expect(FlowOverviewSheet.heightFactor, SDSheet.maxHeightFactor);
     expect(
       tester.getRect(find.byType(FlowOverviewSheet)).height,
       moreOrLessEquals(

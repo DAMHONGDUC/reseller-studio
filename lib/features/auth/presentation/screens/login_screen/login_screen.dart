@@ -1,13 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_feature_constant.dart';
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/navigation_utils.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_vendor_button.dart';
 import '../../../domain/repositories/auth_repository.dart';
 import '../../controllers/auth_controller.dart';
 
@@ -32,7 +36,7 @@ part 'login_screen_header.dart';
 /// wherever a third-party sign-in is offered. Both marks come from
 /// `SimpleIcons` (owner's rule); swapping them for the vendors' own artwork is
 /// a submission task, not a build one — `docs/release/RELEASE_ACTIONS.md` blocker 9, and
-/// `SdVendorButtonV3.leading` is the slot that takes them.
+/// `AppVendorButton.leading` is the slot that takes them.
 ///
 /// **On success it asks the router to re-decide, and nothing more.** This
 /// screen is *pushed* over the app a guest was already using, and an
@@ -63,10 +67,10 @@ class LoginScreen extends ConsumerWidget {
       // repository reports it as an outcome, not a throw.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -77,10 +81,8 @@ class LoginScreen extends ConsumerWidget {
     // `NavigationUtils.requireAccount`, and there it must be escapable.
     final bool canGoBack = Navigator.canPop(context);
 
-    return SdScaffoldV3(
-      appBar: canGoBack
-          ? SdAppBarV3(title: '', automaticallyImplyLeading: true)
-          : null,
+    return SDScaffold(
+      header: canGoBack ? const AppHeader(title: '') : null,
       // `bottom: false` — the pinned actions carry the device inset
       // themselves, and a SafeArea here would add the home indicator twice.
       body: SafeArea(
@@ -90,16 +92,16 @@ class LoginScreen extends ConsumerWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV3.horizontal,
+                  horizontal: AppPadding.horizontal,
                 ),
                 children: <Widget>[
                   SizedBox(
                     height: canGoBack
-                        ? SdContentPaddingV3.topGap
-                        : SdSpacingConstant.h40,
+                        ? AppPadding.topGap
+                        : SDSpacingConstant.h40,
                   ),
                   const _LoginHeader(),
-                  SizedBox(height: SdSpacingConstant.h32),
+                  SizedBox(height: SDSpacingConstant.h32),
                   const _LoginFeatures(),
                 ],
               ),

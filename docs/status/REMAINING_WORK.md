@@ -29,7 +29,6 @@ Product and engineering work only; account, credential and store tasks are in [`
 | Item | Decision |
 |---|---|
 | Vietnamese picker | Deferred until the full translation and review pass |
-| v2 collapsing chrome | Not ported; v3 has a different screen model |
 
 ## Decided, built, worth watching
 

@@ -50,10 +50,11 @@ final class AddStockSheet {
 
     if (picked == null || !context.mounted) return;
 
-    SdLogger.action(LogTagConstant.item, 'Pick a way to add stock', <
-      String,
-      Object?
-    >{'route': picked});
+    SDLogger.action(
+      LogTagConstant.item,
+      'Pick a way to add stock',
+      <String, Object?>{'route': picked},
+    );
 
     // Scan finds before it adds, so the item ceiling is not its question.
     if (picked == AppRoutes.scanner) {
@@ -83,10 +84,11 @@ final class AddStockSheet {
       return;
     }
 
-    SdLogger.info(LogTagConstant.item, 'Add stock blocked by the plan', <
-      String,
-      Object?
-    >{'route': route, 'block': block.name});
+    SDLogger.info(
+      LogTagConstant.item,
+      'Add stock blocked by the plan',
+      <String, Object?>{'route': route, 'block': block.name},
+    );
 
     await PlanBlockSheet.show(
       context,

@@ -37,14 +37,14 @@ class GuestResetService {
     await _wipeLocal();
     await _clearFirestoreCache();
 
-    SdLogger.action(LogTagConstant.logout, 'Device returned to guest');
+    SDLogger.action(LogTagConstant.logout, 'Device returned to guest');
   }
 
   Future<void> _wipeLocal() async {
     try {
       await _db.wipe();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Local store wipe failed',
         error: error,
@@ -68,7 +68,7 @@ class GuestResetService {
     try {
       await FirestoreMaintenance.reset(firestore);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Firestore cache not cleared',
         error: error,

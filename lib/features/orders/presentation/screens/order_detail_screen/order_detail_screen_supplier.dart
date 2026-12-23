@@ -26,12 +26,12 @@ class _SupplierSection extends ConsumerWidget {
     if (dropship.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.only(top: SdContentPaddingV3.sectionGap),
+      padding: EdgeInsets.only(top: AppPadding.sectionGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _OrderSectionTitle(title: context.l10n.itemSupplierSection),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           for (final OrderLine line in dropship) ...<Widget>[
             _SupplierLineCard(
               order: order,
@@ -44,7 +44,7 @@ class _SupplierSection extends ConsumerWidget {
                   )
                   .firstOrNull,
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
           ],
         ],
       ),
@@ -72,17 +72,18 @@ class _SupplierLineCard extends ConsumerWidget {
     );
     final SupplierOrder? current = supplierOrder;
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             line.title,
-            style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.bodyMedium!.semiBold.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h6),
+          SizedBox(height: SDSpacingConstant.h6),
           if (current == null)
             _NotOrdered(order: order, line: line, product: product)
           else
@@ -120,27 +121,24 @@ class _NotOrdered extends StatelessWidget {
           supplier == null
               ? context.l10n.itemSupplierNone
               : context.l10n.supplierOrderNotYet,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.warning,
+          style: context.textTheme.bodySmall!.copyWith(
+            color: context.palette.warning,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         if (url != null) ...<Widget>[
-          SdButtonV3(
-            variant: SdButtonVariantV3.secondary,
+          SDButton(
             label: context.l10n.supplierOrderOpenSupplier,
             icon: AppIconConstant.openInNew,
-            size: SdButtonSizeV3.small,
-            expand: true,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: () => LinkUtils.open(url),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
         ],
-        SdButtonV3(
-          variant: SdButtonVariantV3.primary,
+        SDButton(
           label: context.l10n.supplierOrderPlaceTitle,
-          size: SdButtonSizeV3.small,
-          expand: true,
+          size: SDButtonSize.small,
           onPressed: supplier == null
               ? null
               : () => PlaceSupplierOrderSheet.show(
@@ -197,7 +195,7 @@ class _Ordered extends ConsumerWidget {
       now,
       SupplierOrderConstant.lateAfterDays,
     );
-    final TextStyle muted = context.textTheme3.bodySmall!.muted3(context);
+    final TextStyle muted = context.textTheme.bodySmall!.muted(context);
     final List<String> facts = <String>[
       if (supplierOrder.externalSupplierOrderId != null)
         '#${supplierOrder.externalSupplierOrderId}',
@@ -213,32 +211,31 @@ class _Ordered extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Wrap(
-          spacing: SdSpacingConstant.w8,
-          runSpacing: SdSpacingConstant.h4,
+          spacing: SDSpacingConstant.w8,
+          runSpacing: SDSpacingConstant.h4,
           children: <Widget>[
-            SdBadgeV3(
+            SDTagPill(
               label: supplierOrder.status.label(context),
               color: supplierOrder.status.color(context),
             ),
             if (waiting != null)
-              SdBadgeV3(
+              SDStatusPill(
                 label: context.l10n.supplierOrderWaitingDays(waiting),
-                tone: late ? SdBadgeToneV3.danger : SdBadgeToneV3.neutral,
+                kind: late ? SDStatusKind.danger : SDStatusKind.neutral,
               ),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h6),
-        Text(facts.join(' · '), style: muted.tabular3),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h6),
+        Text(facts.join(' · '), style: muted.tabular),
+        SizedBox(height: SDSpacingConstant.h12),
         Wrap(
-          spacing: SdSpacingConstant.w8,
-          runSpacing: SdSpacingConstant.h8,
+          spacing: SDSpacingConstant.w8,
+          runSpacing: SDSpacingConstant.h8,
           children: <Widget>[
             if (supplierOrder.status == SupplierOrderStatus.placed)
-              SdButtonV3(
-                variant: SdButtonVariantV3.primary,
+              SDButton(
                 label: context.l10n.supplierOrderTrackingTitle,
-                size: SdButtonSizeV3.small,
+                size: SDButtonSize.small,
                 onPressed: () => SupplierTrackingSheet.show(
                   context,
                   supplierOrder: supplierOrder,
@@ -246,30 +243,30 @@ class _Ordered extends ConsumerWidget {
                 ),
               ),
             if (supplierOrder.status == SupplierOrderStatus.shipped)
-              SdButtonV3(
-                variant: SdButtonVariantV3.secondary,
+              SDButton(
                 label: context.l10n.supplierOrderMarkDelivered,
-                size: SdButtonSizeV3.small,
+                variant: SDButtonVariant.secondary,
+                size: SDButtonSize.small,
                 onPressed: () => controller.markDelivered(supplierOrder),
               ),
-            SdButtonV3(
-              variant: SdButtonVariantV3.outlined,
+            SDButton(
               label: context.l10n.supplierOrderRefundTitle,
-              size: SdButtonSizeV3.small,
+              variant: SDButtonVariant.secondary,
+              size: SDButtonSize.small,
               onPressed: () => _refund(context, ref),
             ),
             if (supplierOrder.status == SupplierOrderStatus.placed)
-              SdButtonV3(
-                variant: SdButtonVariantV3.text,
+              SDButton(
                 label: context.l10n.supplierOrderCancel,
-                size: SdButtonSizeV3.small,
+                variant: SDButtonVariant.secondary,
+                size: SDButtonSize.small,
                 onPressed: () => controller.cancel(supplierOrder, order),
               ),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h12),
-        SdFieldLabelV3(label: context.l10n.supplierOrderInvoice),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h12),
+        AppFieldLabel(label: context.l10n.supplierOrderInvoice),
+        SizedBox(height: SDSpacingConstant.h6),
         ReceiptField(
           url: supplierOrder.invoiceUrl,
           isBusy: ref.watch(supplierOrderControllerProvider),

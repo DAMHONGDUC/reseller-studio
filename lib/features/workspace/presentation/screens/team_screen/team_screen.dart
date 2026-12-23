@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../auth/providers.dart';
 import '../../../../listings/domain/enums/listing_status.dart';
@@ -48,7 +51,7 @@ class TeamScreen extends ConsumerWidget {
         ref.watch(teamRepositoryProvider) != null;
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(
+      appBar: AppHeader(
         title: context.l10n.teamTitle,
         subtitle: workspace?.name,
       ),
@@ -58,45 +61,45 @@ class TeamScreen extends ConsumerWidget {
       body: ListView(
         padding: AppAddFabScaffold.listPadding(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           if (members.isEmpty)
-            SdEmptyStateV3(
+            SDEmptyState(
               icon: AppIconConstant.group,
               title: context.l10n.teamAloneTitle,
-              message: context.l10n.teamAloneBody,
+              kind: SDEmptyKind.page,
+              body: context.l10n.teamAloneBody,
             )
           else
             AppListCard(
-              children: members
-                  .map(
-                    (Member member) => _MemberRow(
-                      member: member,
-                      // Hard rule 11 at the one place it is visible: your own
-                      // row is not a control, whoever you are.
-                      canManage: canManage && member.uid != uid,
-                    ),
-                  )
-                  .toList(),
+              children: members.map((Member member) {
+                return _MemberRow(
+                  member: member,
+                  // Hard rule 11 at the one place it is visible: your own
+                  // row is not a control, whoever you are.
+                  canManage: canManage && member.uid != uid,
+                );
+              }).toList(),
             ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
-          SdCardV3(
+          SizedBox(height: AppPadding.sectionGap),
+          SDCard(
+            padding: AppPadding.card,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   context.l10n.teamRolesTitle,
-                  style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
-                SizedBox(height: SdSpacingConstant.h6),
+                SizedBox(height: SDSpacingConstant.h6),
                 for (final MemberRole role in MemberRole.values)
                   Padding(
-                    padding: EdgeInsets.only(top: SdSpacingConstant.h4),
+                    padding: EdgeInsets.only(top: SDSpacingConstant.h4),
                     child: Text(
                       '${RoleLabel.of(context, role)} — '
                       '${RoleLabel.description(context, role)}',
-                      style: context.textTheme3.bodySmall!.faint3(context),
+                      style: context.textTheme.bodySmall!.faint(context),
                     ),
                   ),
               ],

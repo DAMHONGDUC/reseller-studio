@@ -36,13 +36,13 @@ class _PushBlockedCardState extends ConsumerState<_PushBlockedCard> {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: SdContentPaddingV3.horizontal,
-        right: SdContentPaddingV3.horizontal,
-        bottom: SdSpacingConstant.h16,
+        left: AppPadding.horizontal,
+        right: AppPadding.horizontal,
+        bottom: SDSpacingConstant.h16,
       ),
       child: AppStatusCard(
         icon: AppIconConstant.notificationsOff,
-        tint: context.sdTheme3.warning,
+        tint: context.palette.warning,
         title: context.l10n.permissionNotificationsTitle,
         detail: context.l10n.notificationSettingsBlockedDetail,
         onTap: () => PermissionSettingsSheet.show(

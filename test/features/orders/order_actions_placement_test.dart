@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/order_detail_screen/order_detail_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/widgets/order_actions_sheet.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 /// **The next move is pinned and everything else is one tap away** — owner's
@@ -19,7 +20,7 @@ void main() {
     // `ord-4` is the seeded order still waiting to go out.
     await pumpScreen(tester, const OrderDetailScreen(orderId: 'ord-4'));
 
-    expect(find.widgetWithText(SdButtonV3, 'Ship it'), findsOneWidget);
+    expect(find.widgetWithText(SDButton, 'Ship it'), findsOneWidget);
   });
 
   testWidgets('a finished order pins nothing', (WidgetTester tester) async {
@@ -27,9 +28,9 @@ void main() {
 
     // Delivered: no next step, and a pinned bar holding a bookkeeping verb
     // would make the rare thing look like the expected one.
-    expect(find.widgetWithText(SdButtonV3, 'Ship it'), findsNothing);
+    expect(find.widgetWithText(SDButton, 'Ship it'), findsNothing);
     expect(
-      find.widgetWithText(SdButtonV3, 'Record fees and payout'),
+      find.widgetWithText(SDButton, 'Record fees and payout'),
       findsNothing,
     );
   });
@@ -39,7 +40,7 @@ void main() {
   ) async {
     await pumpScreen(tester, const OrderDetailScreen(orderId: 'ord-1'));
 
-    await tester.tap(find.byTooltip('Actions'));
+    await tester.tap(ButtonFinder.round('Actions'));
     await tester.pumpAndSettle();
 
     expect(find.byType(OrderActionsSheet), findsOneWidget);
@@ -52,7 +53,7 @@ void main() {
   ) async {
     await pumpScreen(tester, const OrderDetailScreen(orderId: 'ord-4'));
 
-    await tester.tap(find.byTooltip('Actions'));
+    await tester.tap(ButtonFinder.round('Actions'));
     await tester.pumpAndSettle();
 
     // The pinned button is the fast path; the sheet is the complete list, so

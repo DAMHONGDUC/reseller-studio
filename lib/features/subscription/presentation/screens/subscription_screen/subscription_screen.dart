@@ -1,14 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/plan_limit_meters.dart';
 import '../../../domain/entities/subscription_status.dart';
 import '../../../domain/enums/seller_plan.dart';
@@ -36,22 +40,20 @@ class SubscriptionScreen extends ConsumerWidget {
         .watch(subscriptionStatusProvider)
         .value;
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.moreSubscription),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.moreSubscription),
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
               // No bottom inset when the action is pinned: it owns that edge.
               padding: plan.isPaid
-                  ? SdContentPaddingV3.screen(context)
-                  : EdgeInsets.symmetric(
-                      horizontal: SdContentPaddingV3.horizontal,
-                    ),
+                  ? AppPadding.screen(context)
+                  : EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 _CurrentPlanCard(plan: plan, status: status),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
                 // **Every ceiling, in one place.** Each list screen already
                 // shows its own — items on Inventory, orders on Orders,
                 // businesses on Businesses — and a seller deciding whether to
@@ -59,9 +61,9 @@ class SubscriptionScreen extends ConsumerWidget {
                 // Owner's rule: the lists keep theirs, and this repeats the
                 // set once as an overview.
                 if (PlanLimitMeters.cappedIn(ref).isNotEmpty) ...<Widget>[
-                  SdSectionHeaderV3(title: context.l10n.subscriptionUsage),
+                  AppSectionHeader(title: context.l10n.subscriptionUsage),
                   const PlanLimitMeters(),
-                  SizedBox(height: SdContentPaddingV3.sectionGap),
+                  SizedBox(height: AppPadding.sectionGap),
                 ],
                 if (status != null && status.source != SubscriptionSource.none)
                   AppListCard(
@@ -74,7 +76,7 @@ class SubscriptionScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                SizedBox(height: SdContentPaddingV3.bottomGap),
+                SizedBox(height: AppPadding.bottomGap),
               ],
             ),
           ),

@@ -65,7 +65,7 @@ class OrderActionsController extends Notifier<bool> {
   /// Sequential rather than a `Future.wait`: a mid-run failure must leave the
   /// orders before it shipped and the queue honest about the rest.
   Future<void> markManyShipped(List<Order> orders, {String? carrier}) async {
-    SdLogger.action(LogTagConstant.order, 'Ship orders', <String, Object>{
+    SDLogger.action(LogTagConstant.order, 'Ship orders', <String, Object>{
       'count': orders.length,
       'hasCarrier': carrier != null,
     });
@@ -114,7 +114,7 @@ class OrderActionsController extends Notifier<bool> {
   }) async {
     int recorded = 0;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.order,
       'Record settlements',
       <String, Object>{
@@ -167,7 +167,7 @@ class OrderActionsController extends Notifier<bool> {
       at: DateTime.now(),
     );
 
-    SdLogger.action(LogTagConstant.order, 'Close return', <String, Object>{
+    SDLogger.action(LogTagConstant.order, 'Close return', <String, Object>{
       'orderId': order.id,
       'restock': restock,
     });
@@ -178,7 +178,7 @@ class OrderActionsController extends Notifier<bool> {
           .read(orderRepositoryProvider)
           .closeReturn(returned, restock: restock);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Failed to close return',
         error: error,
@@ -222,7 +222,7 @@ class OrderActionsController extends Notifier<bool> {
     Order order,
     Map<String, Object> data,
   ) async {
-    SdLogger.action(LogTagConstant.order, describe, <String, Object>{
+    SDLogger.action(LogTagConstant.order, describe, <String, Object>{
       'orderId': order.id,
       'status': order.status.name,
       ...data,
@@ -233,7 +233,7 @@ class OrderActionsController extends Notifier<bool> {
     try {
       await ref.read(orderRepositoryProvider).save(order);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Failed to $describe',
         error: error,

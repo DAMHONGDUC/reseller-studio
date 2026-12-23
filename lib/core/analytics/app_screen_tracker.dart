@@ -41,7 +41,7 @@ final class AppScreenTracker {
 
     if (AppRoutes.tabRoots.contains(screen)) return;
 
-    SdLogger.info(LogTagConstant.navigation, 'Screen viewed', <String, String>{
+    SDLogger.info(LogTagConstant.navigation, 'Screen viewed', <String, String>{
       'screen': screen,
     });
     AppAnalytics.instance.screenViewed(screen: screen);

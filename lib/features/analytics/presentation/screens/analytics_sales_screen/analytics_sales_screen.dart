@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../domain/entities/analytics_breakdowns.dart';
 import '../../../providers.dart';
 import '../../widgets/metric_card.dart';
@@ -21,12 +24,12 @@ class AnalyticsSalesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SalesMetrics metrics = ref.watch(salesMetricsProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.analyticsSales),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.analyticsSales),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           MetricCard(
             title: context.l10n.analyticsVolume,
             rows: <Widget>[
@@ -50,7 +53,7 @@ class AnalyticsSalesScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           MetricCard(
             title: context.l10n.analyticsAverages,
             rows: <Widget>[
@@ -66,10 +69,10 @@ class AnalyticsSalesScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.analyticsCancelledAndRefundedOrdersAreLeft,
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),

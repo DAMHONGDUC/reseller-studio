@@ -12,29 +12,32 @@ class _FormSection extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(
-        title,
-        style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-          color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          title,
+          style: context.textTheme.titleSmall!.semiBold.copyWith(
+            color: context.palette.ink,
+          ),
         ),
-      ),
-      SizedBox(height: SdSpacingConstant.h8),
-      SdCardV3(
-        child: Column(
-          children: <Widget>[
-            for (int i = 0; i < children.length; i++) ...<Widget>[
-              children[i],
-              if (i != children.length - 1)
-                SizedBox(height: SdSpacingConstant.h16),
+        SizedBox(height: SDSpacingConstant.h8),
+        SDCard(
+          padding: AppPadding.card,
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < children.length; i++) ...<Widget>[
+                children[i],
+                if (i != children.length - 1)
+                  SizedBox(height: SDSpacingConstant.h16),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// The item's state, editable.
@@ -48,11 +51,13 @@ class _StatusField extends ConsumerWidget {
   final ItemFormState state;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ItemStatusField(
-    selected: state.status,
-    onSelected: (ItemStatus status) =>
-        ref.read(itemFormControllerProvider.notifier).selectStatus(status),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ItemStatusField(
+      selected: state.status,
+      onSelected: (ItemStatus status) =>
+          ref.read(itemFormControllerProvider.notifier).selectStatus(status),
+    );
+  }
 }
 
 /// The switch between the two fields every item needs and everything else.
@@ -63,19 +68,21 @@ class _MoreDetailsToggle extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h8),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SdButtonV3(
-        variant: SdButtonVariantV3.text,
-        label: open
-            ? context.l10n.itemFormFewerDetails
-            : context.l10n.itemFormMoreDetails,
-        icon: open ? AppIconConstant.expandLess : AppIconConstant.expandMore,
-        size: SdButtonSizeV3.small,
-        onPressed: onToggle,
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SDButton(
+          label: open
+              ? context.l10n.itemFormFewerDetails
+              : context.l10n.itemFormMoreDetails,
+          icon: open ? AppIconConstant.expandLess : AppIconConstant.expandMore,
+          variant: SDButtonVariant.secondary,
+          size: SDButtonSize.small,
+          onPressed: onToggle,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

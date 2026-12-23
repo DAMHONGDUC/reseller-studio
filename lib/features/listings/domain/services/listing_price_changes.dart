@@ -30,7 +30,7 @@ final class ListingPriceChanges {
       if (was == null || was.price == listing.price) continue;
       changes.add(
         ListingPriceChange(
-          id: SdId.unique(),
+          id: SDId.unique(),
           listingId: listing.id,
           itemId: listing.itemId,
           from: was.price,

@@ -41,7 +41,7 @@ class SupplierOrderController extends Notifier<bool> {
   }) {
     final DateTime now = DateTime.now();
     final SupplierOrder placed = SupplierOrder(
-      id: SdId.unique(),
+      id: SDId.unique(),
       sourceId: sourceId,
       status: SupplierOrderStatus.placed,
       createdAt: now,
@@ -140,7 +140,7 @@ class SupplierOrderController extends Notifier<bool> {
   }) async {
     final DateTime now = DateTime.now();
     final SupplierOrder sample = SupplierOrder(
-      id: SdId.unique(),
+      id: SDId.unique(),
       sourceId: product.sourceId,
       status: SupplierOrderStatus.placed,
       createdAt: now,
@@ -157,7 +157,7 @@ class SupplierOrderController extends Notifier<bool> {
           .read(expenseRepositoryProvider)
           .save(
             Expense(
-              id: SdId.unique(),
+              id: SDId.unique(),
               category: ExpenseCategory.other,
               amount: cost,
               date: now,
@@ -168,7 +168,7 @@ class SupplierOrderController extends Notifier<bool> {
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dropship,
         'Failed to record the sample as an expense',
         error: error,
@@ -200,7 +200,7 @@ class SupplierOrderController extends Notifier<bool> {
       // Logged by the picker: a refusal is the seller's call, not a failure.
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dropship,
         'Failed to attach a supplier invoice',
         error: error,
@@ -236,7 +236,7 @@ class SupplierOrderController extends Notifier<bool> {
       'recostsLine': order != null,
     };
 
-    SdLogger.action(LogTagConstant.dropship, describe, data);
+    SDLogger.action(LogTagConstant.dropship, describe, data);
     state = true;
 
     try {
@@ -244,7 +244,7 @@ class SupplierOrderController extends Notifier<bool> {
           .read(supplierOrderRepositoryProvider)
           .save(supplierOrder, order: order);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dropship,
         'Failed to ${describe.toLowerCase()}',
         error: error,

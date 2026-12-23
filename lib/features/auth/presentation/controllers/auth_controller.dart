@@ -73,7 +73,7 @@ class AuthController extends Notifier<AuthFormState> {
 
       if (uid == null) return false;
 
-      SdCrashReporter.instance.setUserId(uid);
+      SDCrashReporter.instance.setUserId(uid);
 
       AppAnalytics.instance.setUserId(uid);
       AppAnalytics.instance.signedIn(provider: provider.name);
@@ -82,7 +82,7 @@ class AuthController extends Notifier<AuthFormState> {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.login,
         'Sign in failed',
         error: error,
@@ -111,7 +111,7 @@ class AuthController extends Notifier<AuthFormState> {
 
     try {
       await ref.read(authRepositoryProvider).signOut();
-      SdCrashReporter.instance.setUserId(null);
+      SDCrashReporter.instance.setUserId(null);
       AppAnalytics.instance.setUserId(null);
       AppAnalytics.instance.signedOut();
 
@@ -121,7 +121,7 @@ class AuthController extends Notifier<AuthFormState> {
       // device that then failed to sign out.
       await ref.read(guestResetServiceProvider).run();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Sign out failed',
         error: error,
@@ -143,10 +143,10 @@ class AuthController extends Notifier<AuthFormState> {
 
     try {
       await ref.read(authRepositoryProvider).deleteAccount();
-      SdCrashReporter.instance.setUserId(null);
+      SDCrashReporter.instance.setUserId(null);
       AppAnalytics.instance.setUserId(null);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.deleteAccount,
         'Account deletion failed',
         error: error,
@@ -176,7 +176,7 @@ class AuthController extends Notifier<AuthFormState> {
     try {
       await ref.read(pushControllerProvider.notifier).unregister();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Device not unregistered — its token stays until it expires',
         error: error,
@@ -194,7 +194,7 @@ class AuthController extends Notifier<AuthFormState> {
     try {
       await ref.read(subscriptionRepositoryProvider).forget();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Billing identity not cleared — the next sign-in overwrites it',
         error: error,
@@ -214,7 +214,7 @@ class AuthController extends Notifier<AuthFormState> {
     try {
       await ref.read(subscriptionRepositoryProvider).identify(uid);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Billing identity not set — entitlement will not reach the backend',
         error: error,
@@ -247,7 +247,7 @@ class AuthController extends Notifier<AuthFormState> {
         photoUrl: ref.read(authUserProvider).value?.photoURL,
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.login,
         'Could not write user profile after sign in',
         error: error,

@@ -67,7 +67,7 @@ class FirestoreItemRepository implements ItemRepository {
           SetOptions(merge: true),
         );
 
-    SdLogger.info(LogTagConstant.item, 'Item saved', <String, Object>{
+    SDLogger.info(LogTagConstant.item, 'Item saved', <String, Object>{
       'itemId': item.id,
       'status': item.status.name,
     });
@@ -93,7 +93,7 @@ class FirestoreItemRepository implements ItemRepository {
 
         await batch.commit();
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.item,
           'Items saved in bulk',
           <String, Object>{'count': items.length},
@@ -110,7 +110,7 @@ class FirestoreItemRepository implements ItemRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.item,
           'Item soft-deleted',
           <String, Object>{'itemId': id},

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import 'app_header.dart';
 import 'barcode_camera_view.dart';
 
 /// Scan one code and hand it back.
@@ -32,17 +33,20 @@ class BarcodeScannerPage extends StatelessWidget {
   }) => Navigator.of(context).push<String>(
     MaterialPageRoute<String>(
       fullscreenDialog: true,
-      builder: (BuildContext context) =>
-          BarcodeScannerPage(title: title, hint: hint),
+      builder: (BuildContext context) {
+        return BarcodeScannerPage(title: title, hint: hint);
+      },
     ),
   );
 
   @override
-  Widget build(BuildContext context) => SdScaffoldV3(
-    appBar: SdAppBarV3(title: title),
-    body: BarcodeCameraView(
-      hint: hint,
-      onCode: (String code) => Navigator.of(context).pop(code),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return SDScaffold(
+      header: AppHeader(title: title),
+      body: BarcodeCameraView(
+        hint: hint,
+        onCode: (String code) => Navigator.of(context).pop(code),
+      ),
+    );
+  }
 }

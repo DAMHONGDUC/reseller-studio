@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/text_input_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/supplier_order.dart';
 import '../../providers.dart';
@@ -25,10 +26,9 @@ class SupplierTrackingSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required SupplierOrder supplierOrder,
     required Order order,
-  }) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) =>
-        SupplierTrackingSheet(supplierOrder: supplierOrder, order: order),
+  }) => showSDSheet<void>(
+    context,
+    sheet: SupplierTrackingSheet(supplierOrder: supplierOrder, order: order),
   );
 
   @override
@@ -67,10 +67,10 @@ class _SupplierTrackingSheetState extends ConsumerState<SupplierTrackingSheet> {
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -78,32 +78,28 @@ class _SupplierTrackingSheetState extends ConsumerState<SupplierTrackingSheet> {
   Widget build(BuildContext context) {
     final bool isBusy = ref.watch(supplierOrderControllerProvider);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.supplierOrderTrackingTitle,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.actionSave,
+        busy: isBusy,
+        onPressed: isBusy || _tracking.text.trim().isEmpty ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdTextFieldV3(
+          SDTextField(
             label: context.l10n.supplierOrderTrackingLabel,
             controller: _tracking,
             isRequired: true,
             textInputAction: TextInputAction.next,
             onChanged: (String _) => setState(() {}),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdTextFieldV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
             label: context.l10n.supplierOrderCarrierLabel,
             controller: _carrier,
             textInputAction: TextInputAction.done,
-          ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.actionSave,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy || _tracking.text.trim().isEmpty ? null : _submit,
           ),
         ],
       ),

@@ -148,9 +148,9 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
 
-    Listing reread() => listingsIn(
-      container,
-    ).firstWhere((Listing listing) => listing.id == first.id);
+    Listing reread() =>
+        listingsIn(container)
+            .firstWhere((Listing listing) => listing.id == first.id);
 
     expect(reread().status, ListingStatus.paused);
     // A paused listing has not ended.

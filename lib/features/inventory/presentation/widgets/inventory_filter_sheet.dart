@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/filters/date_range_filter.dart';
 import '../../../../core/filters/presence_filter.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/time/app_clock.dart';
 import '../../../../core/widgets/app_filter_chip_group.dart';
 import '../../../../core/widgets/app_filter_sheet_actions.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../sourcing/providers.dart';
 import '../../../workspace/providers.dart';
 import '../../domain/entities/item.dart';
@@ -43,7 +45,7 @@ class InventoryFilterSheet extends ConsumerStatefulWidget {
   /// its groups: the content grows with the seller's own categories and
   /// locations, so a sheet that fitted it would be a different height in
   /// every business.
-  static const double heightFactor = 0.85;
+  static const double heightFactor = SDSheet.maxHeightFactor;
 
   /// The tallest a one-group sheet's chips grow before they scroll.
   static const double groupHeightFactor = 0.6;
@@ -59,10 +61,7 @@ class InventoryFilterSheet extends ConsumerStatefulWidget {
   static Future<void> _present(
     BuildContext context,
     InventoryFilterSheet sheet,
-  ) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => sheet,
-  );
+  ) => showSDSheet<void>(context, sheet: sheet);
 
   /// Whether this is the whole sheet rather than one group of it.
   bool get isWhole => groups.length == ItemFilterGroup.values.length;
@@ -125,9 +124,8 @@ class _InventoryFilterSheetState extends ConsumerState<InventoryFilterSheet> {
       ),
     );
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: _title(context),
-      closeTooltip: context.l10n.commonClose,
       // A one-group sheet fits its chips; the whole sheet is a fixed height.
       heightFactor: isWhole ? InventoryFilterSheet.heightFactor : null,
       child: Column(
@@ -145,7 +143,7 @@ class _InventoryFilterSheetState extends ConsumerState<InventoryFilterSheet> {
               ),
               child: body,
             ),
-          SizedBox(height: SdContentPaddingV3.pinnedActionsGap),
+          SizedBox(height: AppPadding.pinnedActionsGap),
           AppFilterSheetActions(
             pending: pending,
             onReset: _reset,

@@ -83,10 +83,10 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -103,18 +103,18 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
     final List<ItemWarning> warnings = ItemConsistency.warnings(item);
 
     return ListView(
-      padding: SdContentPaddingV3.screen(context),
+      padding: AppPadding.screen(context),
       children: <Widget>[
-        SizedBox(height: SdContentPaddingV3.topGap),
+        SizedBox(height: AppPadding.topGap),
         _SummaryBlock(key: widget.summaryKey, item: item),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         if (warnings.isNotEmpty) ...<Widget>[
           ItemWarningLines(item: item, warnings: warnings),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
         ],
         if (item.photoUrls.isNotEmpty) ...<Widget>[
           _Photos(urls: item.photoUrls),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
         ],
         _Section(
           section: ItemDetailSection.overview,
@@ -129,7 +129,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
           reading: _OverviewFacts(item: item),
           editing: Column(
             children: <Widget>[
-              SdTextFieldV3(
+              SDTextField(
                 label: context.l10n.commonTitle,
                 controller: _title,
                 isRequired: true,
@@ -138,11 +138,11 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: SdButtonV3(
-                  variant: SdButtonVariantV3.text,
+                child: SDButton(
                   label: context.l10n.titleBuilderOpen,
                   icon: AppIconConstant.bolt,
-                  size: SdButtonSizeV3.small,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
                   onPressed: () async {
                     final String? built = await TitleBuilderSheet.show(
                       context,
@@ -154,7 +154,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
                   },
                 ),
               ),
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
               ItemConditionField(
                 selected: edit.condition,
                 onSelected: controller.selectCondition,
@@ -162,7 +162,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.quantity,
           edit: edit,
@@ -180,7 +180,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             textInputAction: TextInputAction.done,
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.status,
           edit: edit,
@@ -193,7 +193,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             onSelected: controller.selectStatus,
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.pricing,
           edit: edit,
@@ -217,7 +217,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
                 helperText: context.l10n.itemCostHelp,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               MoneyField(
                 label: context.l10n.itemExpectedPrice,
                 controller: _expected,
@@ -225,7 +225,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
                 helperText: context.l10n.itemExpectedPriceHelp,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               MoneyField(
                 label: context.l10n.itemMinimumPrice,
                 controller: _minimum,
@@ -236,11 +236,11 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _ListingsSection(item: item),
         _SuppliersSection(item: item),
         _PriceHistorySection(item: item),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.provenance,
           edit: edit,
@@ -259,23 +259,23 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
                 selected: edit.sourceId,
                 onSelected: controller.selectSource,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               ItemPurchaseDateField(
                 selected: edit.purchaseDate,
                 onSelected: controller.selectPurchaseDate,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               ItemCategoryField(
                 selected: edit.categoryId,
                 onSelected: controller.selectCategory,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
               ItemLocationField(
                 selected: edit.locationId,
                 onSelected: controller.selectLocation,
               ),
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
+              SizedBox(height: SDSpacingConstant.h16),
+              SDTextField(
                 label: context.l10n.commonBarcode,
                 controller: _barcode,
                 textInputAction: TextInputAction.done,
@@ -283,7 +283,7 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.description,
           edit: edit,
@@ -296,13 +296,13 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             ),
           ),
           reading: _LongText(value: item.description),
-          editing: SdTextFieldV3(
+          editing: SDTextField(
             label: context.l10n.commonDescription,
             controller: _description,
             maxLines: 3,
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         _Section(
           section: ItemDetailSection.notes,
           edit: edit,
@@ -312,13 +312,13 @@ class _ItemBodyState extends ConsumerState<_ItemBody> {
             () => controller.saveNotes(itemId: item.id, notes: _notes.text),
           ),
           reading: _LongText(value: item.notes),
-          editing: SdTextFieldV3(
+          editing: SDTextField(
             label: context.l10n.itemFormPrivateNotes,
             controller: _notes,
             maxLines: 3,
           ),
         ),
-        SizedBox(height: SdContentPaddingV3.bottomGap),
+        SizedBox(height: AppPadding.bottomGap),
       ],
     );
   }
@@ -367,7 +367,10 @@ class _Section extends StatelessWidget {
       onEdit: edit.editing == null ? () => onEdit(section) : null,
       onCancel: onCancel,
       onSave: onSave,
-      child: SdCardV3(child: isOpen ? editing : reading),
+      child: SDCard(
+        padding: AppPadding.card,
+        child: isOpen ? editing : reading,
+      ),
     );
   }
 }
@@ -383,24 +386,26 @@ class _OverviewFacts extends StatelessWidget {
   final Item item;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(
-        item.title,
-        style: context.textTheme3.titleMedium!.semiBold3.copyWith(
-          color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          item.title,
+          style: context.textTheme.titleMedium!.semiBold.copyWith(
+            color: context.palette.ink,
+          ),
         ),
-      ),
-      if (item.condition != null) ...<Widget>[
-        SizedBox(height: SdSpacingConstant.h8),
-        SdBadgeV3(
-          label: item.condition!.label(context),
-          color: item.condition!.color(context),
-        ),
+        if (item.condition != null) ...<Widget>[
+          SizedBox(height: SDSpacingConstant.h8),
+          SDTagPill(
+            label: item.condition!.label(context),
+            color: item.condition!.color(context),
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// The state the record is in — the section's whole answer.
@@ -410,13 +415,15 @@ class _StatusFacts extends StatelessWidget {
   final Item item;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: SdBadgeV3(
-      label: item.status.label(context),
-      color: item.status.color(context),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SDTagPill(
+        label: item.status.label(context),
+        color: item.status.color(context),
+      ),
+    );
+  }
 }
 
 /// How many there are — the section's whole answer.
@@ -431,20 +438,22 @@ class _QuantityFacts extends StatelessWidget {
   final Item item;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Text(
-      '${item.quantity}',
-      // **Red once the shelf is empty** — owner's rule, and the same predicate
-      // the card reads, so the two screens cannot disagree about which zero is
-      // a problem.
-      style: context.textTheme3.titleMedium!.semiBold3.tabular3.copyWith(
-        color: ItemConsistency.isShelfEmpty(item)
-            ? context.sdTheme3.danger
-            : context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        '${item.quantity}',
+        // **Red once the shelf is empty** — owner's rule, and the same predicate
+        // the card reads, so the two screens cannot disagree about which zero is
+        // a problem.
+        style: context.textTheme.titleMedium!.semiBold.tabular.copyWith(
+          color: ItemConsistency.isShelfEmpty(item)
+              ? context.palette.danger
+              : context.palette.ink,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// What it cost, and the floor the seller will not go under.
@@ -454,22 +463,24 @@ class _PricingFacts extends StatelessWidget {
   final Item item;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: <Widget>[
-      _DetailRow(
-        label: context.l10n.itemCost,
-        value: context.money(item.purchasePrice),
-      ),
-      _DetailRow(
-        label: context.l10n.itemExpectedPrice,
-        value: context.money(item.expectedPrice),
-      ),
-      _DetailRow(
-        label: context.l10n.itemMinimumPrice,
-        value: context.money(item.minimumPrice),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        _DetailRow(
+          label: context.l10n.itemCost,
+          value: context.money(item.purchasePrice),
+        ),
+        _DetailRow(
+          label: context.l10n.itemExpectedPrice,
+          value: context.money(item.expectedPrice),
+        ),
+        _DetailRow(
+          label: context.l10n.itemMinimumPrice,
+          value: context.money(item.minimumPrice),
+        ),
+      ],
+    );
+  }
 }
 
 /// A block of prose the seller wrote, or the dash saying they have not.
@@ -483,11 +494,13 @@ class _LongText extends StatelessWidget {
   final String? value;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Text(
-      value ?? context.l10n.emptyValuePlaceholder,
-      style: context.textTheme3.bodyMedium!.muted3(context),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        value ?? context.l10n.emptyValuePlaceholder,
+        style: context.textTheme.bodyMedium!.muted(context),
+      ),
+    );
+  }
 }

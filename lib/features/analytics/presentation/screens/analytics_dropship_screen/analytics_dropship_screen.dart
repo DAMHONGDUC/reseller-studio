@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../sourcing/providers.dart';
 import '../../../domain/services/dropship_performance.dart';
 import '../../../providers.dart';
@@ -31,30 +35,29 @@ class AnalyticsDropshipScreen extends ConsumerWidget {
     );
     final Map<String, String> names = ref.watch(sourceNamesProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.analyticsDropship),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.analyticsDropship),
       body: products.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.localShipping,
               title: context.l10n.analyticsDropshipEmptyTitle,
-              message: context.l10n.analyticsDropshipEmptyBody,
+              kind: SDEmptyKind.page,
+              body: context.l10n.analyticsDropshipEmptyBody,
             )
           : ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 _SplitCard(
                   title: context.l10n.fulfilmentStocked,
                   figures: split.stocked,
                 ),
-                SizedBox(height: SdContentPaddingV3.listItemGap),
+                SizedBox(height: AppPadding.listItemGap),
                 _SplitCard(
                   title: context.l10n.fulfilmentDropship,
                   figures: split.dropship,
                 ),
-                SdSectionHeaderV3(
-                  title: context.l10n.analyticsDropshipProducts,
-                ),
+                AppSectionHeader(title: context.l10n.analyticsDropshipProducts),
                 for (final DropshipProductPerformance row
                     in products) ...<Widget>[
                   MetricCard(
@@ -71,10 +74,10 @@ class AnalyticsDropshipScreen extends ConsumerWidget {
                       _ProfitRow(profit: row.profit),
                     ],
                   ),
-                  SizedBox(height: SdContentPaddingV3.listItemGap),
+                  SizedBox(height: AppPadding.listItemGap),
                 ],
                 if (shipTimes.isNotEmpty) ...<Widget>[
-                  SdSectionHeaderV3(
+                  AppSectionHeader(
                     title: context.l10n.analyticsSupplierShipTime,
                   ),
                   MetricCard(
@@ -106,20 +109,22 @@ class _SplitCard extends StatelessWidget {
   final FulfilmentFigures figures;
 
   @override
-  Widget build(BuildContext context) => MetricCard(
-    title: title,
-    rows: <Widget>[
-      MetricRow(
-        label: context.l10n.analyticsUnitsSold,
-        value: '${figures.lines}',
-      ),
-      MetricRow(
-        label: context.l10n.commonRevenue,
-        value: context.money(figures.revenue),
-      ),
-      _ProfitRow(profit: figures.profit),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return MetricCard(
+      title: title,
+      rows: <Widget>[
+        MetricRow(
+          label: context.l10n.analyticsUnitsSold,
+          value: '${figures.lines}',
+        ),
+        MetricRow(
+          label: context.l10n.commonRevenue,
+          value: context.money(figures.revenue),
+        ),
+        _ProfitRow(profit: figures.profit),
+      ],
+    );
+  }
 }
 
 class _ProfitRow extends StatelessWidget {
@@ -137,8 +142,8 @@ class _ProfitRow extends StatelessWidget {
       valueColor: value == null
           ? null
           : value.isNegative
-          ? context.sdTheme3.loss
-          : context.sdTheme3.profit,
+          ? context.palette.loss
+          : context.palette.profit,
     );
   }
 }

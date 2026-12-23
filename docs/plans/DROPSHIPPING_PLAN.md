@@ -131,7 +131,7 @@ What platforms allow sets the phase order.
 |---|---|---|
 | `items` | `fulfilment`: `stocked` (default) or `dropship` | A dropship item has no location; optional at create (hard rule 2) |
 | `sources` | New `SourceType.supplier`; `connectionId` when connected | A supplier *is* where stock comes from — Sourcing's ROI by source then covers suppliers with no new screen |
-| `orders` | `origin`: `manual` or `synced`; `connectionId` | A synced order's id is `SdId.owned(connectionId, externalOrderId)`, so a re-poll can never create it twice |
+| `orders` | `origin`: `manual` or `synced`; `connectionId` | A synced order's id is `SDId.owned(connectionId, externalOrderId)`, so a re-poll can never create it twice |
 | `listings` | `connectionId`, `externalListingId` already exists | A listing the app may revise on the platform |
 | `expenses` | `supplierOrderId` on a sample order's expense | A sample is a cost with no sale |
 | `workspaces` | `defaultBuyerPhone` | Suppliers refuse an order with no phone |

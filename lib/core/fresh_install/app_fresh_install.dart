@@ -14,19 +14,19 @@ import '../firestore/firestore_maintenance.dart';
 /// This app's half of the fresh-install check — the vendor calls, and nothing
 /// else.
 ///
-/// [SdFreshInstall] owns the question and the order; the design system imports
+/// [SDFreshInstall] owns the question and the order; the design system imports
 /// no Firebase SDK and no storage plugin, so what a wipe *does* on this device
-/// arrives through [SdFreshInstallHost]. Same split as `SdCrashReporter`.
+/// arrives through [SDFreshInstallHost]. Same split as `SDCrashReporter`.
 ///
 /// **There is no device-scoped store.** Nothing this app writes outlives a
 /// delete, so a reinstall is a first install already and that half of the
 /// check cannot fire. That is the difference from the sibling app, whose iOS
 /// Keychain kept a session across one.
-final class AppFreshInstall implements SdFreshInstallHost {
+final class AppFreshInstall implements SDFreshInstallHost {
   const AppFreshInstall();
 
   /// Take the device back to a fresh install if it needs it.
-  static Future<SdFreshInstallOutcome> run() => SdFreshInstall.run(
+  static Future<SDFreshInstallOutcome> run() => SDFreshInstall.run(
     logTag: LogTagConstant.freshInstall,
     buildStamp: AppEnv.flavor.name,
     installScoped: const _PrefsStore(),
@@ -60,7 +60,7 @@ final class AppFreshInstall implements SdFreshInstallHost {
 }
 
 /// `shared_preferences` behind the store the design system asks for.
-class _PrefsStore implements SdInstallScopedStore {
+class _PrefsStore implements SDInstallScopedStore {
   const _PrefsStore();
 
   @override
@@ -92,5 +92,5 @@ class _PrefsStore implements SdInstallScopedStore {
 /// A `FutureProvider` so it runs exactly once per launch however many times
 /// the gate rebuilds, and so the gate reads it as a plain `AsyncValue` rather
 /// than holding a future in `State`.
-final FutureProvider<SdFreshInstallOutcome> freshInstallProvider =
-    FutureProvider<SdFreshInstallOutcome>((Ref ref) => AppFreshInstall.run());
+final FutureProvider<SDFreshInstallOutcome> freshInstallProvider =
+    FutureProvider<SDFreshInstallOutcome>((Ref ref) => AppFreshInstall.run());

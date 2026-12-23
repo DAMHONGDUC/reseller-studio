@@ -43,8 +43,8 @@ What is stored, and what a field means: `docs/architecture/DATA_MODEL.md`. This 
 - **Never repurpose a field's meaning in place.** Two builds are always in the wild; redefining a stored field breaks the older one invisibly. Add a new field; leave the old one.
 - **Every failure crossing this boundary goes through `FailureMapper.guard`** (hard rule 6), and the `catch` logs the full error object, not a sentence about it (hard rule 8).
 - **A stream's failure is reported once, not once per retry.** `guard` wraps a future and a listener fails repeatedly, so `FirestoreStream` logs instead and remembers what it reported.
-  - A Firestore listener retries underneath the app, so a building index or a device with no signal repeats the same error every few seconds. With `SdLogger.error` reporting to Crashlytics, one missing index became dozens of identical non-fatals in one launch.
-  - The first failure is reported in full, and so is a *different* one; a repeat drops to `SdLogger.debug`; a snapshot arriving makes the next failure news again.
+  - A Firestore listener retries underneath the app, so a building index or a device with no signal repeats the same error every few seconds. With `SDLogger.error` reporting to Crashlytics, one missing index became dozens of identical non-fatals in one launch.
+  - The first failure is reported in full, and so is a *different* one; a repeat drops to `SDLogger.debug`; a snapshot arriving makes the next failure news again.
   - **The stream still carries every error to its watcher** — this changes what is recorded, never what the UI decides. `test/core/firestore/firestore_stream_test.dart` pins all three.
 
 ## Cloud Functions

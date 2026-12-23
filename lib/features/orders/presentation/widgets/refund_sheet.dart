@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../workspace/providers.dart';
 import '../../domain/entities/order.dart';
@@ -26,10 +27,7 @@ class RefundSheet extends ConsumerStatefulWidget {
   final Order order;
 
   static Future<void> show(BuildContext context, Order order) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => RefundSheet(order: order),
-      );
+      showSDSheet<void>(context, sheet: RefundSheet(order: order));
 
   @override
   ConsumerState<RefundSheet> createState() => _RefundSheetState();
@@ -75,15 +73,15 @@ class _RefundSheetState extends ConsumerState<RefundSheet> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.refundRecorded);
+      SDNotice(message: context.l10n.refundRecorded).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -109,20 +107,19 @@ class _RefundSheetState extends ConsumerState<RefundSheet> {
         _typed!.minor > 0 &&
         _typed! <= widget.order.salePrice;
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.refundTitle,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdStatTileV3(
+          SDStatTile(
             label: context.l10n.refundSoldFor,
             value: context.money(widget.order.salePrice),
             caption: already == null
                 ? null
                 : context.l10n.refundAlreadyRecorded(context.money(already)),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           MoneyField(
             label: context.l10n.refundAmount,
             isRequired: true,
@@ -134,18 +131,18 @@ class _RefundSheetState extends ConsumerState<RefundSheet> {
                 setState(() => _typed = Money.tryParse(value, currency)),
             onSubmitted: (_) => _submit(),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
-          SdButtonV3(
-            variant: SdButtonVariantV3.text,
+          SizedBox(height: SDSpacingConstant.h12),
+          SDButton(
             label: context.l10n.refundWholeSale,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: isBusy ? null : _fillWholeSale,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV3(
-            variant: SdButtonVariantV3.destructive,
+          SizedBox(height: SDSpacingConstant.h16),
+          SDButton(
             label: context.l10n.refundAction,
-            expand: true,
             busy: isBusy,
+            variant: SDButtonVariant.danger,
             onPressed: isBusy || !isValid ? null : _submit,
           ),
         ],

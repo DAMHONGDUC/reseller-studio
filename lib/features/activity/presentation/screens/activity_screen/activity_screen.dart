@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../auth/providers.dart';
 import '../../../domain/entities/activity_entry.dart';
 import '../../../providers.dart';
@@ -30,21 +33,24 @@ class ActivityScreen extends ConsumerWidget {
     final List<ActivityEntry> entries =
         ref.watch(recentActivityProvider).value ?? const <ActivityEntry>[];
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.activityTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.activityTitle),
       body: entries.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.history,
               title: context.l10n.activityEmptyTitle,
-              message: context.l10n.activityEmptyMessage,
+              kind: SDEmptyKind.page,
+              body: context.l10n.activityEmptyMessage,
             )
           : ListView.separated(
-              padding: SdContentPaddingV3.fullBleed(context),
+              padding: AppPadding.fullBleed(context),
               itemCount: entries.length,
-              separatorBuilder: (BuildContext context, int _) =>
-                  const SdDividerV3(),
-              itemBuilder: (BuildContext context, int index) =>
-                  _ActivityRow(entry: entries[index]),
+              separatorBuilder: (BuildContext context, int _) {
+                return const SDDivider();
+              },
+              itemBuilder: (BuildContext context, int index) {
+                return _ActivityRow(entry: entries[index]);
+              },
             ),
     );
   }

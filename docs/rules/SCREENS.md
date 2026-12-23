@@ -2,23 +2,23 @@
 
 Read when building or changing a screen: its app bar, scrolling list, empty state, or search mode.
 
-Ported from the sibling app (BaroEase), whose chrome is frosted glass the body scrolls behind. **v3's chrome is opaque and takes real layout space**, so every rule that made content pass *under* a bar is dropped here or kept for a stated different reason. Do not port the dropped ones back — see `DECISIONS.md` § v3 keeps its own chrome.
+Ported from the sibling app (BaroEase), whose chrome is frosted glass the body scrolls behind. **This app's bar is opaque and takes real layout space**, so every rule that made content pass *under* a bar is dropped here or kept for a stated different reason. Do not port the dropped ones back — see `DECISIONS.md` § The app keeps its own chrome.
 
-No spacing values here. Every inset, gap and padding named comes from `SdContentPaddingV3` alone — `DESIGN_SYSTEM.md` § Spacing.
+No spacing values here. Every inset, gap and padding named comes from `AppPadding` alone — `DESIGN_SYSTEM.md` § Spacing.
 
 ## The frame
 
 - **A screen wider than a phone caps and centres its body** — that rule and everything else that varies with window width is in `docs/rules/RESPONSIVE.md`. Nothing here depends on width unless it says so.
-- **A screen never constructs an `AppBar`.** It passes `SdAppBarV3` to `SdScaffoldV3`, or uses `SdSearchHeaderV3` when the search box is the point. One widget owns the bar, so two screens cannot drift into two.
+- **A screen never constructs an `AppBar`.** It passes `AppHeader` to `SDScaffold`, or uses `AppSearchHeader` when the search box is the point. One widget owns the bar, so two screens cannot drift into two.
 - **The bar inserts its own leading button for any route that can pop**, and passes `automaticallyImplyLeading: false` so the framework cannot add a second.
-- **A screen's create action comes through `AppAddFabScaffold`** — the `+` `SdFabV3`, no title, same button, same place, every screen. An always-apply rule in root `CLAUDE.md`; the design-system half is in `DESIGN_SYSTEM.md`.
-- **A screen with content and an action button pins the button to the bottom** — owner's rule. First stated for workspace setup, then every add and edit screen, now all of them: wherever content scrolls and the screen has an action, content scrolls and the action holds the bottom edge. A seller never scrolls to find how to finish, and finishing sits in the same place everywhere. **This is not the `SdFabV3` rule above and does not compete with it**: that one is a list screen creating a row; this one is a screen acting on what it shows.
+- **A screen's create action comes through `AppAddFabScaffold`** — the `+` `SDFloatingButton`, no title, same button, same place, every screen. An always-apply rule in root `CLAUDE.md`; the design-system half is in `DESIGN_SYSTEM.md`.
+- **A screen with content and an action button pins the button to the bottom** — owner's rule. First stated for workspace setup, then every add and edit screen, now all of them: wherever content scrolls and the screen has an action, content scrolls and the action holds the bottom edge. A seller never scrolls to find how to finish, and finishing sits in the same place everywhere. **This is not the `SDFloatingButton` rule above and does not compete with it**: that one is a list screen creating a row; this one is a screen acting on what it shows.
   - **`AppPinnedAction` (`core/widgets/`) is the one implementation.** Three screens wrote their own before it was extracted — three chances for the gap above the button to differ. A screen chooses only its `variant`; the geometry is fixed.
-  - The action sits **below** the scroll view, never floating over it, so content never passes behind it. So it wears no surface and no blur — `SdContentPaddingV3.pinnedActionsGap` above it is the whole separation, and `SdContentPaddingV3.bottom(context)` below it clears the home indicator.
+  - The action sits **below** the scroll view, never floating over it, so content never passes behind it. So it wears no surface and no blur — `AppPadding.pinnedActionsGap` above it is the whole separation, and `AppPadding.bottom(context)` below it clears the home indicator.
   - The screen passes the button's state down; the widget holding it stays small enough that a keystroke rebuilds it, not the fields above.
   - **Two actions stack, never side by side, primary lowest.** Business details pins Save with Delete this business above it. A `Row` shrinks both labels and puts a destructive verb a thumb's width from the safe one; stacked, the button under the resting thumb is always the one the screen is for. `AppPinnedAction.secondary` is the slot; both share one bottom inset — a second padded widget would clear the home indicator twice.
   - **The second slot is not only for a destructive verb.** Quick Add pins Save with "Save and add another" above it — same stacking, same reason; the variant says which is which. The slot must never hold a second way to do the same thing at the same weight.
-  - **The gap between the two is `SdContentPaddingV3.stackedActionsGap`, drawn by the slot** — owner's rule; it **reverses "a conditional second action carries its own gap"**. Two of the three screens with a second action drew no gap and their buttons touched, while the third drew its own — the exact drift a shared widget exists to stop, the same argument that put the insets above and below the slot inside it.
+  - **The gap between the two is `AppPadding.stackedActionsGap`, drawn by the slot** — owner's rule; it **reverses "a conditional second action carries its own gap"**. Two of the three screens with a second action drew no gap and their buttons touched, while the third drew its own — the exact drift a shared widget exists to stop, the same argument that put the insets above and below the slot inside it.
   - **A second action that does not apply is `null`, never an empty widget.** That is what the old rule really guarded: `_DangerZone` rendered `SizedBox.shrink()` for a seller who cannot delete, so a slot-owned gap would leave a hole above Save. The screen decides whether a second action exists; the slot decides how it looks.
   - **A button that does not apply disappears, never moves.** A screen with a conditional action — Subscription sells only to a non-paying seller, the paywall buys only once the store answers — renders nothing in the slot, and the scroll view takes the space back. Never leave a disabled button pinned to explain a state; the content above does.
 
@@ -27,7 +27,7 @@ No spacing values here. Every inset, gap and padding named comes from `SdContent
   - **An empty state's action stays in the empty state.** No content exists to pin it away from — the empty state *is* the screen — and `AppListEmptyState` already owns its place.
   - **A detail screen's Actions button stays in the app bar**: it opens a sheet of several verbs instead of committing one. Its own owner's rule, further down.
   - **A selection bar is already pinned** and stays a `bottomNavigationBar`: it appears with the selection and replaces the FAB, which a pinned action below the list cannot do.
-  - A sheet only as tall as its content already has this shape — its action is its last row — and needs nothing. **A sheet that scrolls is a screen for this rule**: `PaywallScreen` is a route presented as a sheet, takes nine tenths of the height whatever the store returns, and holds its purchase button outside the scroll. It is the one place not using `AppPinnedAction` — `SdBottomSheetV3` already pays the horizontal gutter and home-indicator inset, so the shared widget would draw both twice. Only `pinnedActionsGap` is taken from it.
+  - A sheet holds its one button in `AppSheet.action`, under the scrolling body. `PaywallScreen` is a route shown as a sheet: it holds its purchase button the same way, above its own footer.
 
 ## The device status bar — one source, and the platforms disagree
 
@@ -53,8 +53,8 @@ Reseller Studio ships light **and** dark, so this is not set-and-forget: the wro
 
 The floating glass bar, `extendBody`, and the `floatingNav: true` padding that goes with it are in `DESIGN_SYSTEM.md` § The tab bar. What belongs here is about the shell, not the bar:
 
-- **The selection indicator slides, never fades.** Same duration as all other chrome, from `SdMotionV3`. No flash, no strobe.
-- **The complete frame is `SdBottomNavigationV3`.** Owner's rule. It owns the glass bar and adjacent-tab swipe; `AppShell` owns only GoRouter branch selection, analytics and localized destination data.
+- **The selection indicator slides, never fades.** Same duration as all other chrome, from `SDMotion`. No flash, no strobe.
+- **The complete frame is `AppBottomNavigation`.** Owner's rule. It owns the glass bar and adjacent-tab swipe; `AppShell` owns only GoRouter branch selection, analytics and localized destination data.
 - **Tabs are branches of an `IndexedStack`: no route is pushed, so a navigator observer sees nothing.** Screen-view analytics for the five tabs cannot come from the router, or tab analytics are silently empty and read as if nobody uses the app. `AppShell` logs from `initState` and `didUpdateWidget` — the session's first tab counts; re-tapping the active tab does not — through `AppAnalytics.tabViewed`, naming the tab from `NavTabConstant`. **The name is an identifier, never a localized label**: one that changes with locale splits a tab into two series.
   - The one analytics event raised from a widget, not a controller. No controller sits between a tab tap and the shell, and it is a lifecycle callback, never `build`.
   - **Every other screen is `AppScreenTracker`'s** (`core/analytics/`). It listens to the router delegate — the whole stack, not one of six navigators — and reports the top screen's route template (`/orders/:orderId`), never its location, so no record id reaches the report. It skips `AppRoutes.tabRoots`, counted above; a new tab root goes into that set or is counted twice.
@@ -66,8 +66,8 @@ The floating glass bar, `extendBody`, and the `floatingNav: true` padding that g
 - **Item spacing is `SliverList.separated` with `listItemGap`** — never a tile margin, never a raw number. Rows that inset themselves sit flush and take no gap.
 - **Bounce only when content overflows.** Material's default wraps iOS physics in `AlwaysScrollableScrollPhysics`, so every short list drags and bounces against nothing — idle motion on a screen with none to give. Pass `AlwaysScrollableScrollPhysics` **explicitly and only** where pull-to-refresh must work on content shorter than the viewport.
 - **Never nest two scrollables on one axis.** Where a widget scrolls horizontally itself — a chip strip, a thumbnail row — hand it a bare row.
-- **Chrome driven by scroll position reads a `NotificationListener` on the list** and compares `metrics.pixels` with the element's own extent. **Ignore nested notifications (`notification.depth != 0`)** or a horizontal chip row inside the list drives the collapse. The threshold is a static on its own widget; an element that must fully scroll out before firing must start at offset 0, so nothing may be padded in above it. `SdSearchHeaderV3` and `SdBottomNavigationV3` are the two implementations — read them before writing a third.
-- **Pull-to-refresh is one wrapper.** No v3 refresh indicator exists yet; when one is added it goes in the package, not a screen. Its `edgeOffset` is 0 under this app's opaque bar — the scaffold already subtracted the bar — and the header's own height on a screen whose scrollable starts with a search header, so the spinner drops in below the chips, not over them.
+- **Chrome driven by scroll position reads a `NotificationListener` on the list** and compares `metrics.pixels` with the element's own extent. **Ignore nested notifications (`notification.depth != 0`)** or a horizontal chip row inside the list drives the collapse. The threshold is a static on its own widget; an element that must fully scroll out before firing must start at offset 0, so nothing may be padded in above it. `AppSearchHeader` and `AppBottomNavigation` are the two implementations — read them before writing a third.
+- **Pull-to-refresh is one wrapper.** No refresh indicator exists yet; when one is added it goes in the kit, not a screen. Its `edgeOffset` is 0 under this app's opaque bar — the scaffold already subtracted the bar — and the header's own height on a screen whose scrollable starts with a search header, so the spinner drops in below the chips, not over them.
 
 ## A filtered list says how many filters are on, and offers Reset
 
@@ -104,7 +104,7 @@ Owner's rule. The splash stays up for `SplashHoldController.minimum` every time 
 - **It re-arms whenever the app starts deciding again**, which covers sign-in. `appIsResolvingProvider` is the signal, mirroring the redirect's own splash conditions — change one, change the other.
 - **The clock belongs to `SplashScreen`, not the hold.** What is awaited is the animation being *seen*, so it starts when the screen appears and cancels when it goes — nothing counts down while the loading view is not up, and a test that never shows it has no timer left running.
 - **A standing hold is left alone.** A second question arriving mid-swing does not restart it, or a seller whose profile and workspace land a moment apart waits twice.
-- The animation is `SdLoadingV3Page`, the page-sized half of the one loading indicator (`DESIGN_SYSTEM.md`).
+- The animation is `SDLoading(page: true)`, the page-sized half of the one loading indicator (`DESIGN_SYSTEM.md`).
 
 ## Empty states
 
@@ -115,8 +115,8 @@ Owner's rule. The splash stays up for `SplashHoldController.minimum` every time 
 - **The "not started yet" half carries an action; the filter half does not.** A filter's fix is already on screen. A first empty list is where a new seller stops, so it names the next step and opens it — even on lists with no create action, where the step is upstream (Listings sends the seller to Inventory).
 - **A list with a create action offers that action, never a detour.** Orders was the exception until it got one: its button and empty state both open the record-sale screen, with the same words. An empty state pointing elsewhere than the screen's own create button teaches a route the seller must unlearn (`lib/features/orders/CLAUDE.md`).
 
-- **An empty *block* is not an empty screen; it says so with `SdEmptyStateVariantV3.inline`.** Owner's rule. The page variant carries the screen's own band — 32 above, 32 plus the floating bar's footprint below — right when the empty state *is* the screen, wrong once it is one item in a list. Analytics' marketplace breakdown sits between two headings; that band put a hundred points of dead air under three lines and made the words read as set too high.
-  - **The inline block keeps the container the rows would fill.** The breakdown renders the same `SdCardV3` either way, so the screen's rhythm does not change with the data, and the words centre on the card's own padding.
+- **An empty *block* is not an empty screen; it says so with `SDEmptyKind.inline`.** Owner's rule. The page variant carries the screen's own band — 32 above, 32 plus the floating bar's footprint below — right when the empty state *is* the screen, wrong once it is one item in a list. Analytics' marketplace breakdown sits between two headings; that band put a hundred points of dead air under three lines and made the words read as set too high.
+  - **The inline block keeps the container the rows would fill.** The breakdown renders the same `SDCard` either way, so the screen's rhythm does not change with the data, and the words centre on the card's own padding.
   - **Filling the height is not centring.** `Column(mainAxisSize: max)` makes the column *be* the space and puts its children at the top — the opposite of how it looks. The `Center` above does the centring, and only while the column stays `min`.
   - `test/features/analytics/marketplace_breakdown_empty_test.dart` pins the card and the equal air.
 
@@ -172,7 +172,7 @@ Owner's call, approved with `docs/plans/UI_POLISH_PLAN.md`; the owner later remo
 
 ## Home carries Quick Action, and it must stay complete
 
-Owner's rule. Create actions are scattered by design — each lives on the screen owning its records, behind that screen's own `SdFabV3`. Right for a seller already on the screen, wrong for one who opened the app holding a receipt, so Home lists **every** one.
+Owner's rule. Create actions are scattered by design — each lives on the screen owning its records, behind that screen's own `SDFloatingButton`. Right for a seller already on the screen, wrong for one who opened the app holding a receipt, so Home lists **every** one.
 
 `QuickActionConstant.actions` is that list, the only one. A row pushes the screen owning the action; it never opens a form Home would then have to know how to save.
 
@@ -186,7 +186,7 @@ Owner's rule. Create actions are scattered by design — each lives on the scree
 
 - **`WorkflowConstant.steps` is the content and stays the only copy of the chain.** The sheet and About's diagram draw the same data — a second list for the sheet is how the app ends up teaching two workflows.
 - **A step carries `isOptional`, meaning the app never blocks on it** — not "unimportant". Listing, shipping and recording a source can all be skipped and the seller still gets paid, by hard rule 2: requirements attach when a record *moves*, never at creation. Saying so is the badge's point: a seller who thinks all nine are mandatory goes back to the spreadsheet.
-- The badge is `SdBadgeV3` in the neutral tone. Optional is not a warning.
+- The badge is `SDTagPill` in the neutral tone. Optional is not a warning.
 
 The shortcut card at the top of Home is named after the section it lands on and scrolls to the end — a card saying something other than where it goes lies.
 

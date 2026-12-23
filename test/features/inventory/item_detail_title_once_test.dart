@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/widgets/app_header.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
-import 'package:system_design_v3/v3.dart';
 
 import '../../support/pump_app.dart';
 
@@ -12,7 +12,7 @@ void main() {
   const String title = 'Nike windbreaker — XL';
 
   Finder inBar(String text) =>
-      find.descendant(of: find.byType(SdAppBarV3), matching: find.text(text));
+      find.descendant(of: find.byType(AppHeader), matching: find.text(text));
 
   testWidgets('the bar takes the title only after the summary scrolls away', (
     WidgetTester tester,

@@ -41,7 +41,7 @@ final class PhotoPicker {
 
       final bool blocked = await permissions.isBlocked(permission);
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.permission,
         'Photo permission refused',
         <String, Object>{'permission': permission.name, 'blocked': blocked},

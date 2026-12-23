@@ -35,10 +35,10 @@ class _ExportPack extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -54,11 +54,11 @@ class _ExportPack extends ConsumerWidget {
         children: <Widget>[
           Text(
             context.l10n.taxPackChecked(gaps.checkedOrders),
-            style: context.textTheme3.bodyMedium!.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             gaps.isClear
                 ? context.l10n.taxPackExact
@@ -66,29 +66,27 @@ class _ExportPack extends ConsumerWidget {
                     gaps.missingPayouts.length,
                     gaps.unknownCost.length,
                   ),
-            style: context.textTheme3.bodySmall!.copyWith(
+            style: context.textTheme.bodySmall!.copyWith(
               // Amber, never red: an estimate is not an error, and the
               // pack is still exportable — it just says so out loud.
               color: gaps.isClear
-                  ? context.sdTheme3.textSecondary
-                  : context.sdTheme3.warning,
+                  ? context.palette.muted
+                  : context.palette.warning,
             ),
           ),
           if (!gaps.isClear) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h8),
-            SdButtonV3(
-              variant: SdButtonVariantV3.text,
+            SizedBox(height: SDSpacingConstant.h8),
+            SDButton(
               label: context.l10n.taxPackFixFirst,
-              size: SdButtonSizeV3.small,
+              variant: SDButtonVariant.secondary,
+              size: SDButtonSize.small,
               onPressed: () => context.push(AppRoutes.books),
             ),
           ],
-          SizedBox(height: SdSpacingConstant.h12),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
+          SizedBox(height: SDSpacingConstant.h12),
+          SDButton(
             label: context.l10n.taxPackExport,
             icon: AppIconConstant.download,
-            expand: true,
             busy: isBusy,
             onPressed: isBusy ? null : () => _export(context, ref),
           ),

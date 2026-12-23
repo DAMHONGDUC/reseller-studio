@@ -43,13 +43,11 @@ void main() {
     test('a name is enough, and the rest stays unentered', () async {
       final ProviderContainer container = await ready();
 
-      final String? id = await sourcing(
-        container,
-      ).saveSource(name: '  Camden car boot  ', address: '   ', notes: '');
+      final String? id = await sourcing(container)
+          .saveSource(name: '  Camden car boot  ', address: '   ', notes: '');
 
-      final Source saved = (await sources(
-        container,
-      )).firstWhere((Source source) => source.id == id);
+      final Source saved = (await sources(container))
+          .firstWhere((Source source) => source.id == id);
 
       expect(saved.name, 'Camden car boot');
       // An empty box is "not entered", which is null — never an empty string
@@ -90,13 +88,11 @@ void main() {
       final ProviderContainer container = await ready();
       final DateTime date = DateTime(2026, 5, 4);
 
-      final String? id = await sourcing(
-        container,
-      ).savePurchase(purchaseDate: date);
+      final String? id = await sourcing(container)
+          .savePurchase(purchaseDate: date);
 
-      final Purchase saved = (await purchases(
-        container,
-      )).firstWhere((Purchase purchase) => purchase.id == id);
+      final Purchase saved = (await purchases(container))
+          .firstWhere((Purchase purchase) => purchase.id == id);
 
       expect(saved.purchaseDate, date);
       // Not zero: nobody has entered what left the seller's pocket, and a
@@ -116,9 +112,8 @@ void main() {
           sourceId: 'src-1',
         );
 
-        final Purchase saved = (await purchases(
-          container,
-        )).firstWhere((Purchase purchase) => purchase.id == id);
+        final Purchase saved = (await purchases(container))
+            .firstWhere((Purchase purchase) => purchase.id == id);
 
         expect(saved.totalCost, const Money(4000, 'USD'));
         expect(saved.sourceId, 'src-1');
@@ -134,9 +129,9 @@ void main() {
       );
 
       expect(
-        (await purchases(
-          container,
-        )).firstWhere((Purchase purchase) => purchase.id == id).totalCost,
+        (await purchases(container))
+            .firstWhere((Purchase purchase) => purchase.id == id)
+            .totalCost,
         isNull,
       );
     });
@@ -183,9 +178,8 @@ void main() {
     test('an empty barcode on a location is unentered', () async {
       final ProviderContainer container = await ready();
 
-      await catalog(
-        container,
-      ).saveLocation(name: 'Bin 9', kind: LocationKind.bin, barcode: '   ');
+      await catalog(container)
+          .saveLocation(name: 'Bin 9', kind: LocationKind.bin, barcode: '   ');
 
       final StorageLocation saved =
           (await container

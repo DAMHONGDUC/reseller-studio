@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/app_filter_sheet_actions.dart';
 import 'package:reseller_studio/core/widgets/app_filter_strip.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 /// Finds the buttons in a filter sheet's footer, and the chips on the strip
 /// that open one.
@@ -13,12 +14,12 @@ final class FilterSheetFinder {
   /// name.
   static Finder stripChip(String label) => find.descendant(
     of: find.byType(AppFilterStrip),
-    matching: find.widgetWithText(SdFilterChipV3, label),
+    matching: find.widgetWithText(SDChoiceChip, label),
   );
 
   /// Whether the strip's chip labelled [label] is drawn selected.
   static bool stripChipSelected(WidgetTester tester, String label) =>
-      tester.widget<SdFilterChipV3>(stripChip(label)).selected;
+      tester.widget<SDChoiceChip>(stripChip(label)).selected;
 
   /// Scrolls the strip to [label]'s chip and taps it — the chips run past a
   /// phone's width.
@@ -37,9 +38,20 @@ final class FilterSheetFinder {
   /// Whether the footer's Reset can be pressed.
   static bool resetEnabled(WidgetTester tester) =>
       tester
-          .widget<SdButtonV3>(
-            find.ancestor(of: reset(), matching: find.byType(SdButtonV3)),
+          .widget<SDButton>(
+            find.ancestor(of: reset(), matching: find.byType(SDButton)),
           )
           .onPressed !=
       null;
+
+  /// A chip whose label carries its count, "Draft 3".
+  static Finder countedChip(String label) => find.byWidgetPredicate(
+    (Widget widget) =>
+        widget is SDChoiceChip &&
+        RegExp('^$label \\d+\$').hasMatch(widget.label),
+  );
+
+  /// An option in a sheet by its name, whether or not its count follows.
+  static Finder option(String label) =>
+      find.textContaining(RegExp('^$label( \\d+)?\$'));
 }

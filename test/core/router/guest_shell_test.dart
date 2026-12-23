@@ -1,16 +1,20 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/local/guest_workspace_service.dart';
 import 'package:reseller_studio/core/local/local_database.dart';
 import 'package:reseller_studio/core/local/local_providers.dart';
 import 'package:reseller_studio/core/router/app_router.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
 import 'package:reseller_studio/core/theme/app_theme.dart';
+import 'package:reseller_studio/core/widgets/app_bottom_navigation.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
 import 'package:reseller_studio/features/auth/providers.dart';
 import 'package:reseller_studio/features/carriers/domain/entities/carrier.dart';
@@ -18,7 +22,6 @@ import 'package:reseller_studio/features/inventory/domain/entities/item_category
 import 'package:reseller_studio/features/marketplaces/domain/entities/marketplace.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_design_v3/v3.dart';
 
 /// **A guest gets the whole app** — hard rule 1, after
 /// `docs/rules/GUEST_MODE.md` reversed it.
@@ -70,16 +73,18 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: AppScreenUtil(
-          builder: (BuildContext context) => MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-            localizationsDelegates: const <LocalizationsDelegate<Object>>[
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-          ),
+          builder: (BuildContext context) {
+            return MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: router,
+              localizationsDelegates: const <LocalizationsDelegate<Object>>[
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -163,8 +168,8 @@ void main() {
     await goTo(tester, AppRoutes.home);
 
     await tester.drag(
-      find.byKey(SdBottomNavigationV3.swipeSurfaceKey),
-      Offset(-SdBottomNavigationV3.swipeDistance * 2, 0),
+      find.byKey(AppBottomNavigation.swipeSurfaceKey),
+      Offset(-AppBottomNavigation.swipeDistance * 2, 0),
     );
     await tester.pumpAndSettle();
 

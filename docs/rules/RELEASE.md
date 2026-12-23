@@ -8,10 +8,10 @@ Two independent halves: **env config is what a build carries; fastlane is what h
 
 | Kind of config | Reaches the app by | Files |
 |---|---|---|
-| Dart-visible values | `--dart-define-from-file=env/<flavour>.json` | `env/dev.json`, `env/prod.json` |
+| Dart-visible values | `--dart-define-from-file=env_assets/<flavour>/env.json` | `env_assets/dev/env.json`, `env_assets/prod/env.json` |
 | Native SDK config | Read by the platform at build time | `ios/Runner/GoogleService-Info.plist`, `android/app/google-services.json`, `ios/Runner/Info.plist` |
 
-**Nothing ties the two together.** `env/prod.json` beside a dev `GoogleService-Info.plist` compiles, installs, launches, and writes into the wrong Firestore. Every guard below exists for that one gap: `packages/script-tools/flutter/prepare_env.sh` keeps the halves in step; `verify_flavor_config` in the beta lane is the last place to catch a mismatch.
+**Nothing ties the two together.** `env_assets/prod/env.json` beside a dev `GoogleService-Info.plist` compiles, installs, launches, and writes into the wrong Firestore. Every guard below exists for that one gap: `packages/script-tools/flutter/prepare_env.sh` keeps the halves in step; `verify_flavor_config` in the beta lane is the last place to catch a mismatch.
 
 `ios/Runner/Info.plist` is listed because it carries the Google sign-in URL scheme — the reversed client id of **one** Firebase project. Wrong flavour: the Google sheet opens and the callback never arrives.
 
@@ -21,27 +21,32 @@ Gitignored, one set per flavour, your own copies:
 
 ```text
 env_assets/
-  dev.json                          prod.json
-  dev-google-services.json          prod-google-services.json
-  dev-GoogleService-Info.plist      prod-GoogleService-Info.plist
-  dev-Info.plist                    prod-Info.plist
+├── dev/                        prod/ holds the same files
+│   ├── env.json                dart-defines, read in place
+│   ├── Info.plist
+│   ├── GoogleService-Info.plist
+│   ├── google-services.json
+│   └── function.env
+└── fastlane/
+    ├── fastlane.env
+    └── AuthKey_<KEY_ID>.p8
 ```
 
 `make env-dev` / `make env-prod` copies them to where the build reads them. The script's contract, none of it optional:
 
 - **Every copy replaces the destination whole.** Owner's rule. The source's bytes land on the destination; nothing that was there survives — never a merge, never "keep the keys it already had", never an edit adding the flavour's values to someone else's file. A merged file is the one state this script exists to prevent: half says dev, half says prod, and nothing on disk says which. A tracked destination (`ios/Runner/Info.plist`) is overwritten like any other.
-  - `make setup` is the opposite, with no conflict: it seeds `env/*.json` from the templates **only when the file is missing**, so it never touches a real one. `make env-<flavour>` installs a flavour, and installing means replacing.
-- **Both `env/*.json` every run; only the native pair is flavour-picked.** One destination each, so nothing is chosen at build time.
-- **Destinations carry no `dev-`/`prod-` prefix.** The google-services gradle plugin and the Runner target read those exact paths; a prefixed copy beside them is a file nothing opens.
+  - `make setup-env` is the opposite: it writes a template **only where the file is missing**, so it never touches a real one. `make check-env` names what is missing, never a value.
+- **`env.json` is read in place**; only the native files are copied.
+- **No file carries a flavour in its name; the folder does.** The google-services gradle plugin and the Runner target read those exact paths; a prefixed copy beside them is a file nothing opens.
 - **Check every source first, copy after.** A run dying on the third file leaves the tree half one environment, half the other, and nothing on disk says so.
 - **It copies bytes and never reads them** (hard rule 9). The installed `Info.plist` is complete as supplied; no script derives or patches a URL scheme after the copy.
-- **`ios/Runner/Info.plist` comes from `env_assets/<flavour>-Info.plist`, like every other native file.** Owner's rule. The Runner target reads one path, so the flavour's plist is copied onto it, not patched into the tracked one — a hand-edit surviving a flavour switch is the same hazard as a dev `GoogleService-Info.plist` beside `env/prod.json`, one file lower.
+- **`ios/Runner/Info.plist` comes from `env_assets/<flavour>/Info.plist`, like every other native file.** Owner's rule. The Runner target reads one path, so the flavour's plist is copied onto it, not patched into the tracked one — a hand-edit surviving a flavour switch is the same hazard as a dev `GoogleService-Info.plist` beside `env_assets/prod/env.json`, one file lower.
 
 **The flavour plists are complete build inputs.** Each carries its Google sign-in callback beside the shared usage strings, deep-link scheme and orientations; the release workflow installs the chosen file with no second derivation step.
 
 **`ios/Runner/Info.plist` is tracked, and `make env-<flavour>` overwrites it.** Deliberate, and it dirties the working tree: the installed file pins one flavour, so **never commit it**.
 
-**A change to the tracked `Info.plist` goes into both `env_assets/*-Info.plist` in the same turn.** The next `make env-<flavour>` replaces the file whole, so a fix made only to the tracked copy is undone by the next flavour switch — how the locales and the portrait lock were lost twice. The flavour files should differ from the tracked one in the Google sign-in callback only; `portrait_orientation_test` and `shipping_locales_test` read the installed file and fail when they drift.
+**A change to the tracked `Info.plist` goes into both `env_assets/*/Info.plist` in the same turn.** The next `make env-<flavour>` replaces the file whole, so a fix made only to the tracked copy is undone by the next flavour switch — how the locales and the portrait lock were lost twice. The flavour files should differ from the tracked one in the Google sign-in callback only; `portrait_orientation_test` and `shipping_locales_test` read the installed file and fail when they drift.
 
 ## Nobody archives from Xcode
 
@@ -49,7 +54,7 @@ env_assets/
 
 The script also:
 
-- fails early when `env/<flavour>.json` or the plist is missing (**existence only, never contents**);
+- fails early when `env_assets/<flavour>/env.json` or the plist is missing (**existence only, never contents**);
 - wipes `build/ios/ipa` first, so the glob afterwards matches exactly one file — the one just built;
 - reads the version from `pubspec.yaml` instead of taking a `--build-number` flag — see `docs/rules/COMMANDS.md`.
 

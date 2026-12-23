@@ -24,19 +24,19 @@ class _DangerZone extends ConsumerWidget {
   /// and no export first — the same shape as deleting the account, which is
   /// the only other control in the app that destroys records.
   Future<void> _confirm(BuildContext context, WidgetRef ref) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.workspaceDeleteConfirmTitle,
         message: context.l10n.workspaceDeleteConfirmBody(workspace.name),
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.workspaceDeleteConfirm,
             isDestructive: true,
             onPressed: () => _delete(context, ref),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -54,10 +54,10 @@ class _DangerZone extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -72,11 +72,15 @@ class _DangerZone extends ConsumerWidget {
       ref.watch(canDeleteWorkspaceProvider);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SdButtonV3(
-    variant: SdButtonVariantV3.destructive,
-    label: context.l10n.workspaceDelete,
-    icon: AppIconConstant.deleteForever,
-    expand: true,
-    onPressed: () => _confirm(context, ref),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SizedBox(
+      width: double.infinity,
+      child: SDButton(
+        label: context.l10n.workspaceDelete,
+        icon: AppIconConstant.deleteForever,
+        variant: SDButtonVariant.danger,
+        onPressed: () => _confirm(context, ref),
+      ),
+    );
+  }
 }

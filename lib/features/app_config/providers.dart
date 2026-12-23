@@ -65,7 +65,7 @@ final FutureProvider<PackageInfo?> packageInfoProvider =
       try {
         return await PackageInfo.fromPlatform();
       } catch (error, stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.appConfig,
           'Could not read the package info — nothing will be forced',
           error: error,
@@ -190,7 +190,9 @@ final Provider<bool> accountBlockedProvider = Provider<bool>(
 /// appears the moment the answer does.
 final Provider<AppErrorNotice?> appErrorNoticeProvider =
     Provider<AppErrorNotice?>((Ref ref) {
-      final AppErrorNotice notice = ref.watch(_resolvedConfigProvider).errorNotice;
+      final AppErrorNotice notice = ref
+          .watch(_resolvedConfigProvider)
+          .errorNotice;
 
       return notice.shows ? notice : null;
     });

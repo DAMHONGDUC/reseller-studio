@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../providers.dart';
 import '../../search_subtitle.dart';
@@ -72,22 +74,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final String query = ref.watch(searchQueryProvider);
     final List<SearchHit> hits = ref.watch(searchResultsProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.homeShortcutSearch),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.homeShortcutSearch),
       body: Column(
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV3.horizontal,
-            ),
-            child: SdSearchFieldV3(
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+            child: SDSearchField(
               controller: _controller,
               // The screen exists to be typed into; a keyboard the seller has
               // to summon costs a tap on every search.
               autofocus: true,
               hint: context.l10n.searchTitleSkuBarcodeOrderOrTracking,
-              clearTooltip: 'Clear search',
+              clearLabel: 'Clear search',
               onChanged: (String value) =>
                   ref.read(searchQueryProvider.notifier).update(value),
             ),
@@ -95,30 +95,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Expanded(
             child: switch (hits) {
               _ when query.trim().length < SearchConstant.minimumQueryLength =>
-                SdEmptyStateV3(
+                SDEmptyState(
                   icon: AppIconConstant.search,
                   title: context.l10n.searchSearchEverything,
-                  message: context.l10n.searchItemsOrdersListingsAndSourcesType,
+                  kind: SDEmptyKind.page,
+                  body: context.l10n.searchItemsOrdersListingsAndSourcesType,
                 ),
-              _ when hits.isEmpty => SdEmptyStateV3(
+              _ when hits.isEmpty => SDEmptyState(
                 icon: AppIconConstant.searchOff,
                 title: context.l10n.searchNothingMatches,
-                message: context.l10n.searchTryAShorterPieceOfThe,
+                kind: SDEmptyKind.page,
+                body: context.l10n.searchTryAShorterPieceOfThe,
               ),
               _ => ListView(
-                padding: SdContentPaddingV3.screen(context),
+                padding: AppPadding.screen(context),
                 children: <Widget>[
                   AppListCard(
-                    children: hits
-                        .map(
-                          (SearchHit hit) => AppListRow(
-                            title: hit.title,
-                            subtitle: SearchSubtitle.of(context, hit),
-                            icon: _iconFor(hit.kind),
-                            onTap: () => _open(hit),
-                          ),
-                        )
-                        .toList(),
+                    children: hits.map((SearchHit hit) {
+                      return AppListRow(
+                        title: hit.title,
+                        subtitle: SearchSubtitle.of(context, hit),
+                        icon: _iconFor(hit.kind),
+                        onTap: () => _open(hit),
+                      );
+                    }).toList(),
                   ),
                 ],
               ),

@@ -42,8 +42,8 @@ class _OrderGroup extends StatelessWidget {
       subtitle: explanation,
       action: Text(
         '${orders.length}',
-        style: context.textTheme3.titleSmall!.tabular3.copyWith(
-          color: context.sdTheme3.textSecondary,
+        style: context.textTheme.titleSmall!.tabular.copyWith(
+          color: context.palette.muted,
         ),
       ),
       first: first,
@@ -92,8 +92,8 @@ class _PurchaseGroup extends StatelessWidget {
       subtitle: context.l10n.booksNoReceiptBody,
       action: Text(
         '${purchases.length}',
-        style: context.textTheme3.titleSmall!.tabular3.copyWith(
-          color: context.sdTheme3.textSecondary,
+        style: context.textTheme.titleSmall!.tabular.copyWith(
+          color: context.palette.muted,
         ),
       ),
       children: <Widget>[

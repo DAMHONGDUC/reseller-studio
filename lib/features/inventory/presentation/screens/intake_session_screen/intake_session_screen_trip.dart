@@ -16,7 +16,8 @@ class _TripHeader extends ConsumerWidget {
         ref.watch(sourcesProvider).value ?? const <Source>[];
     final DateTime now = DateTime.now();
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
         children: <Widget>[
           PickerField(
@@ -50,7 +51,7 @@ class _TripHeader extends ConsumerWidget {
                   .selectSource(picked.id);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           PickerField(
             label: context.l10n.commonDate,
             value: DateTimeUtils.mediumDate(

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `docs/rules/DESIGN_SYSTEM.md`.
 ///
 /// The end glyph is `AppRowChevron` and an app bar action is
-/// `SdAppBarActionButtonV3`; nothing draws either inline. Both rules exist
+/// `SDRoundButton`; nothing draws either inline. Both rules exist
 /// because the same control had grown three sizes and two greys across screens
 /// a seller moves between all day, and every one of those looked right in the
 /// file it was written in.
@@ -81,13 +81,13 @@ void main() {
       isEmpty,
       reason:
           'these files hand-roll an icon control — an app bar action is '
-          '`SdAppBarActionButtonV3` and a row action is `AppRowIconButton`, '
+          '`SDRoundButton` and a row action is `AppRowIconButton`, '
           'and both own their size and target:\n${offenders.join('\n')}',
     );
   });
 
   test('no widget falls back to a raw Material Icon', () {
-    // `SdIconV3` is the one icon widget in v3: a bare `Icon` inherits from the
+    // `SDIcon` is the one icon widget: a bare `Icon` inherits from the
     // ambient `IconTheme`, so the same glyph comes out at a different size
     // depending on what happened to wrap it.
     final RegExp rawIcon = RegExp(r'(?<![A-Za-z])Icon\(');
@@ -101,7 +101,7 @@ void main() {
       offenders,
       isEmpty,
       reason:
-          'these files build a raw `Icon` — use `SdIconV3`, which always '
+          'these files build a raw `Icon` — use `SDIcon`, which always '
           'resolves to a concrete size and colour:\n${offenders.join('\n')}',
     );
   });

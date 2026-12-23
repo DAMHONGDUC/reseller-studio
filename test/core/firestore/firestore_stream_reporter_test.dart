@@ -8,14 +8,14 @@ import 'package:system_design_core/common.dart';
 ///
 /// A Firestore listener retries underneath the app — an index that is still
 /// building, a device with no signal — and each attempt arrives as the same
-/// error again. `SdLogger.error` reports to Crashlytics, so before this the
+/// error again. `SDLogger.error` reports to Crashlytics, so before this the
 /// five list screens turned one missing index into dozens of identical
 /// non-fatals in a single launch and a console nobody could read past.
 ///
 /// What must not change is what the reporter *throws*: every error is still
 /// mapped and rethrown, so the stream carries all of them to its watcher and
 /// nothing the UI decides depends on this.
-class _RecordingReporter implements SdCrashReporter {
+class _RecordingReporter implements SDCrashReporter {
   final List<String> reasons = <String>[];
 
   @override
@@ -44,10 +44,10 @@ void main() {
   late FirestoreStreamReporter reporter;
 
   setUp(() {
-    SdLogger.enabled = false;
+    SDLogger.enabled = false;
     crashes = _RecordingReporter();
-    SdCrashReporter.attach(crashes);
-    addTearDown(SdCrashReporter.detach);
+    SDCrashReporter.attach(crashes);
+    addTearDown(SDCrashReporter.detach);
 
     reporter = FirestoreStreamReporter('load inventory');
   });

@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/extensions/context_extensions.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
+import 'package:reseller_studio/core/widgets/app_section_header.dart';
 import 'package:reseller_studio/core/widgets/option_picker_sheet.dart';
 import 'package:reseller_studio/features/home/home_constant.dart';
 import 'package:reseller_studio/features/home/presentation/screens/home_screen/home_screen.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:reseller_studio/reseller_studio_app.dart';
-import 'package:system_design_v3/v3.dart';
 
+import '../../support/button_finder.dart';
 import '../../support/load_app_fonts.dart';
 import '../../support/pump_app.dart';
 import 'premium_subscription.dart';
@@ -122,10 +123,7 @@ void main() {
     );
 
     final BuildContext context = tester.element(find.byType(HomeScreen));
-    final Finder header = find.widgetWithText(
-      SdSectionHeaderV3,
-      'Quick Action',
-    );
+    final Finder header = find.widgetWithText(AppSectionHeader, 'Quick Action');
     final double viewport =
         tester.view.physicalSize.height / tester.view.devicePixelRatio;
 
@@ -153,7 +151,7 @@ void main() {
 
       await tester.tap(
         what == 'scan'
-            ? find.byTooltip('Scan')
+            ? ButtonFinder.round('Scan')
             : buttonFor(context, HomeShortcut.recordSale),
       );
       await tester.pumpAndSettle();
@@ -172,7 +170,7 @@ void main() {
     );
     final BuildContext context = tester.element(find.byType(HomeScreen));
 
-    await tester.tap(find.byTooltip(context.l10n.homeAboutTooltip));
+    await tester.tap(ButtonFinder.round(context.l10n.homeAboutTooltip));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), AppRoutes.about);

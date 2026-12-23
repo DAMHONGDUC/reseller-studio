@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/utils/validator_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../core/widgets/picker_field.dart';
 import '../../../listings/domain/enums/listing_status.dart';
@@ -31,10 +32,8 @@ class InviteMemberSheet extends ConsumerStatefulWidget {
     MemberRole.viewer,
   ];
 
-  static Future<void> show(BuildContext context) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => const InviteMemberSheet(),
-  );
+  static Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: const InviteMemberSheet());
 
   @override
   ConsumerState<InviteMemberSheet> createState() => _InviteMemberSheetState();
@@ -75,15 +74,15 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.teamInviteSent);
+      SDNotice(message: context.l10n.teamInviteSent).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -91,13 +90,17 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   Widget build(BuildContext context) {
     final bool isBusy = ref.watch(teamControllerProvider);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.teamInviteTitle,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.teamInviteSend,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdTextFieldV3(
+          SDTextField(
             label: context.l10n.teamInviteEmail,
             isRequired: true,
             controller: _email,
@@ -107,7 +110,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           PickerField(
             label: context.l10n.teamRole,
             value: RoleLabel.of(context, _role),
@@ -132,14 +135,6 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 
               setState(() => _role = picked);
             },
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.teamInviteSend,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
           ),
         ],
       ),

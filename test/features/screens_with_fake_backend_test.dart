@@ -19,9 +19,10 @@ import 'package:reseller_studio/features/more/presentation/screens/more_screen/m
 import 'package:reseller_studio/features/orders/domain/entities/order.dart';
 import 'package:reseller_studio/features/orders/providers.dart';
 import 'package:reseller_studio/features/workspace/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../support/add_button_finder.dart';
+import '../support/button_finder.dart';
 import '../support/filter_sheet_finder.dart';
 import '../support/pump_app.dart';
 
@@ -228,7 +229,7 @@ void main() {
       // stays as the tooltip so the button still has a name.
       await pumpScreen(tester, const ItemDetailScreen(itemId: 'itm-1'));
 
-      final Finder action = find.byTooltip('Actions');
+      final Finder action = ButtonFinder.round('Actions');
 
       expect(action, findsOneWidget);
       expect(find.text('Actions'), findsNothing);
@@ -244,14 +245,14 @@ void main() {
     ) async {
       await pumpScreen(tester, const InventoryScreen());
 
-      final Rect expanded = tester.getRect(find.byType(SdSearchFieldV3));
+      final Rect expanded = tester.getRect(find.byType(SDSearchField));
 
       expect(find.text('Inventory'), findsOneWidget);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
       await tester.pumpAndSettle();
 
-      final Rect docked = tester.getRect(find.byType(SdSearchFieldV3));
+      final Rect docked = tester.getRect(find.byType(SDSearchField));
 
       // It moved up into the title's row and gave the width back to the
       // actions beside it — the two halves of "docked".
@@ -276,7 +277,7 @@ void main() {
       // down — owner's rule, and the strip earns it the same way Orders' does.
       // It is still not *part* of the app bar: it pins as its own sliver
       // below the chrome, which the next test measures.
-      expect(find.byTooltip('Scan'), findsOneWidget);
+      expect(ButtonFinder.round('Scan'), findsOneWidget);
       expect(FilterSheetFinder.stripChip('Filters'), findsOneWidget);
     });
 
@@ -287,7 +288,7 @@ void main() {
 
       final Finder filters = FilterSheetFinder.stripChip('Filters');
       final Rect strip = tester.getRect(filters);
-      final Rect field = tester.getRect(find.byType(SdSearchFieldV3));
+      final Rect field = tester.getRect(find.byType(SDSearchField));
 
       // Below the chrome, not inside it.
       expect(strip.top, greaterThan(field.bottom));
@@ -299,7 +300,7 @@ void main() {
 
       expect(
         tester.getRect(filters).top,
-        greaterThan(tester.getRect(find.byType(SdSearchFieldV3)).bottom),
+        greaterThan(tester.getRect(find.byType(SDSearchField)).bottom),
       );
     });
 
@@ -314,7 +315,7 @@ void main() {
       expect(AddButtonFinder.named('Add stock'), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(SdFabV3),
+          of: find.byType(SDFloatingButton),
           matching: find.byIcon(AppIconConstant.add),
         ),
         findsOneWidget,
@@ -344,7 +345,7 @@ void main() {
       // The Developer section is last on More, below the fold.
       await tester.scrollUntilVisible(
         find.text('Seed demo data'),
-        SdSpacingConstant.h200,
+        SDSpacingConstant.h200,
         scrollable: find.byType(Scrollable).first,
       );
 

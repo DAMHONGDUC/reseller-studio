@@ -36,11 +36,9 @@ class NotificationController extends Notifier<bool> {
 
     if (unread.isEmpty) return;
 
-    await _write(
-      'mark all read',
-      <String, Object>{'count': unread.length},
-      (NotificationRepository repository) => repository.markAllRead(unread),
-    );
+    await _write('mark all read', <String, Object>{
+      'count': unread.length,
+    }, (NotificationRepository repository) => repository.markAllRead(unread));
   }
 
   Future<void> _write(
@@ -55,12 +53,12 @@ class NotificationController extends Notifier<bool> {
     if (repository == null) return;
 
     state = true;
-    SdLogger.action(LogTagConstant.notification, 'Notification $what', data);
+    SDLogger.action(LogTagConstant.notification, 'Notification $what', data);
 
     try {
       await write(repository);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Failed to $what',
         error: error,

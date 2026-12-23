@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -43,15 +43,15 @@ void main() {
     );
 
     final Color? inventoryColor = tester
-        .widget<SdBadgeV3>(find.widgetWithText(SdBadgeV3, 'In stock'))
+        .widget<SDTagPill>(find.widgetWithText(SDTagPill, 'In stock'))
         .color;
 
     await pumpScreen(tester, const ItemDetailScreen(itemId: 'itm-11'));
 
     // The summary block and the Status section both carry it; they agree.
     final Iterable<Color?> detailColors = tester
-        .widgetList<SdBadgeV3>(find.widgetWithText(SdBadgeV3, 'In stock'))
-        .map((SdBadgeV3 badge) => badge.color);
+        .widgetList<SDTagPill>(find.widgetWithText(SDTagPill, 'In stock'))
+        .map((SDTagPill badge) => badge.color);
     final Color? detailColor = detailColors.first;
 
     expect(detailColors.toSet(), hasLength(1));

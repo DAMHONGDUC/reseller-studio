@@ -68,7 +68,7 @@ class GuestDrainService {
     // for itself — which business the seller chose.
     if (left == 0) await _db.delete(_db.drainStates).go();
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Guest records synced',
       <String, Object>{
@@ -136,7 +136,7 @@ class GuestDrainService {
       } catch (error, stackTrace) {
         // Left on the device on purpose: the next attempt picks it up, and
         // one bad row must not strand the other 399.
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.workspace,
           'Could not sync a ${table.name} row — left on the device',
           error: error,
@@ -146,7 +146,7 @@ class GuestDrainService {
       }
     }
 
-    SdLogger.info(LogTagConstant.workspace, 'Table synced', <String, Object>{
+    SDLogger.info(LogTagConstant.workspace, 'Table synced', <String, Object>{
       'table': table.name,
       'pushed': pushed,
       'left': rows.length - pushed,
@@ -195,7 +195,7 @@ class GuestDrainService {
     } catch (error, stackTrace) {
       // The file's own name is never logged — it can carry a customer's name
       // off a scanned receipt (hard rule 9).
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.storage,
         'Could not upload a guest photo — the record keeps its local copy',
         error: error,

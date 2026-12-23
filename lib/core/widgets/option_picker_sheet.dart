@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import 'app_selectable_row.dart';
+import 'app_sheet.dart';
 import 'app_sheet_option_list.dart';
 
 /// One row in an [OptionPickerSheet].
@@ -70,9 +73,9 @@ class OptionPickerSheet<T> extends StatefulWidget {
     required List<PickerOption<T>> options,
     T? selected,
     String? searchHint,
-  }) => showSdBottomSheetV3<T>(
-    context: context,
-    builder: (BuildContext context) => OptionPickerSheet<T>(
+  }) => showSDSheet<T>(
+    context,
+    sheet: OptionPickerSheet<T>(
       title: title,
       options: options,
       selected: selected,
@@ -81,7 +84,7 @@ class OptionPickerSheet<T> extends StatefulWidget {
   );
 
   /// How tall the list may grow before it scrolls inside the sheet.
-  static double get listMaxHeight => SdSpacingConstant.h200 * 2;
+  static double get listMaxHeight => SDSpacingConstant.h200 * 2;
 
   @override
   State<OptionPickerSheet<T>> createState() => _OptionPickerSheetState<T>();
@@ -106,28 +109,27 @@ class _OptionPickerSheetState<T> extends State<OptionPickerSheet<T>> {
               .where((PickerOption<T> option) => option.matches(query))
               .toList();
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: widget.title,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (widget.searchHint != null) ...<Widget>[
-            SdSearchFieldV3(
+            SDSearchField(
               controller: _query,
               hint: widget.searchHint!,
-              clearTooltip: context.l10n.commonClear,
+              clearLabel: context.l10n.commonClear,
               onChanged: (_) => setState(() {}),
             ),
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
           ],
           if (visible.isEmpty)
             Padding(
-              padding: SdContentPaddingV3.row,
+              padding: AppPadding.row,
               child: Text(
                 context.l10n.commonNoResults,
-                style: context.textTheme3.bodyMedium!.muted3(context),
+                style: context.textTheme.bodyMedium!.muted(context),
               ),
             )
           else
@@ -163,17 +165,17 @@ class _PickerRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
-    final TextStyle body = context.textTheme3.bodyMedium!;
+    final Color accent = context.palette.primary;
+    final TextStyle body = context.textTheme.bodyMedium!;
 
     // - weight as well as colour: the chosen row has to be findable by
     //   someone who cannot tell the two apart
     // - a row with a tile is a menu entry, and reads like an `AppListRow`
     final TextStyle labelStyle = isSelected
-        ? body.semiBold3.copyWith(color: accent)
+        ? body.semiBold.copyWith(color: accent)
         : option.icon != null
-        ? body.semiBold3.copyWith(color: context.sdTheme3.textPrimary)
-        : body.copyWith(color: context.sdTheme3.textPrimary);
+        ? body.semiBold.copyWith(color: context.palette.ink)
+        : body.copyWith(color: context.palette.ink);
 
     return AppSelectableRow(
       isSelected: isSelected,
@@ -181,8 +183,8 @@ class _PickerRow<T> extends StatelessWidget {
       child: Row(
         children: <Widget>[
           if (option.icon != null) ...<Widget>[
-            SdIconTileV3(icon: option.icon!, tint: accent, filled: isSelected),
-            SizedBox(width: SdSpacingConstant.w12),
+            SDRoundIcon(option.icon!, color: accent),
+            SizedBox(width: SDSpacingConstant.w12),
           ],
           Expanded(
             child: Column(
@@ -191,10 +193,10 @@ class _PickerRow<T> extends StatelessWidget {
               children: <Widget>[
                 Text(option.label, style: labelStyle),
                 if (option.caption != null) ...<Widget>[
-                  SizedBox(height: SdSpacingConstant.h2),
+                  SizedBox(height: SDSpacingConstant.h2),
                   Text(
                     option.caption!,
-                    style: context.textTheme3.bodySmall!.faint3(context),
+                    style: context.textTheme.bodySmall!.faint(context),
                   ),
                 ],
               ],
@@ -202,7 +204,7 @@ class _PickerRow<T> extends StatelessWidget {
           ),
           // A tick as well as the ground and the weight: colour is never the
           // only signal for a state.
-          if (isSelected) SdIconV3(AppIconConstant.check, color: accent),
+          if (isSelected) SDIcon(AppIconConstant.check, color: accent),
         ],
       ),
     );

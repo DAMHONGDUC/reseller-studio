@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/widgets/app_bullet_line.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../more/workflow_constant.dart';
 
 /// How a seller runs their week with this app, step by step and spelled out.
@@ -14,7 +16,7 @@ import '../../../more/workflow_constant.dart';
 /// cost the seller their place.
 ///
 /// **A document, not a menu**: it takes a fixed share of the screen
-/// (`SdBottomSheetV3.heightFactor`) and scrolls, because this is the answer to
+/// (`AppSheet.heightFactor`) and scrolls, because this is the answer to
 /// "how do I use this" and a list of nine nouns is not an answer. Every step
 /// says what it is, whether the app ever asks for it, what the seller actually
 /// does, and opens the screen that performs it.
@@ -25,14 +27,12 @@ import '../../../more/workflow_constant.dart';
 class FlowOverviewSheet extends StatefulWidget {
   const FlowOverviewSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => const FlowOverviewSheet(),
-  );
+  static Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: const FlowOverviewSheet());
 
   /// Most of the screen, and deliberately not all of it: the strip of page
   /// left showing is what says the sheet can be dismissed.
-  static const double heightFactor = 0.9;
+  static const double heightFactor = SDSheet.maxHeightFactor;
 
   @override
   State<FlowOverviewSheet> createState() => _FlowOverviewSheetState();
@@ -46,41 +46,48 @@ class _FlowOverviewSheetState extends State<FlowOverviewSheet> {
   });
 
   @override
-  Widget build(BuildContext context) => SdBottomSheetV3(
-    title: context.l10n.flowOverviewTitle,
-    closeTooltip: context.l10n.commonClose,
-    heightFactor: FlowOverviewSheet.heightFactor,
-    child: ListView(
-      padding: EdgeInsets.zero,
-      children: <Widget>[
-        Text(
-          context.l10n.flowOverviewIntro,
-          style: context.textTheme3.bodySmall!.muted3(context),
-        ),
-        SizedBox(height: SdSpacingConstant.h16),
-        for (int i = 0; i < WorkflowConstant.steps.length; i++) ...<Widget>[
-          if (i > 0) SdDividerV3(gap: SdSpacingConstant.h16),
-          _FlowStep(
-            // Keyed by kind so a step can be found on its own — the badge
-            // belongs to one step, and asserting on a loose count would pass
-            // with the right number in the wrong places.
-            key: ValueKey<WorkflowKind>(WorkflowConstant.steps[i].kind),
-            step: WorkflowConstant.steps[i],
-            position: i + 1,
-            isExpanded: _expandedSteps.contains(WorkflowConstant.steps[i].kind),
-            onToggle: () => _toggle(WorkflowConstant.steps[i].kind),
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: context.l10n.flowOverviewTitle,
+      heightFactor: FlowOverviewSheet.heightFactor,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          Text(
+            context.l10n.flowOverviewIntro,
+            style: context.textTheme.bodySmall!.muted(context),
+          ),
+          SizedBox(height: SDSpacingConstant.h16),
+          for (int i = 0; i < WorkflowConstant.steps.length; i++) ...<Widget>[
+            if (i > 0)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h16),
+                child: const SDDivider(),
+              ),
+            _FlowStep(
+              // Keyed by kind so a step can be found on its own — the badge
+              // belongs to one step, and asserting on a loose count would pass
+              // with the right number in the wrong places.
+              key: ValueKey<WorkflowKind>(WorkflowConstant.steps[i].kind),
+              step: WorkflowConstant.steps[i],
+              position: i + 1,
+              isExpanded: _expandedSteps.contains(
+                WorkflowConstant.steps[i].kind,
+              ),
+              onToggle: () => _toggle(WorkflowConstant.steps[i].kind),
+            ),
+          ],
+          SizedBox(height: SDSpacingConstant.h16),
+          // The chain is a loop, and the last step feeds the first — said in
+          // words rather than drawn as an arrow up the whole sheet.
+          Text(
+            context.l10n.flowOverviewLoop,
+            style: context.textTheme.bodySmall!.muted(context),
           ),
         ],
-        SizedBox(height: SdSpacingConstant.h16),
-        // The chain is a loop, and the last step feeds the first — said in
-        // words rather than drawn as an arrow up the whole sheet.
-        Text(
-          context.l10n.flowOverviewLoop,
-          style: context.textTheme3.bodySmall!.muted3(context),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// One step, at the length that answers the question.
@@ -105,37 +112,42 @@ class _FlowStep extends StatelessWidget {
   final VoidCallback onToggle;
 
   /// The numbered disc's own size — what it is, not configuration about it.
-  static double get discSize => SdSpacingConstant.r28;
+  static double get discSize => SDSpacingConstant.r28;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      // **Above the step, not beside the title** — owner's rule. Inline it
-      // was competing with the title for a row that also carries the arrow,
-      // and on the longer titles it was the first thing to be squeezed. On
-      // its own line it reads as a label over the whole step, which is what
-      // it is.
-      if (step.isOptional) ...<Widget>[
-        SdBadgeV3(label: context.l10n.commonOptional),
-        SizedBox(height: SdSpacingConstant.h4),
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // **Above the step, not beside the title** — owner's rule. Inline it
+        // was competing with the title for a row that also carries the arrow,
+        // and on the longer titles it was the first thing to be squeezed. On
+        // its own line it reads as a label over the whole step, which is what
+        // it is.
+        if (step.isOptional) ...<Widget>[
+          SDStatusPill(
+            label: context.l10n.commonOptional,
+            kind: SDStatusKind.neutral,
+          ),
+          SizedBox(height: SDSpacingConstant.h4),
+        ],
+        _FlowStepHeader(
+          step: step,
+          position: position,
+          isExpanded: isExpanded,
+          onTap: onToggle,
+        ),
+        AnimatedSize(
+          duration: SDMotion.base,
+          curve: Curves.easeInOutCubic,
+          alignment: Alignment.topCenter,
+          child: isExpanded
+              ? _FlowStepDetails(step: step)
+              : const SizedBox.shrink(),
+        ),
       ],
-      _FlowStepHeader(
-        step: step,
-        position: position,
-        isExpanded: isExpanded,
-        onTap: onToggle,
-      ),
-      AnimatedSize(
-        duration: SdMotionV3.normal,
-        curve: SdMotionV3.emphasized,
-        alignment: Alignment.topCenter,
-        child: isExpanded
-            ? _FlowStepDetails(step: step)
-            : const SizedBox.shrink(),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 class _FlowStepHeader extends StatelessWidget {
@@ -153,7 +165,7 @@ class _FlowStepHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
+    final Color accent = context.palette.primary;
 
     return Semantics(
       button: true,
@@ -162,48 +174,46 @@ class _FlowStepHeader extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h8),
+          padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
           child: Row(
             children: <Widget>[
               Container(
                 width: _FlowStep.discSize,
                 height: _FlowStep.discSize,
                 decoration: BoxDecoration(
-                  color: accent.withValues(
-                    alpha: SdIconTileV3.backgroundOpacity,
-                  ),
+                  color: accent.withValues(alpha: SDTheme.washOpacity),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     '$position',
-                    style: context.textTheme3.labelSmall!.semiBold3.copyWith(
+                    style: context.textTheme.labelSmall!.semiBold.copyWith(
                       color: accent,
                     ),
                   ),
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w12),
+              SizedBox(width: SDSpacingConstant.w12),
               // Expanded, not Flexible beside a Spacer: those two share the
               // free space, which left the arrow floating mid-row.
               Expanded(
                 child: Text(
                   WorkflowLabel.title(context, step.kind),
-                  style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.titleSmall!.semiBold.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               ExcludeSemantics(
                 child: AnimatedRotation(
                   turns: isExpanded ? 0.5 : 0,
-                  duration: SdMotionV3.fast,
-                  curve: SdMotionV3.standard,
-                  child: SdIconV3(
+                  duration: SDMotion.fast,
+                  curve: SDMotion.enter,
+                  child: SDIcon(
                     AppIconConstant.keyboardArrowDown,
-                    size: SdIconV3.smallSize,
-                    color: context.sdTheme3.textTertiary,
+                    size: SDIconSize.small,
+                    color: context.palette.faint,
                   ),
                 ),
               ),
@@ -221,37 +231,39 @@ class _FlowStepDetails extends StatelessWidget {
   final WorkflowStep step;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: SdSpacingConstant.h8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          WorkflowLabel.detail(context, step.kind),
-          style: context.textTheme3.bodySmall!.muted3(context),
-        ),
-        SizedBox(height: SdSpacingConstant.h8),
-        for (
-          int index = 0;
-          index < WorkflowLabel.how(context, step.kind).length;
-          index++
-        ) ...<Widget>[
-          if (index > 0) SizedBox(height: SdSpacingConstant.h6),
-          AppBulletLine(text: WorkflowLabel.how(context, step.kind)[index]),
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            WorkflowLabel.detail(context, step.kind),
+            style: context.textTheme.bodySmall!.muted(context),
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          for (
+            int index = 0;
+            index < WorkflowLabel.how(context, step.kind).length;
+            index++
+          ) ...<Widget>[
+            if (index > 0) SizedBox(height: SDSpacingConstant.h6),
+            AppBulletLine(text: WorkflowLabel.how(context, step.kind)[index]),
+          ],
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
+            label: context.l10n.flowOverviewOpen,
+            icon: AppIconConstant.arrowForward,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
+            onPressed: () {
+              // Close first so the destination does not open under the sheet.
+              Navigator.of(context).pop();
+              context.push(step.route);
+            },
+          ),
         ],
-        SizedBox(height: SdSpacingConstant.h8),
-        SdButtonV3(
-          variant: SdButtonVariantV3.text,
-          size: SdButtonSizeV3.small,
-          label: context.l10n.flowOverviewOpen,
-          icon: AppIconConstant.arrowForward,
-          onPressed: () {
-            // Close first so the destination does not open under the sheet.
-            Navigator.of(context).pop();
-            context.push(step.route);
-          },
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

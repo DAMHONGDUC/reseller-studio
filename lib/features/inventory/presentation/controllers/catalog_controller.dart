@@ -26,12 +26,12 @@ class CatalogController extends Notifier<bool> {
     String? parentId,
   }) async {
     final String trimmed = name.trim();
-    final String categoryId = id ?? SdId.unique();
+    final String categoryId = id ?? SDId.unique();
 
     if (trimmed.isEmpty) return null;
 
     state = true;
-    SdLogger.action(LogTagConstant.catalog, 'Save category', <String, Object>{
+    SDLogger.action(LogTagConstant.catalog, 'Save category', <String, Object>{
       'categoryId': categoryId,
       'isNew': id == null,
     });
@@ -50,7 +50,7 @@ class CatalogController extends Notifier<bool> {
 
       return categoryId;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.catalog,
         'Failed to save category',
         error: error,
@@ -66,14 +66,14 @@ class CatalogController extends Notifier<bool> {
 
   Future<void> deleteCategory(String id) async {
     state = true;
-    SdLogger.action(LogTagConstant.catalog, 'Delete category', <String, Object>{
+    SDLogger.action(LogTagConstant.catalog, 'Delete category', <String, Object>{
       'categoryId': id,
     });
 
     try {
       await ref.read(categoryRepositoryProvider).delete(id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.catalog,
         'Failed to delete category',
         error: error,
@@ -96,12 +96,12 @@ class CatalogController extends Notifier<bool> {
     String? barcode,
   }) async {
     final String trimmed = name.trim();
-    final String locationId = id ?? SdId.unique();
+    final String locationId = id ?? SDId.unique();
 
     if (trimmed.isEmpty) return null;
 
     state = true;
-    SdLogger.action(LogTagConstant.catalog, 'Save location', <String, Object>{
+    SDLogger.action(LogTagConstant.catalog, 'Save location', <String, Object>{
       'locationId': locationId,
       'kind': kind.name,
       'isNew': id == null,
@@ -123,7 +123,7 @@ class CatalogController extends Notifier<bool> {
 
       return locationId;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.catalog,
         'Failed to save location',
         error: error,
@@ -139,14 +139,14 @@ class CatalogController extends Notifier<bool> {
 
   Future<void> deleteLocation(String id) async {
     state = true;
-    SdLogger.action(LogTagConstant.catalog, 'Delete location', <String, Object>{
+    SDLogger.action(LogTagConstant.catalog, 'Delete location', <String, Object>{
       'locationId': id,
     });
 
     try {
       await ref.read(locationRepositoryProvider).delete(id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.catalog,
         'Failed to delete location',
         error: error,

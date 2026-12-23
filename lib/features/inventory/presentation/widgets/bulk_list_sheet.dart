@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../listings/domain/entities/listing.dart';
 import '../../../listings/domain/services/bulk_listing_plan.dart';
 import '../../../listings/providers.dart';
@@ -36,10 +38,7 @@ class BulkListSheet extends ConsumerStatefulWidget {
   final List<Item> items;
 
   static Future<bool?> show(BuildContext context, List<Item> items) =>
-      showSdBottomSheetV3<bool>(
-        context: context,
-        builder: (BuildContext context) => BulkListSheet(items: items),
-      );
+      showSDSheet<bool>(context, sheet: BulkListSheet(items: items));
 
   @override
   ConsumerState<BulkListSheet> createState() => _BulkListSheetState();
@@ -75,18 +74,17 @@ class _BulkListSheetState extends ConsumerState<BulkListSheet> {
       if (!mounted) return;
 
       navigator.pop(true);
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.bulkListDone(plan.listingCount, plan.itemCount),
-      );
+      SDNotice(
+        message: context.l10n.bulkListDone(plan.listingCount, plan.itemCount),
+      ).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -95,30 +93,34 @@ class _BulkListSheetState extends ConsumerState<BulkListSheet> {
     final bool isBusy = ref.watch(itemActionsControllerProvider);
     final BulkListingPlan plan = _plan();
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.bulkListTitle(widget.items.length),
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.bulkListPublish,
+        busy: isBusy,
+        onPressed: isBusy || plan.isEmpty ? null : _publish,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             context.l10n.bulkListMarketplaces,
-            style: context.textTheme3.labelLarge!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.labelLarge!.copyWith(
+              color: context.palette.muted,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Wrap(
-            spacing: SdSpacingConstant.w8,
-            runSpacing: SdSpacingConstant.h8,
+            spacing: SDSpacingConstant.w8,
+            runSpacing: SDSpacingConstant.h8,
             children: <Widget>[
               for (final Marketplace marketplace in ref.watch(
                 activeMarketplacesProvider,
               ))
-                SdFilterChipV3(
+                SDChoiceChip(
                   label: marketplace.name,
                   selected: _selected.contains(marketplace.id),
-                  onSelected: () => setState(
+                  onTap: () => setState(
                     () => _selected.contains(marketplace.id)
                         ? _selected.remove(marketplace.id)
                         : _selected.add(marketplace.id),
@@ -126,28 +128,28 @@ class _BulkListSheetState extends ConsumerState<BulkListSheet> {
                 ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.bulkListPrice,
-            style: context.textTheme3.labelLarge!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.labelLarge!.copyWith(
+              color: context.palette.muted,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Wrap(
-            spacing: SdSpacingConstant.w8,
+            spacing: SDSpacingConstant.w8,
             children: <Widget>[
               for (final double uplift in _uplifts)
-                SdFilterChipV3(
+                SDChoiceChip(
                   label: uplift == 0
                       ? context.l10n.bulkListAtExpected
                       : context.l10n.bulkListUplift(context.percent(uplift)),
                   selected: _uplift == uplift,
-                  onSelected: () => setState(() => _uplift = uplift),
+                  onTap: () => setState(() => _uplift = uplift),
                 ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           // What will happen, before it happens. The skipped count is the
           // half a seller cannot see from the ticked rows.
           Text(
@@ -158,15 +160,7 @@ class _BulkListSheetState extends ConsumerState<BulkListSheet> {
                     plan.itemCount,
                     plan.skippedCount,
                   ),
-            style: context.textTheme3.bodySmall!.muted3(context),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.bulkListPublish,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy || plan.isEmpty ? null : _publish,
+            style: context.textTheme.bodySmall!.muted(context),
           ),
         ],
       ),

@@ -26,7 +26,7 @@ class UnconfiguredSubscriptionRepository implements SubscriptionRepository {
   /// build with nothing on sale, and only this line tells them apart.
   @override
   Future<List<PlanOffering>> offerings() async {
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.subscription,
       'Offerings skipped — billing is not configured',
       <String, List<String>>{'missingKeys': AppEnv.missingBillingKeys},
@@ -37,7 +37,7 @@ class UnconfiguredSubscriptionRepository implements SubscriptionRepository {
 
   @override
   Future<SubscriptionStatus> purchase(PlanOffering offering) async {
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.subscription,
       'Purchase attempted with billing not configured',
       <String, String>{'productId': offering.productId},
@@ -45,7 +45,8 @@ class UnconfiguredSubscriptionRepository implements SubscriptionRepository {
 
     throw const AppFailure(
       AppFailureKind.invalidData,
-      technicalMessage: 'RevenueCat is not configured — see docs/release/RELEASE_ACTIONS.md',
+      technicalMessage:
+          'RevenueCat is not configured — see docs/release/RELEASE_ACTIONS.md',
     );
   }
 

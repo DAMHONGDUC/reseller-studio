@@ -57,7 +57,10 @@ class _ProfitStatement extends StatelessWidget {
           label: context.l10n.orderOtherExpenses,
           value: context.money(profit.otherExpenses),
         ),
-        SdDividerV3(gap: SdSpacingConstant.h8),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
+          child: const SDDivider(),
+        ),
         _OrderDetailRow(
           label: context.l10n.commonNetProfit,
           value: context.money(net),
@@ -67,8 +70,8 @@ class _ProfitStatement extends StatelessWidget {
           valueColor: net == null
               ? null
               : net.isNegative
-              ? context.sdTheme3.loss
-              : context.sdTheme3.profit,
+              ? context.palette.loss
+              : context.palette.profit,
         ),
         _OrderDetailRow(
           label: context.l10n.commonMargin,
@@ -79,15 +82,15 @@ class _ProfitStatement extends StatelessWidget {
           value: context.percent(profit.roi),
         ),
         if (payoutField != null) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           payoutField!,
         ],
         if (!profit.isComplete) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             context.l10n.orderProfitIncomplete,
-            style: context.textTheme3.bodySmall!.copyWith(
-              color: context.sdTheme3.warning,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.warning,
             ),
           ),
         ],

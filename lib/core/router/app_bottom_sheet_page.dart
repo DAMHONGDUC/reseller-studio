@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_theme_context.dart';
+import '../widgets/app_sheet.dart';
 
 /// A declarative route that keeps bottom sheets addressable by GoRouter.
 class AppBottomSheetPage<T> extends Page<T> {
@@ -13,8 +16,12 @@ class AppBottomSheetPage<T> extends Page<T> {
     builder: builder,
     isScrollControlled: true,
     useSafeArea: false,
-    backgroundColor: Colors.transparent,
+    backgroundColor: context.palette.surface,
+    elevation: 0,
+    clipBehavior: Clip.antiAlias,
+    constraints: const BoxConstraints(maxWidth: double.infinity),
+    shape: AppSheet.shape,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    modalBarrierColor: context.sdTheme3.barrier,
+    modalBarrierColor: AppColors.barrier,
   );
 }

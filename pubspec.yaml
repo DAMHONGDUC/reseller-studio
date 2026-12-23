@@ -4,12 +4,13 @@ publish_to: 'none'
 version: 1.0.0+56
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.14.2
 
 dependencies:
   cloud_firestore: ^6.6.0
   cloud_functions: ^6.3.6
   cupertino_icons: ^1.0.8
+  cupertino_ui: ^1.1.8
   # The guest store. Records written before anyone signs in live here and
   # nowhere else, until sign-in drains them — see docs/rules/GUEST_MODE.md.
   # drift_flutter carries the native sqlite3 and the app-private path.
@@ -27,7 +28,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   # The design system reads dimensions through screenutil, so the app must
-  # install ScreenUtilInit above MaterialApp or every SdSpacingConstant getter
+  # install ScreenUtilInit above MaterialApp or every SDSpacingConstant getter
   # throws. See lib/reseller_studio_app.dart.
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.3.0
@@ -35,9 +36,11 @@ dependencies:
   google_sign_in: ^7.2.0
   hooks_riverpod: ^3.3.2
   image_picker: ^1.2.0
-  intl: 0.20.2
+  intl: ^0.20.3
   logger: ^2.5.0
   material_symbols_icons: ^4.2960.0
+  # Material, out of the SDK since Flutter 3.50; the design kit draws on it.
+  material_ui: ^1.1.0
   mobile_scanner: ^7.1.4
   # Where a guest's photos are copied to. image_picker hands back a temporary
   # path the OS may delete, so the file has to be moved somewhere app-private
@@ -49,13 +52,12 @@ dependencies:
   shared_preferences: ^2.5.5
   simple_icons: ^16.23.0
   # The shared design system — its own git repo, checked out as a submodule.
-  # Core and the v3 generation only: each generation is its own package, so
-  # this app resolves no other generation's dependencies (v5's video plugins
-  # would pull CocoaPods into the iOS build).
+  # `system_design` brings the components and the theme; core is the part
+  # with no widgets, which the domain and data layers import.
+  system_design:
+    path: packages/mobile-system-design-kit/flutter/packages/system_design
   system_design_core:
-    path: packages/flutter-system-design-kit/packages/system_design_core
-  system_design_v3:
-    path: packages/flutter-system-design-kit/packages/system_design_v3
+    path: packages/mobile-system-design-kit/flutter/packages/system_design_core
   # Flutter team's own plugin, and the only way to open the policy pages the
   # App Store requires a link to. No service behind it — it hands the URL to
   # the OS.

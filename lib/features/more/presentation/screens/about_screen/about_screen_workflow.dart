@@ -13,26 +13,29 @@ class _Workflow extends StatelessWidget {
   final List<WorkflowStep> steps;
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        for (int i = 0; i < steps.length; i++)
-          _WorkflowRow(
-            key: ValueKey<WorkflowKind>(steps[i].kind),
-            step: steps[i],
-            isLast: i == steps.length - 1,
+  Widget build(BuildContext context) {
+    return SDCard(
+      padding: AppPadding.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (int i = 0; i < steps.length; i++)
+            _WorkflowRow(
+              key: ValueKey<WorkflowKind>(steps[i].kind),
+              step: steps[i],
+              isLast: i == steps.length - 1,
+            ),
+          SizedBox(height: SDSpacingConstant.h8),
+          Text(
+            context.l10n.aboutWorkflowTapHint,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.faint,
+            ),
           ),
-        SizedBox(height: SdSpacingConstant.h8),
-        Text(
-          context.l10n.aboutWorkflowTapHint,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.textTertiary,
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// One step: a node on the rail, what that step is for, and how it is done.
@@ -51,21 +54,21 @@ class _WorkflowRow extends StatelessWidget {
 
   /// The rail's own dimensions — what the node *is*, not configuration about
   /// it, so they sit here rather than on a spacing class.
-  static double get nodeSize => SdSpacingConstant.r36;
-  static double get connectorWidth => SdSpacingConstant.w2;
+  static double get nodeSize => SDSpacingConstant.r36;
+  static double get connectorWidth => SDSpacingConstant.w2;
 
   /// How far the text sits below the node's centre line, so the title's
   /// baseline reads as level with the glyph rather than with the circle's top
   /// edge.
-  static double get textLead => SdSpacingConstant.h6;
+  static double get textLead => SDSpacingConstant.h6;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = context.colorScheme3.primary;
+    final Color accent = context.palette.primary;
 
     return InkWell(
       onTap: () => context.push(step.route),
-      borderRadius: SdRadiusV3.cardAll,
+      borderRadius: AppRadius.cardAll,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,15 +81,13 @@ class _WorkflowRow extends StatelessWidget {
                     width: nodeSize,
                     height: nodeSize,
                     decoration: BoxDecoration(
-                      color: accent.withValues(
-                        alpha: SdIconTileV3.backgroundOpacity,
-                      ),
+                      color: accent.withValues(alpha: SDTheme.washOpacity),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: SdIconV3(
+                      child: SDIcon(
                         step.icon,
-                        size: SdIconV3.smallSize,
+                        size: SDIconSize.small,
                         color: accent,
                       ),
                     ),
@@ -99,40 +100,40 @@ class _WorkflowRow extends StatelessWidget {
                     Expanded(
                       child: Container(
                         width: connectorWidth,
-                        color: context.sdTheme3.divider,
+                        color: context.palette.line,
                       ),
                     ),
                 ],
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
                   top: textLead,
-                  bottom: isLast ? 0 : SdSpacingConstant.h16,
+                  bottom: isLast ? 0 : SDSpacingConstant.h16,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
                       WorkflowLabel.title(context, step.kind),
-                      style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-                        color: context.sdTheme3.textPrimary,
+                      style: context.textTheme.titleSmall!.semiBold.copyWith(
+                        color: context.palette.ink,
                       ),
                     ),
-                    SizedBox(height: SdSpacingConstant.h2),
+                    SizedBox(height: SDSpacingConstant.h2),
                     Text(
                       WorkflowLabel.detail(context, step.kind),
-                      style: context.textTheme3.bodySmall!.copyWith(
-                        color: context.sdTheme3.textSecondary,
+                      style: context.textTheme.bodySmall!.copyWith(
+                        color: context.palette.muted,
                       ),
                     ),
                     for (final String line in WorkflowLabel.how(
                       context,
                       step.kind,
                     )) ...<Widget>[
-                      SizedBox(height: SdSpacingConstant.h4),
+                      SizedBox(height: SDSpacingConstant.h4),
                       AppBulletLine(text: line),
                     ],
                   ],

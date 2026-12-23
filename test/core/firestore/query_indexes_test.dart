@@ -38,9 +38,9 @@ void main() {
 /// Firestore serves a query from any index the query is a prefix of, so
 /// `(workspaceId, status, createdAt)` already covers `(workspaceId, status)`.
 Set<String> _declaredIndexes() {
-  final Map<String, Object?> json =
-      jsonDecode(File('firestore.indexes.json').readAsStringSync())
-          as Map<String, Object?>;
+  final Map<String, Object?> json = jsonDecode(
+    File('firestore.indexes.json').readAsStringSync(),
+  ) as Map<String, Object?>;
   final List<Object?> indexes = json['indexes']! as List<Object?>;
   final Set<String> signatures = <String>{};
 

@@ -1,16 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_section.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../reports/domain/services/bookkeeping_gaps.dart';
 import '../../../../reports/presentation/controllers/report_controller.dart';
 import '../../../../reports/providers.dart';
@@ -46,21 +50,21 @@ class TaxScreen extends ConsumerWidget {
     final TaxSummary summary = ref.watch(taxSummaryProvider);
     final TaxJurisdiction jurisdiction = ref.watch(taxJurisdictionProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.moreTax,
         subtitle: _authority(context, jurisdiction),
       ),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           const _YearStrip(),
           // The strip's own bottom gap, and the only one — owner's rule. The
           // section header below it does not add `sectionGap` on top: that
           // would be the same boundary paid for twice.
-          SizedBox(height: SdContentPaddingV3.topGap),
-          SdSectionHeaderV3(
+          SizedBox(height: AppPadding.topGap),
+          AppSectionHeader(
             title: context.l10n.taxYearLabel(summary.year.label),
             subtitle: _period(context, summary.year),
             first: true,
@@ -68,15 +72,15 @@ class TaxScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.analyticsSales,
                   value: context.money(summary.revenue, compact: true),
                   icon: AppIconConstant.pointOfSale,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.commonCostOfGoods,
                   value: context.money(summary.costOfGoods, compact: true),
                   icon: AppIconConstant.inventory,
@@ -84,19 +88,19 @@ class TaxScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Row(
             children: <Widget>[
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.taxDeductions,
                   value: context.money(summary.totalDeductions, compact: true),
                   icon: AppIconConstant.receipt,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.taxNetBeforeTax,
                   value: context.money(summary.netBeforeTax, compact: true),
                   icon: AppIconConstant.savings,
@@ -104,20 +108,20 @@ class TaxScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           _Lines(summary: summary),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           _MileageCard(summary: summary, jurisdiction: jurisdiction),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           const _ExportPack(),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.taxTheseAreYourOwnRecordsGrouped,
-            style: context.textTheme3.bodySmall!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.bodySmall!.copyWith(
+              color: context.palette.muted,
             ),
           ),
-          SizedBox(height: SdContentPaddingV3.bottomGap),
+          SizedBox(height: AppPadding.bottomGap),
         ],
       ),
     );

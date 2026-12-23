@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
+
 import '../constants/app_icon_constant.dart';
+import '../theme/app_theme_context.dart';
 
 /// The glyph at the end of a row-shaped card that opens something.
 ///
@@ -14,7 +16,7 @@ import '../constants/app_icon_constant.dart';
 /// banner, the More row and the item card's money band — three sizes and two
 /// greys of the same promise, which is what a seller met scrolling one screen.
 ///
-/// It is `textSecondary` at [SdIconV3.defaultSize] — owner's rule, reversing
+/// It is `textSecondary` at [SDIconSize.medium.dimension] — owner's rule, reversing
 /// `textTertiary` at `smallSize`. An affordance is the instruction, read
 /// before the content beside it; at 16 points in the faintest grey the app
 /// has, it was the mark sellers did not see.
@@ -27,13 +29,14 @@ class AppRowChevron extends StatelessWidget {
 
   /// What one occupies in a row, so a card with nothing to open can hold the
   /// same space and keep its end glyphs in one column.
-  static double get size => SdIconV3.defaultSize;
+  static double get size => SDIconSize.medium.dimension;
 
   @override
-  Widget build(BuildContext context) => SdIconV3(
-    AppIconConstant.chevronRight,
-    size: size,
-    color: context.sdTheme3.textSecondary,
-    semanticLabel: semanticLabel,
-  );
+  Widget build(BuildContext context) {
+    return SDIcon(
+      AppIconConstant.chevronRight,
+      color: context.palette.muted,
+      semanticLabel: semanticLabel,
+    );
+  }
 }

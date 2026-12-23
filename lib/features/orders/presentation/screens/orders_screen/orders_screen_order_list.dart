@@ -29,8 +29,9 @@ class _OrderList extends ConsumerWidget {
         itemCount: orders.length + header,
         // The separator between the meter and the first card is the same
         // gap as between two cards, and it belongs to neither of them.
-        separatorBuilder: (BuildContext context, int index) =>
-            SizedBox(height: SdContentPaddingV3.listItemGap),
+        separatorBuilder: (BuildContext context, int index) {
+          return SizedBox(height: AppPadding.listItemGap);
+        },
         itemBuilder: (BuildContext context, int index) {
           if (index < header) {
             return const PlanLimitMeters(allowances: _meterAllowances);
@@ -40,21 +41,23 @@ class _OrderList extends ConsumerWidget {
 
           // Ship it, without opening the order — the same sheet the card's
           // own button and the detail screen open.
-          return SdSwipeRowV3(
-            rowKey: ValueKey<String>('swipe-${order.id}'),
-            borderRadius: SdRadiusV3.cardAll,
-            startAction: order.status != OrderStatus.toShip
-                ? null
-                : SdSwipeActionV3(
-                    icon: AppIconConstant.localShipping,
-                    label: context.l10n.orderShipIt,
-                    color: context.colorScheme3.primary,
-                    onTriggered: () => ShipOrderSheet.show(context, order),
-                  ),
-            child: _OrderCard(
-              order: order,
-              now: now,
-              onTap: () => context.push(AppRoutes.order(order.id)),
+          return ClipRRect(
+            borderRadius: AppRadius.cardAll,
+            child: SDSwipeRow(
+              rowKey: ValueKey<String>('swipe-${order.id}'),
+              start: order.status != OrderStatus.toShip
+                  ? null
+                  : SDSwipeAction(
+                      icon: AppIconConstant.localShipping,
+                      label: context.l10n.orderShipIt,
+                      color: context.palette.primary,
+                      onTriggered: () => ShipOrderSheet.show(context, order),
+                    ),
+              child: _OrderCard(
+                order: order,
+                now: now,
+                onTap: () => context.push(AppRoutes.order(order.id)),
+              ),
             ),
           );
         },

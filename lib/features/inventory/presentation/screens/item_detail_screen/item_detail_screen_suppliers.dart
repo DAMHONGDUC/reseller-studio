@@ -21,7 +21,10 @@ class _SuppliersSection extends ConsumerWidget {
     ];
 
     if (unlinked.isEmpty) {
-      SdSnackBarUtilsV3.info(context, context.l10n.supplierProductNoneUnlinked);
+      SDNotice(
+        message: context.l10n.supplierProductNoneUnlinked,
+        kind: SDNoticeKind.info,
+      ).show(context);
 
       return;
     }
@@ -59,25 +62,26 @@ class _SuppliersSection extends ConsumerWidget {
     if (!item.isDropship) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.only(top: SdContentPaddingV3.sectionGap),
+      padding: EdgeInsets.only(top: AppPadding.sectionGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdSectionHeaderV3(
+          AppSectionHeader(
             title: context.l10n.itemSupplierSection,
-            action: SdButtonV3(
-              variant: SdButtonVariantV3.text,
+            action: SDButton(
               label: context.l10n.itemSupplierAddBackup,
               icon: AppIconConstant.add,
-              size: SdButtonSizeV3.small,
+              variant: SDButtonVariant.secondary,
+              size: SDButtonSize.small,
               onPressed: () => _addBackup(context, ref, products),
             ),
           ),
-          SdCardV3(
+          SDCard(
+            padding: AppPadding.card,
             child: products.isEmpty
                 ? Text(
                     context.l10n.itemSupplierNone,
-                    style: context.textTheme3.bodyMedium!.muted3(context),
+                    style: context.textTheme.bodyMedium!.muted(context),
                   )
                 : Column(
                     children: <Widget>[
@@ -94,7 +98,7 @@ class _SuppliersSection extends ConsumerWidget {
                                     )
                                     .makePrimary(products[i], products),
                         ),
-                        if (i != products.length - 1) const SdDividerV3(),
+                        if (i != products.length - 1) const SDDivider(),
                       ],
                     ],
                   ),
@@ -125,7 +129,7 @@ class _SupplierRow extends StatelessWidget {
       onTap: () =>
           context.push(AppRoutes.supplierProduct(product.sourceId, product.id)),
       child: Padding(
-        padding: SdContentPaddingV3.rowNoGutter,
+        padding: AppPadding.rowNoGutter,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -134,39 +138,39 @@ class _SupplierRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     supplier ?? product.title,
-                    style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
                 Text(
                   context.money(SupplierCost.landed(product)),
-                  style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyMedium!.tabular.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h6),
+            SizedBox(height: SDSpacingConstant.h6),
             Wrap(
-              spacing: SdSpacingConstant.w8,
-              runSpacing: SdSpacingConstant.h4,
+              spacing: SDSpacingConstant.w8,
+              runSpacing: SDSpacingConstant.h4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                SdBadgeV3(
+                SDStatusPill(
                   label: product.isPrimary
                       ? context.l10n.itemSupplierPrimary
                       : context.l10n.itemSupplierBackup,
-                  tone: product.isPrimary
-                      ? SdBadgeToneV3.success
-                      : SdBadgeToneV3.neutral,
+                  kind: product.isPrimary
+                      ? SDStatusKind.success
+                      : SDStatusKind.neutral,
                 ),
                 if (stock != null)
-                  SdBadgeV3(
+                  SDStatusPill(
                     label: context.l10n.supplierProductStockValue(stock),
-                    tone: stock == 0
-                        ? SdBadgeToneV3.danger
-                        : SdBadgeToneV3.neutral,
+                    kind: stock == 0
+                        ? SDStatusKind.danger
+                        : SDStatusKind.neutral,
                   ),
                 Text(
                   checked == null
@@ -177,13 +181,13 @@ class _SupplierRow extends StatelessWidget {
                             locale: context.localeTag,
                           ),
                         ),
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
                 if (onMakePrimary != null)
-                  SdButtonV3(
-                    variant: SdButtonVariantV3.text,
+                  SDButton(
                     label: context.l10n.itemSupplierMakePrimary,
-                    size: SdButtonSizeV3.small,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
                     onPressed: onMakePrimary,
                   ),
               ],

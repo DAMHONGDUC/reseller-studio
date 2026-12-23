@@ -10,18 +10,18 @@ class _OrderFilterStrip extends ConsumerWidget {
 
     return AppFilterStrip(
       children: <Widget>[
-        SdFilterChipV3(
-          icon: AppIconConstant.tune,
+        SDChoiceChip(
           label: context.l10n.filterTitle,
           selected: ref.watch(orderActiveFilterCountProvider) > 0,
-          onSelected: () => OrderFilterSheet.show(context),
+          onTap: () => OrderFilterSheet.show(context),
+          leading: const SDIcon(AppIconConstant.tune, size: SDIconSize.small),
         ),
         for (final OrderFilterGroup group in OrderFilterGroup.values)
-          SdFilterChipV3(
+          SDChoiceChip(
             label: group.label(context),
             opensSheet: true,
             selected: criteria.narrows(group),
-            onSelected: () => OrderFilterSheet.showGroup(context, group),
+            onTap: () => OrderFilterSheet.showGroup(context, group),
           ),
       ],
     );

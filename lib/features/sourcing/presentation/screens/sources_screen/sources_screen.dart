@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/name_entry_sheet.dart';
 import '../../../domain/entities/source.dart';
@@ -44,10 +47,10 @@ class SourcesScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -64,26 +67,25 @@ class SourcesScreen extends ConsumerWidget {
     };
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(title: context.l10n.analyticsSources),
+      appBar: AppHeader(title: context.l10n.analyticsSources),
       addLabel: context.l10n.homeQuickAddSource,
       onAdd: () => _add(context, ref),
       body: switch (source) {
-        AsyncLoading<List<Source>>() when !source.hasValue =>
-          const SdLoadingV3Page(),
-        _ when sources.isEmpty => SdEmptyStateV3(
+        AsyncLoading<List<Source>>() when !source.hasValue => const SDLoading(
+          page: true,
+        ),
+        _ when sources.isEmpty => SDEmptyState(
           icon: AppIconConstant.storefront,
           title: context.l10n.analyticsNoSourcesYet,
-          message: context.l10n.sourcingRecordWhereStockComesFromAnd,
-          action: SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.homeQuickAddSource,
-            onPressed: () => _add(context, ref),
-          ),
+          kind: SDEmptyKind.page,
+          body: context.l10n.sourcingRecordWhereStockComesFromAnd,
+          actionLabel: context.l10n.homeQuickAddSource,
+          onAction: () => _add(context, ref),
         ),
         _ => ListView(
           padding: AppAddFabScaffold.listPadding(context),
           children: <Widget>[
-            SizedBox(height: SdContentPaddingV3.topGap),
+            SizedBox(height: AppPadding.topGap),
             AppListCard(
               children: sources.map((Source item) {
                 final SourcePerformance? row = byId[item.id];
@@ -101,12 +103,12 @@ class SourcesScreen extends ConsumerWidget {
                     children: <Widget>[
                       Text(
                         context.percent(row?.roi),
-                        style: context.textTheme3.bodyMedium!.semiBold3.tabular3
+                        style: context.textTheme.bodyMedium!.semiBold.tabular
                             .copyWith(color: _roiColour(context, row?.roi)),
                       ),
                       Text(
                         context.l10n.commonRoi,
-                        style: context.textTheme3.bodySmall!.faint3(context),
+                        style: context.textTheme.bodySmall!.faint(context),
                       ),
                     ],
                   ),
@@ -121,8 +123,8 @@ class SourcesScreen extends ConsumerWidget {
 
   /// An em dash is not a figure, so it is never tinted as good or bad news.
   static Color _roiColour(BuildContext context, double? roi) {
-    if (roi == null) return context.sdTheme3.textSecondary;
+    if (roi == null) return context.palette.muted;
 
-    return roi < 0 ? context.sdTheme3.loss : context.sdTheme3.profit;
+    return roi < 0 ? context.palette.loss : context.palette.profit;
   }
 }

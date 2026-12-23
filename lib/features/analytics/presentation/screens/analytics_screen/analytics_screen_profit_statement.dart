@@ -14,50 +14,55 @@ class _ProfitStatement extends StatelessWidget {
   final AnalyticsSummary summary;
 
   @override
-  Widget build(BuildContext context) => AppSection(
-    title: context.l10n.analyticsTheStatement,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        _StatementRow(
-          label: context.l10n.commonRevenue,
-          value: context.money(summary.revenue),
-          isTotal: true,
-        ),
-        _StatementRow(
-          label: context.l10n.commonCostOfGoods,
-          value: context.money(summary.costOfGoodsSold),
-          isDeduction: true,
-        ),
-        _StatementRow(
-          label: context.l10n.commonExpenses,
-          value: context.money(summary.totalExpenses),
-          isDeduction: true,
-        ),
-        SdDividerV3(gap: SdSpacingConstant.h8),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                context.l10n.commonNetProfit,
-                style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return AppSection(
+      title: context.l10n.analyticsTheStatement,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _StatementRow(
+            label: context.l10n.commonRevenue,
+            value: context.money(summary.revenue),
+            isTotal: true,
+          ),
+          _StatementRow(
+            label: context.l10n.commonCostOfGoods,
+            value: context.money(summary.costOfGoodsSold),
+            isDeduction: true,
+          ),
+          _StatementRow(
+            label: context.l10n.commonExpenses,
+            value: context.money(summary.totalExpenses),
+            isDeduction: true,
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
+            child: const SDDivider(),
+          ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  context.l10n.commonNetProfit,
+                  style: context.textTheme.titleSmall!.semiBold.copyWith(
+                    color: context.palette.ink,
+                  ),
                 ),
               ),
-            ),
-            Text(
-              context.money(summary.netProfit),
-              style: context.textTheme3.titleMedium!.bold3.tabular3.copyWith(
-                color: summary.netProfit == null
-                    ? context.sdTheme3.textTertiary
-                    : summary.netProfit!.isNegative
-                    ? context.sdTheme3.loss
-                    : context.sdTheme3.profit,
+              Text(
+                context.money(summary.netProfit),
+                style: context.textTheme.titleMedium!.semiBold.tabular.copyWith(
+                  color: summary.netProfit == null
+                      ? context.palette.faint
+                      : summary.netProfit!.isNegative
+                      ? context.palette.loss
+                      : context.palette.profit,
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

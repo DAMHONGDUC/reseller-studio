@@ -3123,20 +3123,18 @@ abstract class _$LocalDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$LocalItemsTableCreateCompanionBuilder =
-    LocalItemsCompanion Function({
-      required String id,
-      required int createdAt,
-      required String data,
-      Value<int> rowid,
-    });
-typedef $$LocalItemsTableUpdateCompanionBuilder =
-    LocalItemsCompanion Function({
-      Value<String> id,
-      Value<int> createdAt,
-      Value<String> data,
-      Value<int> rowid,
-    });
+typedef $$LocalItemsTableCreateCompanionBuilder = LocalItemsCompanion Function({
+  required String id,
+  required int createdAt,
+  required String data,
+  Value<int> rowid,
+});
+typedef $$LocalItemsTableUpdateCompanionBuilder = LocalItemsCompanion Function({
+  Value<String> id,
+  Value<int> createdAt,
+  Value<String> data,
+  Value<int> rowid,
+});
 
 class $$LocalItemsTableFilterComposer
     extends Composer<_$LocalDatabase, $LocalItemsTable> {

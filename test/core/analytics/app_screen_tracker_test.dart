@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/analytics/app_analytics.dart';
 import 'package:reseller_studio/core/analytics/app_screen_tracker.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
@@ -28,18 +28,21 @@ GoRouter _router() => GoRouter(
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.home,
-      builder: (BuildContext context, GoRouterState state) =>
-          const SizedBox.shrink(),
+      builder: (BuildContext context, GoRouterState state) {
+        return const SizedBox.shrink();
+      },
     ),
     GoRoute(
       path: AppRoutes.orderDetail,
-      builder: (BuildContext context, GoRouterState state) =>
-          const SizedBox.shrink(),
+      builder: (BuildContext context, GoRouterState state) {
+        return const SizedBox.shrink();
+      },
     ),
     GoRoute(
       path: AppRoutes.login,
-      builder: (BuildContext context, GoRouterState state) =>
-          const SizedBox.shrink(),
+      builder: (BuildContext context, GoRouterState state) {
+        return const SizedBox.shrink();
+      },
     ),
   ],
 );
@@ -51,7 +54,7 @@ void main() {
   setUp(() {
     final AppAnalytics previous = AppAnalytics.instance;
 
-    SdLogger.enabled = false;
+    SDLogger.enabled = false;
     analytics = _RecordingAnalytics();
     AppAnalytics.instance = analytics;
     addTearDown(() => AppAnalytics.instance = previous);

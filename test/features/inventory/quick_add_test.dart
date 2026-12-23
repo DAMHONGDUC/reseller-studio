@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/widgets/app_header.dart';
 import 'package:reseller_studio/core/widgets/app_list_row.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
@@ -10,7 +11,7 @@ import 'package:reseller_studio/features/inventory/presentation/screens/quick_ad
 import 'package:reseller_studio/features/inventory/providers.dart';
 import 'package:reseller_studio/features/subscription/domain/services/plan_gate.dart';
 import 'package:reseller_studio/features/subscription/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -87,8 +88,9 @@ void main() {
 
   group('QuickAddScreen', () {
     /// The pinned Save, told apart from the quieter button stacked above it.
-    SdButtonV3 saveButton(WidgetTester tester) =>
-        tester.widget<SdButtonV3>(find.widgetWithText(SdButtonV3, 'Save'));
+    SDButton saveButton(WidgetTester tester) {
+      return tester.widget<SDButton>(find.widgetWithText(SDButton, 'Save'));
+    }
 
     testWidgets('Save is disabled until a title is typed', (
       WidgetTester tester,
@@ -106,8 +108,8 @@ void main() {
     testWidgets('both buttons wait for a title', (WidgetTester tester) async {
       await pumpScreen(tester, const QuickAddScreen());
 
-      final SdButtonV3 another = tester.widget<SdButtonV3>(
-        find.widgetWithText(SdButtonV3, 'Save and add another'),
+      final SDButton another = tester.widget<SDButton>(
+        find.widgetWithText(SDButton, 'Save and add another'),
       );
 
       expect(another.onPressed, isNull);
@@ -140,7 +142,7 @@ void main() {
 
       // Hard rule 2 as a test: a second field appearing here is the change
       // that needs approval.
-      expect(find.byType(SdTextFieldV3), findsOneWidget);
+      expect(find.byType(SDTextField), findsOneWidget);
     });
 
     testWidgets('Scan sits in the body, not the app bar', (
@@ -151,8 +153,8 @@ void main() {
       // Owner's rule: a glyph in the bar corner is one the seller never spots.
       expect(
         find.descendant(
-          of: find.byType(SdAppBarV3),
-          matching: find.byType(SdAppBarActionButtonV3),
+          of: find.byType(AppHeader),
+          matching: find.byType(SDRoundButton),
         ),
         findsNothing,
       );

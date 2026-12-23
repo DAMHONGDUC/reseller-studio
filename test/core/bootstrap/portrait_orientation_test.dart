@@ -28,22 +28,20 @@ void main() {
   });
 
   test('startup registers orientation before its app builder can run', () {
-    final String source = File(
-      'lib/core/bootstrap/app_bootstrap.dart',
-    ).readAsStringSync();
+    final String source = File('lib/core/bootstrap/app_bootstrap.dart')
+        .readAsStringSync();
     expect(
       source,
       contains(
-        "SdBootstrapStep(name: 'Portrait orientation', run: lockPortrait)",
+        "SDBootstrapStep(name: 'Portrait orientation', run: lockPortrait)",
       ),
     );
   });
 
   test('both native platforms declare the same portrait policy', () {
     final String plist = File('ios/Runner/Info.plist').readAsStringSync();
-    final String manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final String manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
     for (final String key in <String>[
       'UISupportedInterfaceOrientations',
       'UISupportedInterfaceOrientations~ipad',
@@ -54,9 +52,9 @@ void main() {
       );
       final String orientations = pattern.firstMatch(plist)!.group(1)!;
       expect(
-        RegExp(
-          '<string>(.*?)</string>',
-        ).allMatches(orientations).map((Match match) => match.group(1)),
+        RegExp('<string>(.*?)</string>')
+            .allMatches(orientations)
+            .map((Match match) => match.group(1)),
         <String>['UIInterfaceOrientationPortrait'],
       );
     }

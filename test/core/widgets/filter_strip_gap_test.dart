@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/core/widgets/app_filter_strip.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
 import 'package:reseller_studio/features/offers/presentation/screens/offers_screen/offers_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -20,7 +21,7 @@ void main() {
       tester.getRect(find.byType(AppFilterStrip));
 
   Rect chipRect(WidgetTester tester) =>
-      tester.getRect(find.byType(SdFilterChipV3).first);
+      tester.getRect(find.byType(SDChoiceChip).first);
 
   for (final (String name, Widget screen) in <(String, Widget)>[
     ('Inventory', const InventoryScreen()),
@@ -68,11 +69,11 @@ void main() {
 
     expect(
       strip.top - band.top,
-      moreOrLessEquals(SdContentPaddingV3.topGap, epsilon: 0.5),
+      moreOrLessEquals(AppPadding.topGap, epsilon: 0.5),
     );
     expect(
       band.bottom - strip.bottom,
-      moreOrLessEquals(SdContentPaddingV3.topGap, epsilon: 0.5),
+      moreOrLessEquals(AppPadding.topGap, epsilon: 0.5),
     );
   });
 
@@ -82,16 +83,15 @@ void main() {
     await pumpScreen(tester, const OrdersScreen());
 
     // Both measured from the search field: neither has an `appBar`, because
-    // `SdSearchHeaderV3` is a sliver that docks inside the scroll.
+    // `AppSearchHeader` is a sliver that docks inside the scroll.
     final double orders =
         chipRect(tester).top -
-        tester.getRect(find.byType(SdSearchFieldV3)).bottom;
+        tester.getRect(find.byType(SDSearchField)).bottom;
 
     await pumpScreen(tester, const InventoryScreen());
 
     expect(
-      chipRect(tester).top -
-          tester.getRect(find.byType(SdSearchFieldV3)).bottom,
+      chipRect(tester).top - tester.getRect(find.byType(SDSearchField)).bottom,
       moreOrLessEquals(orders, epsilon: 0.5),
     );
   });

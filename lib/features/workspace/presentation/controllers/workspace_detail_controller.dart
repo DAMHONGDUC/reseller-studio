@@ -143,7 +143,7 @@ class WorkspaceDetailController extends Notifier<WorkspaceDetailState> {
     if (current == null) return false;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Save workspace',
       <String, Object>{
@@ -175,7 +175,7 @@ class WorkspaceDetailController extends Notifier<WorkspaceDetailState> {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Failed to save workspace',
         error: error,
@@ -202,7 +202,7 @@ class WorkspaceDetailController extends Notifier<WorkspaceDetailState> {
   /// when that was the last one.
   Future<void> delete(String workspaceId) async {
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Delete workspace',
       <String, Object>{'workspaceId': workspaceId},
@@ -211,7 +211,7 @@ class WorkspaceDetailController extends Notifier<WorkspaceDetailState> {
     try {
       await ref.read(workspaceRepositoryProvider).deleteWorkspace(workspaceId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Failed to delete workspace',
         error: error,

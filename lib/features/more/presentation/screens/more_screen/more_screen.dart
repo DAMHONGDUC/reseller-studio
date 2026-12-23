@@ -1,14 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_row_chevron.dart';
 import '../../../../../core/widgets/app_section.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/app_status_card.dart';
 import '../../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
@@ -59,12 +63,12 @@ class MoreScreen extends ConsumerWidget {
     );
     final SellerPlan plan = ref.watch(currentPlanProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.navMore),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.navMore),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context, floatingNav: true),
+        padding: AppPadding.screen(context, floatingNav: true),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           const _SyncStatusCard(),
           _GeneralSection(signedIn: signedIn, plan: plan),
           for (final MoreSection section in sections)

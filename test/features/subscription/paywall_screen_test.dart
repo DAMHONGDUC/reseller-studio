@@ -1,15 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/error/app_failure.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
+import 'package:reseller_studio/core/widgets/app_sheet.dart';
 import 'package:reseller_studio/features/subscription/data/repositories/unconfigured_subscription_repository.dart';
 import 'package:reseller_studio/features/subscription/domain/entities/plan_offering.dart';
 import 'package:reseller_studio/features/subscription/domain/entities/subscription_status.dart';
 import 'package:reseller_studio/features/subscription/domain/repositories/subscription_repository.dart';
 import 'package:reseller_studio/features/subscription/presentation/screens/paywall_screen/paywall_screen.dart';
 import 'package:reseller_studio/features/subscription/presentation/widgets/paywall_footer_links.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -39,19 +41,18 @@ class _SilentStore implements SubscriptionRepository {
 }
 
 void main() {
-  SdCardV3 cardBehind(WidgetTester tester, String label) =>
-      tester.widget<SdCardV3>(
-        find
-            .ancestor(of: find.text(label), matching: find.byType(SdCardV3))
-            .first,
-      );
+  SDCard cardBehind(WidgetTester tester, String label) {
+    return tester.widget<SDCard>(
+      find.ancestor(of: find.text(label), matching: find.byType(SDCard)).first,
+    );
+  }
 
   testWidgets('Paywall is a bottom sheet selling one plan on two periods', (
     WidgetTester tester,
   ) async {
     await pumpScreen(tester, const PaywallScreen());
 
-    expect(find.byType(SdBottomSheetV3), findsOneWidget);
+    expect(find.byType(AppSheet), findsOneWidget);
     expect(find.text('Unlock Premium'), findsOneWidget);
     expect(find.text('Yearly'), findsOneWidget);
     expect(find.text('Monthly'), findsOneWidget);
@@ -102,8 +103,8 @@ void main() {
     await pumpScreen(tester, const PaywallScreen());
 
     expect(find.text('Best value'), findsOneWidget);
-    expect(cardBehind(tester, 'Yearly').borderColor, isNotNull);
-    expect(cardBehind(tester, 'Monthly').borderColor, isNull);
+    expect(cardBehind(tester, 'Yearly').outline, isNotNull);
+    expect(cardBehind(tester, 'Monthly').outline, isNull);
   });
 
   testWidgets('picking the other period moves the selection', (
@@ -114,8 +115,8 @@ void main() {
     await tester.tap(find.text('Monthly'));
     await tester.pumpAndSettle();
 
-    expect(cardBehind(tester, 'Monthly').borderColor, isNotNull);
-    expect(cardBehind(tester, 'Yearly').borderColor, isNull);
+    expect(cardBehind(tester, 'Monthly').outline, isNotNull);
+    expect(cardBehind(tester, 'Yearly').outline, isNull);
   });
 
   testWidgets('switching period leaves the prices where they were', (
@@ -123,7 +124,7 @@ void main() {
   ) async {
     Rect yearlyCard() => tester.getRect(
       find
-          .ancestor(of: find.text('Yearly'), matching: find.byType(SdCardV3))
+          .ancestor(of: find.text('Yearly'), matching: find.byType(SDCard))
           .first,
     );
 
@@ -145,8 +146,11 @@ void main() {
   ) async {
     await pumpScreen(tester, const PaywallScreen());
 
-    expect(cardBehind(tester, 'Exports and tax pack').layer, SdCardLayerV3.sunken);
-    expect(cardBehind(tester, 'Yearly').layer, SdCardLayerV3.elevated);
+    expect(
+      cardBehind(tester, 'Exports and tax pack').color,
+      tester.element(find.byType(PaywallScreen)).palette.segment,
+    );
+    expect(cardBehind(tester, 'Yearly').color, isNull);
   });
 
   testWidgets('the prices and the fine print sit against the footer', (
@@ -158,13 +162,13 @@ void main() {
       find
           .ancestor(
             of: find.text('Exports and tax pack'),
-            matching: find.byType(SdCardV3),
+            matching: find.byType(SDCard),
           )
           .first,
     );
     final Rect options = tester.getRect(
       find
-          .ancestor(of: find.text('Yearly'), matching: find.byType(SdCardV3))
+          .ancestor(of: find.text('Yearly'), matching: find.byType(SDCard))
           .first,
     );
     final Rect terms = tester.getRect(
@@ -173,7 +177,7 @@ void main() {
     // The pinned action, not the footer: the button left the scroll, so the
     // slack this test is about now ends at its top edge.
     final Rect action = tester.getRect(
-      find.widgetWithText(SdButtonV3, 'Start your 1 week free trial'),
+      find.widgetWithText(SDButton, 'Start your 1 week free trial'),
     );
 
     expect(
@@ -190,7 +194,7 @@ void main() {
     await pumpScreen(tester, const PaywallScreen());
 
     final Finder buy = find.widgetWithText(
-      SdButtonV3,
+      SDButton,
       'Start your 1 week free trial',
     );
 
@@ -205,15 +209,16 @@ void main() {
     );
   });
 
-  testWidgets('the sheet keeps nine tenths of the screen, footer at its foot', (
+  testWidgets('the sheet takes the most a sheet may, footer at its foot', (
     WidgetTester tester,
   ) async {
-    await pumpScreen(tester, const PaywallScreen());
-
-    final SdBottomSheetV3 sheet = tester.widget<SdBottomSheetV3>(
-      find.byType(SdBottomSheetV3),
+    await pumpScreen(
+      tester,
+      const Align(alignment: Alignment.bottomCenter, child: PaywallScreen()),
     );
-    final Rect box = tester.getRect(find.byType(SdBottomSheetV3));
+
+    final AppSheet sheet = tester.widget<AppSheet>(find.byType(AppSheet));
+    final Rect box = tester.getRect(find.byType(AppSheet));
     final Rect footer = tester.getRect(find.byType(PaywallFooterLinks));
     final Rect content = tester.getRect(find.byType(SingleChildScrollView));
 

@@ -25,10 +25,10 @@ class _NextMove extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -37,27 +37,27 @@ class _NextMove extends ConsumerWidget {
       orderActionsControllerProvider.notifier,
     );
 
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.orderReturnDialogTitle,
         message: context.l10n.orderReturnDialogBody,
         icon: AppIconConstant.assignmentReturn,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.orderRestock,
             isPrimary: true,
             onPressed: () =>
                 _run(context, () => actions.markReturned(order, restock: true)),
           ),
-          SdDialogActionV3(
+          AppDialogAction(
             label: context.l10n.orderDoNotRestock,
             onPressed: () => _run(
               context,
               () => actions.markReturned(order, restock: false),
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );

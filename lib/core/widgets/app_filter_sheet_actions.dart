@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../extensions/context_extensions.dart';
 
@@ -24,25 +24,21 @@ class AppFilterSheetActions extends StatelessWidget {
   final VoidCallback onApply;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: <Widget>[
-      Expanded(
-        child: SdButtonV3(
-          variant: SdButtonVariantV3.outlined,
-          expand: true,
-          label: context.l10n.filterReset,
-          onPressed: pending == 0 ? null : onReset,
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: SDButton(
+            label: context.l10n.filterReset,
+            variant: SDButtonVariant.secondary,
+            onPressed: pending == 0 ? null : onReset,
+          ),
         ),
-      ),
-      SizedBox(width: SdSpacingConstant.w12),
-      Expanded(
-        child: SdButtonV3(
-          variant: SdButtonVariantV3.primary,
-          expand: true,
-          label: context.l10n.filterApply,
-          onPressed: onApply,
+        SizedBox(width: SDSpacingConstant.w12),
+        Expanded(
+          child: SDButton(label: context.l10n.filterApply, onPressed: onApply),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

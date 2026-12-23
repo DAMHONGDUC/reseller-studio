@@ -26,7 +26,7 @@ class PassthroughFileUploader implements FileUploader {
     required String recordId,
     required String filePath,
   }) async {
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.storage,
       'File kept locally, not uploaded',
       <String, Object>{'folder': folder.folderName, 'recordId': recordId},
@@ -39,7 +39,7 @@ class PassthroughFileUploader implements FileUploader {
   Future<void> delete(String url) async {
     // Nothing was uploaded, so there is nothing to remove. The file itself
     // belongs to the photo library and is not this app's to delete.
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.storage,
       'File delete skipped, nothing was uploaded',
     );

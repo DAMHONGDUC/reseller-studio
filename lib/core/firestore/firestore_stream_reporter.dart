@@ -9,7 +9,7 @@ import '../error/failure_mapper.dart';
 /// A Firestore listener retries underneath the app: an index that is still
 /// building, a revoked permission, a device with no signal — each arrives as
 /// the same error again every few seconds, for as long as it lasts.
-/// `SdLogger.error` reports to Crashlytics, so logging every one turns a
+/// `SDLogger.error` reports to Crashlytics, so logging every one turns a
 /// single broken query into hundreds of identical non-fatals and a console
 /// nobody can read past.
 ///
@@ -35,7 +35,7 @@ class FirestoreStreamReporter {
     if (_reported == signature) {
       // Debug rather than error: still visible while developing, and it does
       // not reach Crashlytics a second time.
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.firestore,
         'Failed to $_operation, still',
         <String, String>{'kind': failure.kind.name},
@@ -45,7 +45,7 @@ class FirestoreStreamReporter {
     }
     _reported = signature;
 
-    SdLogger.error(
+    SDLogger.error(
       LogTagConstant.firestore,
       'Failed to $_operation',
       error: error,

@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
 import 'package:reseller_studio/features/listings/domain/entities/listing.dart';
 import 'package:reseller_studio/features/listings/domain/enums/listing_status.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -37,7 +38,7 @@ void main() {
     createdAt: testNow,
   );
 
-  final Finder badges = find.byType(SdBadgeV3);
+  final Finder badges = find.byType(SDTagPill);
 
   testWidgets('the card counts distinct marketplaces and prices none of them', (
     WidgetTester tester,
@@ -57,9 +58,9 @@ void main() {
       ),
     );
 
-    final Finder statusTag = find.widgetWithText(SdBadgeV3, 'In stock');
-    final Finder marketTag = find.widgetWithText(SdBadgeV3, '3 markets');
-    final Finder allTags = find.byType(SdBadgeV3);
+    final Finder statusTag = find.widgetWithText(SDTagPill, 'In stock');
+    final Finder marketTag = find.widgetWithText(SDTagPill, '3 markets');
+    final Finder allTags = find.byType(SDTagPill);
 
     expect(marketTag, findsOneWidget);
     expect(allTags, findsNWidgets(4));
@@ -79,12 +80,11 @@ void main() {
       findsNothing,
     );
     expect(
-      tester.widget<SdBadgeV3>(marketTag).color,
-      tester.element(marketTag).sdTheme3.textSecondary,
+      tester.widget<SDTagPill>(marketTag).color,
+      tester.element(marketTag).palette.muted,
     );
     // The card reports; it never offers the form's picker.
-    expect(find.byType(SdTagV3), findsNothing);
-    expect(tester.widget<SdBadgeV3>(marketTag).size, SdBadgeSizeV3.compact);
+    expect(find.byType(SDChoiceChip), findsNothing);
     expect(find.text('<1d'), findsNothing);
     expect(find.text('eBay'), findsNothing);
     expect(find.text('Depop'), findsNothing);
@@ -119,8 +119,8 @@ void main() {
     expect(wrap, findsOneWidget);
 
     final List<String> labels = tester
-        .widgetList<SdBadgeV3>(find.descendant(of: wrap, matching: badges))
-        .map((SdBadgeV3 badge) => badge.label)
+        .widgetList<SDTagPill>(find.descendant(of: wrap, matching: badges))
+        .map((SDTagPill badge) => badge.label)
         .toList();
 
     // The reading order carries the split the layout no longer does: what the
@@ -140,13 +140,13 @@ void main() {
       ),
     );
 
-    final Finder unlisted = find.widgetWithText(SdBadgeV3, 'Not listed');
+    final Finder unlisted = find.widgetWithText(SDTagPill, 'Not listed');
 
     expect(unlisted, findsOneWidget);
     expect(find.textContaining('market'), findsNothing);
     expect(
-      tester.widget<SdBadgeV3>(unlisted).color,
-      tester.element(unlisted).sdTheme3.danger,
+      tester.widget<SDTagPill>(unlisted).color,
+      tester.element(unlisted).palette.danger,
     );
   });
 

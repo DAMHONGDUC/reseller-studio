@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
@@ -8,6 +8,10 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/permissions/permission_blocked.dart';
 import '../../../../../core/state/form_seed.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_radius.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_photo.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/money_field.dart';
@@ -146,7 +150,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
     final int? quantity = int.tryParse(_quantity.text.trim());
 
     if (_title.text.trim().isEmpty) {
-      SdSnackBarUtilsV3.error(context, context.l10n.quickAddEmptyTitleError);
+      SDNotice(
+        message: context.l10n.quickAddEmptyTitleError,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -156,7 +163,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
     // who opened the full form is entering stock, and how many there are is
     // the figure every count on the card and in Analytics is built from.
     if (quantity == null || quantity < 0) {
-      SdSnackBarUtilsV3.error(context, context.l10n.itemQuantityRequired);
+      SDNotice(
+        message: context.l10n.itemQuantityRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -185,10 +195,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -204,8 +214,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
       if (existing != null) seedOnce(() => _seed(existing));
     }
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: state.isEditing
             ? context.l10n.itemFormEditTitle
             : context.l10n.inventoryAddItem,
@@ -215,25 +225,23 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
           Expanded(
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 const _PhotoStrip(),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
                 _FormSection(
                   title: context.l10n.itemFormBasics,
                   children: <Widget>[
-                    SdTextFieldV3(
+                    SDTextField(
                       label: context.l10n.commonTitle,
                       controller: _title,
                       hint: context.l10n.quickAddNameHint,
                       isRequired: true,
-                      helperText: context.l10n.itemFormOnlyRequired,
+                      helper: context.l10n.itemFormOnlyRequired,
                       textInputAction: TextInputAction.next,
                     ),
-                    SdTextFieldV3(
+                    SDTextField(
                       label: context.l10n.commonQuantity,
                       controller: _quantity,
                       isRequired: true,
@@ -248,8 +256,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                       setState(() => _moreChosen = !_showMore(state)),
                 ),
                 AnimatedSize(
-                  duration: SdMotionV3.of(context, SdMotionV3.normal),
-                  curve: SdMotionV3.emphasized,
+                  duration: SDMotion.of(context, SDMotion.base),
+                  curve: Curves.easeInOutCubic,
                   alignment: Alignment.topCenter,
                   child: !_showMore(state)
                       ? const SizedBox(width: double.infinity)
@@ -274,7 +282,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                                 ),
                               ],
                             ),
-                            SizedBox(height: SdContentPaddingV3.sectionGap),
+                            SizedBox(height: AppPadding.sectionGap),
                             _FormSection(
                               title: context.l10n.itemPricing,
                               children: <Widget>[
@@ -309,7 +317,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                                   ),
                               ],
                             ),
-                            SizedBox(height: SdContentPaddingV3.sectionGap),
+                            SizedBox(height: AppPadding.sectionGap),
                             _FormSection(
                               title: context.l10n.itemFormWhereFrom,
                               children: <Widget>[
@@ -319,7 +327,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                                       .read(itemFormControllerProvider.notifier)
                                       .selectPurchase,
                                 ),
-                                SizedBox(height: SdSpacingConstant.h16),
+                                SizedBox(height: SDSpacingConstant.h16),
                                 ItemSourceField(
                                   selected: state.sourceId,
                                   onSelected: ref
@@ -334,7 +342,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                                 ),
                               ],
                             ),
-                            SizedBox(height: SdContentPaddingV3.sectionGap),
+                            SizedBox(height: AppPadding.sectionGap),
                             _FormSection(
                               title: context.l10n.itemFormWhereIs,
                               children: <Widget>[
@@ -346,32 +354,32 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                                 ),
                               ],
                             ),
-                            SizedBox(height: SdContentPaddingV3.sectionGap),
+                            SizedBox(height: AppPadding.sectionGap),
                             _FormSection(
                               title: context.l10n.itemFormIdentifiers,
                               children: <Widget>[
-                                SdTextFieldV3(
+                                SDTextField(
                                   label: context.l10n.commonSku,
                                   controller: _sku,
                                   textInputAction: TextInputAction.next,
                                 ),
-                                SdTextFieldV3(
+                                SDTextField(
                                   label: context.l10n.commonBarcode,
                                   controller: _barcode,
                                   textInputAction: TextInputAction.next,
                                 ),
                               ],
                             ),
-                            SizedBox(height: SdContentPaddingV3.sectionGap),
+                            SizedBox(height: AppPadding.sectionGap),
                             _FormSection(
                               title: context.l10n.commonNotes,
                               children: <Widget>[
-                                SdTextFieldV3(
+                                SDTextField(
                                   label: context.l10n.commonDescription,
                                   controller: _description,
                                   maxLines: 3,
                                 ),
-                                SdTextFieldV3(
+                                SDTextField(
                                   label: context.l10n.itemFormPrivateNotes,
                                   controller: _notes,
                                   maxLines: 3,
@@ -381,7 +389,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen>
                           ],
                         ),
                 ),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
               ],
             ),
           ),

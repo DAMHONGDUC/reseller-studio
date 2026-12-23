@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/constants/app_icon_constant.dart';
 import 'package:reseller_studio/core/widgets/app_detail_action_button.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -13,15 +14,17 @@ void main() {
     // that survives for the screen reader rather than for the bar.
     await pumpScreen(
       tester,
-      AppDetailActionButton(label: 'Actions', onPressed: () {}),
+      Scaffold(
+        body: AppDetailActionButton(label: 'Actions', onPressed: () {}),
+      ),
     );
 
-    final SdAppBarActionButtonV3 button = tester.widget<SdAppBarActionButtonV3>(
-      find.byType(SdAppBarActionButtonV3),
+    final SDRoundButton button = tester.widget<SDRoundButton>(
+      find.byType(SDRoundButton),
     );
 
     expect(button.icon, AppIconConstant.moreVert);
-    expect(button.tooltip, 'Actions');
+    expect(button.label, 'Actions');
     expect(find.text('Actions'), findsNothing);
   });
 }

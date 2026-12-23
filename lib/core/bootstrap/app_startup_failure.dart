@@ -2,7 +2,7 @@ import '../config/app_env.dart';
 
 /// A startup step that failed in a way the app cannot run past.
 ///
-/// **Almost no failure is one of these, and that is the point.** `SdBootstrap`
+/// **Almost no failure is one of these, and that is the point.** `SDBootstrap`
 /// guards every step so the launch survives it, and most of what can go wrong
 /// leaves a usable app: no Firebase config is an offline build, a broken
 /// Google Sign-In leaves Apple working, no billing key reads every seller as
@@ -15,7 +15,7 @@ import '../config/app_env.dart';
 final class AppStartupFailure {
   const AppStartupFailure({required this.step, required this.error});
 
-  /// The `SdBootstrapStep.name` that threw — 'Firebase', 'Billing'.
+  /// The `SDBootstrapStep.name` that threw — 'Firebase', 'Billing'.
   final String step;
 
   /// What was thrown, unmodified, for the log and for a debug build's detail

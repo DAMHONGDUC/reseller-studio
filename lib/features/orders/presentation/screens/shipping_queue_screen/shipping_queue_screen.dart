@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../carriers/domain/entities/carrier.dart';
@@ -43,35 +46,34 @@ class ShippingQueueScreen extends ConsumerWidget {
     final DateTime now = ref.watch(clockProvider).now();
     final Set<String> selected = ref.watch(shippingSelectionProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.shippingQueueTitle,
         subtitle: orders.isEmpty
             ? null
             : context.l10n.shippingQueueCount(orders.length),
       ),
-      bottomNavigationBar: selected.isEmpty ? null : const _ShipBulkBar(),
+      bottom: selected.isEmpty ? null : const _ShipBulkBar(),
       body: orders.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.localShipping,
               title: context.l10n.shippingQueueEmptyTitle,
-              message: context.l10n.shippingQueueEmptyBody,
+              kind: SDEmptyKind.page,
+              body: context.l10n.shippingQueueEmptyBody,
             )
           : ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 AppListCard(
-                  children: orders
-                      .map(
-                        (Order order) => _QueueRow(
-                          order: order,
-                          now: now,
-                          isSelected: selected.contains(order.id),
-                          isSelecting: selected.isNotEmpty,
-                        ),
-                      )
-                      .toList(),
+                  children: orders.map((Order order) {
+                    return _QueueRow(
+                      order: order,
+                      now: now,
+                      isSelected: selected.contains(order.id),
+                      isSelecting: selected.isNotEmpty,
+                    );
+                  }).toList(),
                 ),
               ],
             ),
@@ -106,10 +108,10 @@ class _QueueRow extends ConsumerWidget {
       // carries its own title, so colour is never the only signal.
       icon: isSelected ? AppIconConstant.checkCircle : AppIconConstant.package,
       iconTint: isSelected
-          ? context.colorScheme3.primary
+          ? context.palette.primary
           : isOverdue
-          ? context.sdTheme3.danger
-          : context.colorScheme3.primary,
+          ? context.palette.danger
+          : context.palette.primary,
       onLongPress: () =>
           ref.read(shippingSelectionProvider.notifier).toggle(order.id),
       onTap: isSelecting
@@ -119,10 +121,9 @@ class _QueueRow extends ConsumerWidget {
       // ways to ship the same row, one of them a mis-tap, is not a choice.
       trailing: isSelecting
           ? null
-          : SdButtonV3(
-              variant: SdButtonVariantV3.primary,
+          : SDButton(
               label: context.l10n.shippingQueueShip,
-              size: SdButtonSizeV3.small,
+              size: SDButtonSize.small,
               onPressed: () => ShipOrderSheet.show(context, order),
             ),
     );

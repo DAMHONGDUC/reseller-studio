@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/widgets/app_add_fab_scaffold.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_row_icon_button.dart';
 import '../../../../../core/widgets/plan_limit_meters.dart';
@@ -54,10 +56,10 @@ class WorkspacesScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -89,26 +91,24 @@ class WorkspacesScreen extends ConsumerWidget {
     final String? currentId = ref.watch(currentWorkspaceIdProvider);
 
     return AppAddFabScaffold(
-      appBar: SdAppBarV3(title: context.l10n.workspacesTitle),
+      appBar: AppHeader(title: context.l10n.workspacesTitle),
       addLabel: context.l10n.workspaceAddTitle,
       onAdd: () => _create(context, ref),
       body: workspaces.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.storefront,
               title: context.l10n.workspacesEmptyTitle,
-              message: context.l10n.workspacesEmptyBody,
-              action: SdButtonV3(
-                variant: SdButtonVariantV3.primary,
-                label: context.l10n.workspaceAddTitle,
-                onPressed: () => _create(context, ref),
-              ),
+              kind: SDEmptyKind.page,
+              body: context.l10n.workspacesEmptyBody,
+              actionLabel: context.l10n.workspaceAddTitle,
+              onAction: () => _create(context, ref),
             )
           : ListView(
               padding: AppAddFabScaffold.listPadding(context),
               children: <Widget>[
                 // The screen places it, the way every other list screen does
                 // — the gap under an app bar has one owner and one value.
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 // Above the list, because it is the answer to the question the
                 // create button is about to ask.
                 const PlanLimitMeters(allowances: _meterAllowances),
@@ -118,17 +118,15 @@ class WorkspacesScreen extends ConsumerWidget {
                   ref,
                   allowances: _meterAllowances,
                 ).isNotEmpty)
-                  SizedBox(height: SdContentPaddingV3.listItemGap),
+                  SizedBox(height: AppPadding.listItemGap),
                 AppListCard(
-                  children: workspaces
-                      .map(
-                        (Workspace workspace) => _WorkspaceRow(
-                          workspace: workspace,
-                          isCurrent: workspace.id == currentId,
-                          onTap: () => _switch(context, ref, workspace.id),
-                        ),
-                      )
-                      .toList(),
+                  children: workspaces.map((Workspace workspace) {
+                    return _WorkspaceRow(
+                      workspace: workspace,
+                      isCurrent: workspace.id == currentId,
+                      onTap: () => _switch(context, ref, workspace.id),
+                    );
+                  }).toList(),
                 ),
               ],
             ),

@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/permissions/app_permission.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_status_card.dart';
 import '../../../../../core/widgets/permission_settings_sheet.dart';
@@ -38,27 +41,23 @@ class NotificationSettingsScreen extends ConsumerWidget {
         ref.watch(notificationPreferencesProvider).value ??
         const NotificationPreferences.everything();
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.notificationSettingsTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.notificationSettingsTitle),
       body: ListView(
-        padding: SdContentPaddingV3.fullBleed(context),
+        padding: AppPadding.fullBleed(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV3.horizontal,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
             child: Text(
               context.l10n.notificationSettingsIntro,
-              style: context.textTheme3.bodySmall!.muted3(context),
+              style: context.textTheme.bodySmall!.muted(context),
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           const _PushBlockedCard(),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV3.horizontal,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
             child: AppListCard(
               children: <Widget>[
                 for (final NotificationType type
@@ -70,7 +69,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          SizedBox(height: SdContentPaddingV3.bottomGap),
+          SizedBox(height: AppPadding.bottomGap),
         ],
       ),
     );

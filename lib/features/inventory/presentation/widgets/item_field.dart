@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/constants/date_picker_constant.dart';
@@ -8,6 +8,8 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/utils/date_time_utils.dart';
 import '../../../../core/utils/text_input_utils.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
+import '../../../../core/widgets/app_field_label.dart';
 import '../../../../core/widgets/name_prompt_sheet.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../core/widgets/picker_field.dart';
@@ -51,23 +53,25 @@ class ItemTagGroupField extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        // The same label widget the typed and picked rows use, so one form
-        // cannot label its fields three ways.
-        SdFieldLabelV3(label: label),
-        SizedBox(height: SdSpacingConstant.h6),
-        Wrap(
-          spacing: SdSpacingConstant.w8,
-          runSpacing: SdSpacingConstant.h8,
-          children: children,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // The same label widget the typed and picked rows use, so one form
+          // cannot label its fields three ways.
+          AppFieldLabel(label: label),
+          SizedBox(height: SDSpacingConstant.h6),
+          Wrap(
+            spacing: SDSpacingConstant.w8,
+            runSpacing: SDSpacingConstant.h8,
+            children: children,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// How many there are — a box to type in, and a step either side of it.
@@ -98,39 +102,41 @@ class ItemQuantityField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<TextEditingValue>(
-        valueListenable: controller,
-        builder: (BuildContext context, TextEditingValue value, Widget? _) =>
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                SdButtonV3(
-                  variant: SdButtonVariantV3.outlined,
-                  label: context.l10n.itemQuantityDecrement,
-                  onPressed: TextInputUtils.stepCount(value.text, 0) == 0
-                      ? null
-                      : () => _step(-1),
-                ),
-                SizedBox(width: SdSpacingConstant.w8),
-                Expanded(
-                  child: SdTextFieldV3(
-                    label: context.l10n.commonQuantity,
-                    controller: controller,
-                    isRequired: true,
-                    keyboardType: TextInputType.number,
-                    textInputAction: textInputAction,
-                  ),
-                ),
-                SizedBox(width: SdSpacingConstant.w8),
-                SdButtonV3(
-                  variant: SdButtonVariantV3.outlined,
-                  label: context.l10n.itemQuantityIncrement,
-                  onPressed: () => _step(1),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (BuildContext context, TextEditingValue value, Widget? _) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SDButton(
+              label: context.l10n.itemQuantityDecrement,
+              variant: SDButtonVariant.secondary,
+              onPressed: TextInputUtils.stepCount(value.text, 0) == 0
+                  ? null
+                  : () => _step(-1),
             ),
-      );
+            SizedBox(width: SDSpacingConstant.w8),
+            Expanded(
+              child: SDTextField(
+                label: context.l10n.commonQuantity,
+                controller: controller,
+                isRequired: true,
+                keyboardType: TextInputType.number,
+                textInputAction: textInputAction,
+              ),
+            ),
+            SizedBox(width: SDSpacingConstant.w8),
+            SDButton(
+              label: context.l10n.itemQuantityIncrement,
+              variant: SDButtonVariant.secondary,
+              onPressed: () => _step(1),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// Where the item is in its life — four tags, each wearing its own colour.
@@ -155,18 +161,20 @@ class ItemStatusField extends StatelessWidget {
   final ValueChanged<ItemStatus> onSelected;
 
   @override
-  Widget build(BuildContext context) => ItemTagGroupField(
-    label: context.l10n.itemStatus,
-    children: <Widget>[
-      for (final ItemStatus status in ItemStatus.values)
-        SdTagV3(
-          label: status.label(context),
-          color: status.color(context),
-          selected: selected == status,
-          onSelected: () => onSelected(status),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return ItemTagGroupField(
+      label: context.l10n.itemStatus,
+      children: <Widget>[
+        for (final ItemStatus status in ItemStatus.values)
+          SDChoiceChip(
+            label: status.label(context),
+            selected: selected == status,
+            onTap: () => onSelected(status),
+            leading: AppColourDot(color: status.color(context)),
+          ),
+      ],
+    );
+  }
 }
 
 /// The condition grades resellers actually use in listings.
@@ -186,18 +194,20 @@ class ItemConditionField extends StatelessWidget {
   final ValueChanged<ItemCondition> onSelected;
 
   @override
-  Widget build(BuildContext context) => ItemTagGroupField(
-    label: context.l10n.itemCondition,
-    children: <Widget>[
-      for (final ItemCondition condition in ItemCondition.values)
-        SdTagV3(
-          label: condition.label(context),
-          color: condition.color(context),
-          selected: selected == condition,
-          onSelected: () => onSelected(condition),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return ItemTagGroupField(
+      label: context.l10n.itemCondition,
+      children: <Widget>[
+        for (final ItemCondition condition in ItemCondition.values)
+          SDChoiceChip(
+            label: condition.label(context),
+            selected: selected == condition,
+            onTap: () => onSelected(condition),
+            leading: AppColourDot(color: condition.color(context)),
+          ),
+      ],
+    );
+  }
 }
 
 class ItemCategoryField extends ConsumerWidget {
@@ -404,10 +414,10 @@ class ItemPurchaseField extends ConsumerWidget {
           ? context.l10n.itemPurchaseEmptyHint
           : null,
       onTap: purchases.isEmpty
-          ? () => SdSnackBarUtilsV3.info(
-              context,
-              context.l10n.itemAddPurchaseFirst,
-            )
+          ? () => SDNotice(
+              message: context.l10n.itemAddPurchaseFirst,
+              kind: SDNoticeKind.info,
+            ).show(context)
           : () async {
               final String? picked = await OptionPickerSheet.show<String>(
                 context,
@@ -454,8 +464,10 @@ class ItemSourceField extends ConsumerWidget {
       value: selected == null ? null : names[selected],
       placeholder: sources.isEmpty ? context.l10n.itemSourceEmptyHint : null,
       onTap: sources.isEmpty
-          ? () =>
-                SdSnackBarUtilsV3.info(context, context.l10n.itemAddSourceFirst)
+          ? () => SDNotice(
+              message: context.l10n.itemAddSourceFirst,
+              kind: SDNoticeKind.info,
+            ).show(context)
           : () async {
               final String? picked = await OptionPickerSheet.show<String>(
                 context,

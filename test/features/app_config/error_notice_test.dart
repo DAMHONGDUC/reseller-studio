@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
+import 'package:reseller_studio/core/widgets/app_error_view.dart';
 import 'package:reseller_studio/features/app_config/data/dtos/app_config_dto.dart';
 import 'package:reseller_studio/features/app_config/domain/entities/app_config.dart';
 import 'package:reseller_studio/features/app_config/domain/entities/app_error_notice.dart';
 import 'package:reseller_studio/features/app_config/domain/enums/app_notice_type.dart';
 import 'package:reseller_studio/features/app_config/domain/repositories/app_config_repository.dart';
 import 'package:reseller_studio/features/app_config/presentation/widgets/error_notice_gate.dart';
-import 'package:system_design_v3/v3.dart';
 
 import '../../support/pump_app.dart';
 
@@ -27,9 +27,9 @@ class _FixedConfig implements AppConfigRepository {
 void main() {
   /// The entity the DTO reads out of a document holding [errorView] under
   /// `error_view` — the hand-typed shape, not the Dart one.
-  AppErrorNotice noticeFrom(Object? errorView) => AppConfigDto.fromData(
-    <String, Object?>{'error_view': errorView},
-  ).errorNotice;
+  AppErrorNotice noticeFrom(Object? errorView) =>
+      AppConfigDto.fromData(<String, Object?>{'error_view': errorView})
+          .errorNotice;
 
   const AppErrorNotice live = AppErrorNotice(
     enabled: true,
@@ -77,10 +77,8 @@ void main() {
 
     test('a switch that is not a bool does too', () {
       expect(
-        noticeFrom(<String, Object?>{
-          'enable': 'true',
-          'title': 'Paused',
-        }).shows,
+        noticeFrom(<String, Object?>{'enable': 'true', 'title': 'Paused'})
+            .shows,
         isFalse,
       );
     });
@@ -135,7 +133,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('the app'), findsOneWidget);
-      expect(find.byType(SdErrorViewV3), findsNothing);
+      expect(find.byType(AppErrorView), findsNothing);
     });
   });
 }

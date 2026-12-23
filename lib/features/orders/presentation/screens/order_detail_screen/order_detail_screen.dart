@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/constants/date_picker_constant.dart';
@@ -10,12 +10,17 @@ import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
 import '../../../../../core/utils/link_utils.dart';
 import '../../../../../core/widgets/app_detail_action_button.dart';
+import '../../../../../core/widgets/app_dialog.dart';
 import '../../../../../core/widgets/app_editable_section.dart';
 import '../../../../../core/widgets/app_editing_app_bar.dart';
+import '../../../../../core/widgets/app_field_label.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
@@ -108,14 +113,14 @@ class OrderDetailScreen extends ConsumerWidget {
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) cancel?.call();
       },
-      child: SdScaffoldV3(
-        appBar: editing != null && value != null
+      child: SDScaffold(
+        header: editing != null && value != null
             ? AppEditingAppBar(
                 section: OrderDetailSectionLabel.of(context, editing),
                 recordTitle: context.l10n.orderTitle(value.marketplaceName),
                 onCancel: cancel,
               )
-            : SdAppBarV3(
+            : AppHeader(
                 title: value == null
                     ? context.l10n.orderTitleFallback
                     : context.l10n.orderTitle(value.marketplaceName),
@@ -131,19 +136,22 @@ class OrderDetailScreen extends ConsumerWidget {
         // Outside the body, so the button holds the bottom edge whatever the
         // list is scrolled to — and absent entirely when the order has no move
         // left, because a button that leads nowhere is worse than none.
-        bottomNavigationBar: value == null ? null : _NextMove(order: value),
+        bottom: value == null ? null : _NextMove(order: value),
         body: switch (order) {
-          AsyncLoading<Order?>() when !order.hasValue =>
-            const SdLoadingV3Page(),
-          AsyncError<Order?>() => SdEmptyStateV3(
+          AsyncLoading<Order?>() when !order.hasValue => const SDLoading(
+            page: true,
+          ),
+          AsyncError<Order?>() => SDEmptyState(
             icon: AppIconConstant.error,
             title: context.l10n.orderLoadFailed,
-            message: context.l10n.commonCouldNotLoad,
+            kind: SDEmptyKind.page,
+            body: context.l10n.commonCouldNotLoad,
           ),
-          AsyncData<Order?>(value: null) => SdEmptyStateV3(
+          AsyncData<Order?>(value: null) => SDEmptyState(
             icon: AppIconConstant.searchOff,
             title: context.l10n.orderNotFound,
-            message: context.l10n.commonMayHaveBeenDeleted,
+            kind: SDEmptyKind.page,
+            body: context.l10n.commonMayHaveBeenDeleted,
           ),
           _ => _OrderBody(order: value!),
         },

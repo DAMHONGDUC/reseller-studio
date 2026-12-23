@@ -55,7 +55,7 @@ class AnalyticsPeriodController extends Notifier<AnalyticsPeriod> {
   AnalyticsPeriod build() => AnalyticsPeriod.all;
 
   void select(AnalyticsPeriod period) {
-    SdLogger.action(LogTagConstant.analytics, 'Select period', <String, String>{
+    SDLogger.action(LogTagConstant.analytics, 'Select period', <String, String>{
       'period': period.name,
     });
 
@@ -76,7 +76,7 @@ class AnalyticsCustomRangeController extends Notifier<AnalyticsDateRange?> {
 
   /// Records the range and switches the tab to it, in one move.
   void pick(AnalyticsDateRange range) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.analytics,
       'Pick custom period',
       <String, String>{

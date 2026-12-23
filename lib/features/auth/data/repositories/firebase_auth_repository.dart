@@ -122,7 +122,7 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await GoogleSignIn.instance.signOut();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.logout,
         'Google sign-out failed',
         error: error,
@@ -132,7 +132,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
     await _auth.signOut();
 
-    SdLogger.action(LogTagConstant.logout, 'Signed out');
+    SDLogger.action(LogTagConstant.logout, 'Signed out');
   });
 
   /// **The function deletes the login too**, so nothing here calls
@@ -160,7 +160,7 @@ class FirebaseAuthRepository implements AuthRepository {
         final String uid = user.uid;
         Object? deleted;
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.deleteAccount,
           'Delete account',
           <String, Object>{'uid': uid},
@@ -178,7 +178,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
         await _auth.signOut();
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.deleteAccount,
           'Account deleted',
           <String, Object?>{'uid': uid, 'result': deleted},
@@ -239,7 +239,7 @@ class FirebaseAuthRepository implements AuthRepository {
     // refreshed here rather than left carrying the old `auth_time`.
     await user.getIdToken(true);
 
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.deleteAccount,
       'Re-authenticated before delete',
       <String, String>{'provider': provider.name},
@@ -303,7 +303,7 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   static bool _reauthCancelled(AuthProviderKind provider) {
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.deleteAccount,
       'Re-authentication cancelled — account kept',
       <String, String>{'provider': provider.name},
@@ -339,7 +339,7 @@ class FirebaseAuthRepository implements AuthRepository {
       );
     }
 
-    SdLogger.action(LogTagConstant.login, 'Signed in', <String, Object>{
+    SDLogger.action(LogTagConstant.login, 'Signed in', <String, Object>{
       'uid': uid,
       'provider': provider.name,
       'isNewAccount': credential.additionalUserInfo?.isNewUser ?? false,
@@ -351,7 +351,7 @@ class FirebaseAuthRepository implements AuthRepository {
   /// A cancelled sign-in is logged as what it is — the seller closing a sheet
   /// — and never as an error (owner's rule).
   static SignInResult _cancelled(AuthProviderKind provider) {
-    SdLogger.info(LogTagConstant.login, 'Sign-in cancelled', <String, Object>{
+    SDLogger.info(LogTagConstant.login, 'Sign-in cancelled', <String, Object>{
       'provider': provider.name,
     });
 

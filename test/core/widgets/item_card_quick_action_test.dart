@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
 import 'package:reseller_studio/features/inventory/providers.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -61,7 +61,7 @@ void main() {
       listedDaysAgo(StaleInventoryPolicy.defaultThresholdDays + 5),
     );
 
-    await tester.tap(find.widgetWithText(SdButtonV3, 'Reprice'));
+    await tester.tap(find.widgetWithText(SDButton, 'Reprice'));
 
     expect(taps, <String>['reprice']);
   });
@@ -71,7 +71,7 @@ void main() {
   ) async {
     final List<String> taps = await pumpCard(tester, listedDaysAgo(3));
 
-    await tester.tap(find.widgetWithText(SdButtonV3, 'List on…'));
+    await tester.tap(find.widgetWithText(SDButton, 'List on…'));
 
     expect(taps, <String>['market']);
   });
@@ -85,12 +85,12 @@ void main() {
       isSelecting: true,
     );
 
-    expect(find.byType(SdButtonV3), findsNothing);
+    expect(find.byType(SDButton), findsNothing);
   });
 
   testWidgets('a draft asks for nothing', (WidgetTester tester) async {
     await pumpCard(tester, onHand.copyWith(status: ItemStatus.draft));
 
-    expect(find.byType(SdButtonV3), findsNothing);
+    expect(find.byType(SDButton), findsNothing);
   });
 }

@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
+import '../theme/app_padding.dart';
 
 /// A scaffold whose create action is the button Inventory has.
 ///
 /// **Owner's rule: every screen that creates something uses the same button,
 /// in the same place.** Not an `IconButton` in the app bar, not a row at the
-/// bottom of a list — the `SdFabV3`: a `+` in a filled circle, no title. A
+/// bottom of a list — the `SDFloatingButton`: a `+` in a filled circle, no title. A
 /// create action a seller has to hunt for is one they stop using.
 ///
 /// **The button does not animate** — owner's rule. It keeps its shape and its
@@ -30,7 +31,7 @@ class AppAddFabScaffold extends StatelessWidget {
   });
 
   /// Null when the screen draws its own chrome inside the body — Inventory
-  /// does, because `SdSearchHeaderV3` is a sliver that has to live in the
+  /// does, because `AppSearchHeader` is a sliver that has to live in the
   /// scroll view to dock as the list moves.
   final PreferredSizeWidget? appBar;
 
@@ -63,10 +64,10 @@ class AppAddFabScaffold extends StatelessWidget {
   /// short by exactly 16 and the last row of Expenses sat under the button.
   static double fabInset(BuildContext context, {bool floatingNav = false}) =>
       (floatingNav
-          ? SdContentPaddingV3.floatingBarInset(context)
-          : SdContentPaddingV3.detailBottom(context)) +
+          ? AppPadding.floatingBarInset(context)
+          : AppPadding.detailBottom(context)) +
       kFloatingActionButtonMargin +
-      SdFabV3.size;
+      SDDimension.navAddButton;
 
   /// Screen padding with room for the button underneath it.
   ///
@@ -81,33 +82,31 @@ class AppAddFabScaffold extends StatelessWidget {
   static EdgeInsets listPadding(
     BuildContext context, {
     bool floatingNav = false,
-  }) => SdContentPaddingV3.screen(context, floatingNav: floatingNav).copyWith(
-    bottom:
-        fabInset(context, floatingNav: floatingNav) +
-        SdContentPaddingV3.bottomGap,
+  }) => AppPadding.screen(context, floatingNav: floatingNav).copyWith(
+    bottom: fabInset(context, floatingNav: floatingNav) + AppPadding.bottomGap,
   );
 
   @override
-  Widget build(BuildContext context) => SdScaffoldV3(
-    appBar: appBar,
-    bottomNavigationBar: bottomNavigationBar,
-    floatingActionButton: showAdd
-        ? Padding(
-            // `extendBody` keeps the FAB in the body's coordinate space
-            // rather than stacking it above the bottom slot, so without this
-            // lift the button renders *behind* the glass on a tab screen.
-            padding: EdgeInsets.only(
-              bottom: floatingNav
-                  ? SdContentPaddingV3.floatingBarInset(context)
-                  : 0,
-            ),
-            child: SdFabV3(
-              icon: AppIconConstant.add,
-              label: addLabel,
-              onPressed: onAdd,
-            ),
-          )
-        : null,
-    body: body,
-  );
+  Widget build(BuildContext context) {
+    return SDScaffold(
+      header: appBar,
+      bottom: bottomNavigationBar,
+      floating: showAdd
+          ? Padding(
+              // `extendBody` keeps the FAB in the body's coordinate space
+              // rather than stacking it above the bottom slot, so without this
+              // lift the button renders *behind* the glass on a tab screen.
+              padding: EdgeInsets.only(
+                bottom: floatingNav ? AppPadding.floatingBarInset(context) : 0,
+              ),
+              child: SDFloatingButton(
+                icon: AppIconConstant.add,
+                label: addLabel,
+                onTap: onAdd,
+              ),
+            )
+          : null,
+      body: body,
+    );
+  }
 }

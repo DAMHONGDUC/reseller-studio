@@ -37,7 +37,7 @@ class _MarketplacePrices extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < listings.length; i++) ...<Widget>[
-          if (i > 0) SizedBox(height: SdSpacingConstant.h16),
+          if (i > 0) SizedBox(height: SDSpacingConstant.h16),
           _MarketplacePriceField(listing: listings[i], currency: currency),
         ],
       ],
@@ -73,16 +73,18 @@ class _MarketplacePriceFieldState
   }
 
   @override
-  Widget build(BuildContext context) => MoneyField(
-    label: widget.listing.marketplaceName,
-    controller: _price,
-    currency: widget.currency,
-    textInputAction: TextInputAction.next,
-    onChanged: (String value) => ref
-        .read(itemFormControllerProvider.notifier)
-        .setListingPrice(
-          widget.listing.id,
-          Money.tryParse(value, widget.currency),
-        ),
-  );
+  Widget build(BuildContext context) {
+    return MoneyField(
+      label: widget.listing.marketplaceName,
+      controller: _price,
+      currency: widget.currency,
+      textInputAction: TextInputAction.next,
+      onChanged: (String value) => ref
+          .read(itemFormControllerProvider.notifier)
+          .setListingPrice(
+            widget.listing.id,
+            Money.tryParse(value, widget.currency),
+          ),
+    );
+  }
 }

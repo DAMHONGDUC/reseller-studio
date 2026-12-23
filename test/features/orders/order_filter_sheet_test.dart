@@ -5,7 +5,7 @@ import 'package:reseller_studio/core/widgets/app_filter_chip_group.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/widgets/order_filter_sheet.dart';
 
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/filter_sheet_finder.dart';
 import '../../support/pump_app.dart';
@@ -15,7 +15,7 @@ import '../../support/pump_app.dart';
 void main() {
   Finder inSheet(String label) => find.descendant(
     of: find.byType(OrderFilterSheet),
-    matching: find.text(label),
+    matching: FilterSheetFinder.option(label),
   );
 
   testWidgets('Filters opens every group, Status first', (
@@ -50,7 +50,7 @@ void main() {
     expect(find.byType(AppActiveFilterBar), findsNothing);
 
     // Closing without applying leaves the list as the seller found it.
-    await tester.tap(find.byIcon(AppIconConstant.close));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AppActiveFilterBar), findsNothing);
@@ -84,14 +84,14 @@ void main() {
     expect(inSheet('Cancelled'), findsOneWidget);
     expect(
       tester
-          .widget<SdFilterChipV3>(
+          .widget<SDChoiceChip>(
             find.descendant(
               of: find.byType(OrderFilterSheet),
-              matching: find.widgetWithText(SdFilterChipV3, 'Cancelled'),
+              matching: FilterSheetFinder.countedChip('Cancelled'),
             ),
           )
-          .count,
-      isNotNull,
+          .label,
+      matches(RegExp(r'^Cancelled \d+$')),
     );
   });
 

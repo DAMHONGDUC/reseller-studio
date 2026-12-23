@@ -3,7 +3,7 @@ part of 'home_screen.dart';
 /// Every create action in the app, plus the page explaining how they connect.
 ///
 /// **The create actions are scattered by design** — each lives on the screen
-/// that owns the records it makes, behind that screen's own `SdFabV3`
+/// that owns the records it makes, behind that screen's own `SDFloatingButton`
 /// (owner's rule). That is right for a seller already on the screen and wrong
 /// for one who opened the app holding a receipt: recording an expense from
 /// Home is three taps otherwise.
@@ -29,15 +29,17 @@ class _QuickAction extends StatelessWidget {
   const _QuickAction();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
-    child: AppListCard(
-      children: <Widget>[
-        for (final QuickActionSection section in QuickActionConstant.sections)
-          _QuickActionSection(section: section),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      child: AppListCard(
+        children: <Widget>[
+          for (final QuickActionSection section in QuickActionConstant.sections)
+            _QuickActionSection(section: section),
+        ],
+      ),
+    );
+  }
 }
 
 class _QuickActionSection extends StatelessWidget {
@@ -46,27 +48,33 @@ class _QuickActionSection extends StatelessWidget {
   final QuickActionSection section;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      Semantics(
-        header: true,
-        child: Padding(
-          padding: SdContentPaddingV3.row,
-          child: Text(
-            QuickActionSectionLabel.of(context, section.kind),
-            style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Padding(
+            padding: AppPadding.row,
+            child: Text(
+              QuickActionSectionLabel.of(context, section.kind),
+              style: context.textTheme.titleSmall!.semiBold.copyWith(
+                color: context.palette.ink,
+              ),
             ),
           ),
         ),
-      ),
-      for (int index = 0; index < section.actions.length; index++) ...<Widget>[
-        if (index > 0) const SdDividerV3(),
-        _QuickActionRow(action: section.actions[index]),
+        for (
+          int index = 0;
+          index < section.actions.length;
+          index++
+        ) ...<Widget>[
+          if (index > 0) const SDDivider(),
+          _QuickActionRow(action: section.actions[index]),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 class _QuickActionRow extends StatelessWidget {
@@ -75,12 +83,14 @@ class _QuickActionRow extends StatelessWidget {
   final QuickAction action;
 
   @override
-  Widget build(BuildContext context) => AppListRow(
-    title: QuickActionLabel.of(context, action.kind),
-    icon: action.icon,
-    onTap: () => switch (action.open) {
-      QuickActionOpen.push => context.push(action.route),
-      QuickActionOpen.goTab => context.go(action.route),
-    },
-  );
+  Widget build(BuildContext context) {
+    return AppListRow(
+      title: QuickActionLabel.of(context, action.kind),
+      icon: action.icon,
+      onTap: () => switch (action.open) {
+        QuickActionOpen.push => context.push(action.route),
+        QuickActionOpen.goTab => context.go(action.route),
+      },
+    );
+  }
 }

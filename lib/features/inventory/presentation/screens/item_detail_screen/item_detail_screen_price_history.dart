@@ -27,12 +27,13 @@ class _PriceHistorySection extends ConsumerWidget {
     if (shown.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.only(top: SdContentPaddingV3.sectionGap),
+      padding: EdgeInsets.only(top: AppPadding.sectionGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdSectionHeaderV3(title: context.l10n.itemPriceHistory),
-          SdCardV3(
+          AppSectionHeader(title: context.l10n.itemPriceHistory),
+          SDCard(
+            padding: AppPadding.card,
             child: Column(
               children: <Widget>[
                 for (int i = 0; i < shown.length; i++) ...<Widget>[
@@ -40,7 +41,7 @@ class _PriceHistorySection extends ConsumerWidget {
                     change: shown[i],
                     marketplace: names[shown[i].listingId],
                   ),
-                  if (i != shown.length - 1) const SdDividerV3(),
+                  if (i != shown.length - 1) const SDDivider(),
                 ],
               ],
             ),
@@ -58,36 +59,38 @@ class _PriceChangeRow extends StatelessWidget {
   final String? marketplace;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: SdContentPaddingV3.rowNoGutter,
-    child: Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                marketplace ?? '—',
-                style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: AppPadding.rowNoGutter,
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  marketplace ?? '—',
+                  style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                    color: context.palette.ink,
+                  ),
                 ),
-              ),
-              SizedBox(height: SdSpacingConstant.h4),
-              Text(
-                '${change.reason.label(context)} · '
-                '${DateTimeUtils.mediumDate(change.changedAt, locale: context.localeTag)}',
-                style: context.textTheme3.bodySmall!.muted3(context),
-              ),
-            ],
+                SizedBox(height: SDSpacingConstant.h4),
+                Text(
+                  '${change.reason.label(context)} · '
+                  '${DateTimeUtils.mediumDate(change.changedAt, locale: context.localeTag)}',
+                  style: context.textTheme.bodySmall!.muted(context),
+                ),
+              ],
+            ),
           ),
-        ),
-        Text(
-          '${context.money(change.from)} → ${context.money(change.to)}',
-          style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-            color: context.sdTheme3.textPrimary,
+          Text(
+            '${context.money(change.from)} → ${context.money(change.to)}',
+            style: context.textTheme.bodyMedium!.tabular.copyWith(
+              color: context.palette.ink,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

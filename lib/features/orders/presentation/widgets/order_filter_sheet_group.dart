@@ -151,11 +151,11 @@ class _SaleRange extends ConsumerWidget {
         if (title != null) ...<Widget>[
           Text(
             title!,
-            style: context.textTheme3.labelMedium!.semiBold3.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.labelMedium!.semiBold.copyWith(
+              color: context.palette.muted,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
         ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +169,7 @@ class _SaleRange extends ConsumerWidget {
                     onEdit(draft.withMinSale(Money.tryParse(value, currency))),
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: MoneyField(
                 label: context.l10n.filterRangeMax,

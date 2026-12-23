@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../extensions/context_extensions.dart';
-import 'app_row_chevron.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_theme_context.dart';
+import 'app_field_label.dart';
 
 /// A form row whose value is chosen from a sheet rather than typed.
 ///
-/// Looks like `SdTextFieldV3` on purpose — a form where half the rows are
+/// Looks like `SDTextField` on purpose — a form where half the rows are
 /// boxes and half are list tiles reads as two forms. It is not a text field,
 /// though: there is nothing to type, so it takes a tap and shows what is
 /// currently set.
 ///
-/// [value] of null renders [placeholder] in `SdThemeV3.textPlaceholder`,
+/// [value] of null renders [placeholder] in `AppPalette.hint`,
 /// fainter than any text meant to be read, which is how a seller tells "not
 /// chosen" from "chosen and happens to be short".
 class PickerField extends StatelessWidget {
@@ -34,7 +36,7 @@ class PickerField extends StatelessWidget {
   final String? placeholder;
   final IconData? icon;
 
-  /// Draws the asterisk after [label] — the same marker `SdTextFieldV3` uses,
+  /// Draws the asterisk after [label] — the same marker `SDTextField` uses,
   /// through the same widget, so a form's typed rows and its picked rows
   /// cannot mark required differently.
   final bool isRequired;
@@ -52,52 +54,46 @@ class PickerField extends StatelessWidget {
       value: value ?? empty,
       child: InkWell(
         onTap: onTap,
-        borderRadius: SdRadiusV3.inputAll,
+        borderRadius: AppRadius.inputAll,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SdFieldLabelV3(label: label, isRequired: isRequired),
-            SizedBox(height: SdSpacingConstant.h6),
+            AppFieldLabel(label: label, isRequired: isRequired),
+            SizedBox(height: SDSpacingConstant.h6),
             Container(
-              height: SdSpacingConstant.h48,
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              height: SDSpacingConstant.h48,
+              padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
               decoration: BoxDecoration(
-                color: context.sdTheme3.surfaceSunken,
-                borderRadius: SdRadiusV3.inputAll,
-                border: Border.all(color: context.sdTheme3.border),
+                color: context.palette.chip,
+                borderRadius: AppRadius.inputAll,
               ),
               child: Row(
                 children: <Widget>[
                   if (icon != null) ...<Widget>[
-                    SdIconV3(
+                    SDIcon(
                       icon!,
-                      size: SdIconV3.smallSize,
-                      color: context.sdTheme3.textSecondary,
+                      size: SDIconSize.small,
+                      color: context.palette.muted,
                     ),
-                    SizedBox(width: SdSpacingConstant.w8),
+                    SizedBox(width: SDSpacingConstant.w8),
                   ],
                   Expanded(
                     child: Text(
                       value ?? empty,
                       overflow: TextOverflow.ellipsis,
                       style: hasValue
-                          ? context.textTheme3.bodyMedium!.copyWith(
-                              color: context.sdTheme3.textPrimary,
+                          ? context.textTheme.bodyMedium!.copyWith(
+                              color: context.palette.ink,
                             )
-                          : context.textTheme3.bodyMedium!.placeholder3(
-                              context,
-                            ),
+                          : context.textTheme.bodyMedium!.placeholder(context),
                     ),
                   ),
                   // The field's whole point is that it opens a picker, so
                   // its glyph is the end-glyph size rather than the small one
                   // the leading mark beside the text uses.
-                  SdIconV3(
+                  SDIcon(
                     AppIconConstant.expandMore,
-                    size: AppRowChevron.size,
-                    color: context.sdTheme3.textSecondary,
+                    color: context.palette.muted,
                   ),
                 ],
               ),

@@ -32,48 +32,50 @@ class _AttentionTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    onTap: onTap,
-    borderColor: isUrgent ? tint : null,
-    semanticLabel: '$label: $count',
-    padding: EdgeInsets.all(SdSpacingConstant.w12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            SdIconTileV3(icon: icon, tint: tint, size: SdIconTileSizeV3.small),
-            SizedBox(width: SdSpacingConstant.w8),
-            Flexible(
-              child: Text(
-                '$count',
-                style: context.textTheme3.headlineSmall!.tabular3.copyWith(
-                  color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return SDCard(
+      onTap: onTap,
+      semanticLabel: '$label: $count',
+      padding: EdgeInsets.all(SDSpacingConstant.w12),
+      outline: isUrgent ? tint : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              SDRoundIcon(icon, color: tint),
+              SizedBox(width: SDSpacingConstant.w8),
+              Flexible(
+                child: Text(
+                  '$count',
+                  style: context.textTheme.headlineSmall!.tabular.copyWith(
+                    color: context.palette.ink,
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
               ),
-            ),
-          ],
-        ),
-        SizedBox(height: SdSpacingConstant.h6),
-        Text(
-          label,
-          style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-            color: context.sdTheme3.textPrimary,
+            ],
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (detail != null)
+          SizedBox(height: SDSpacingConstant.h6),
           Text(
-            detail!,
-            style: isUrgent
-                ? context.textTheme3.bodySmall!.semiBold3.copyWith(color: tint)
-                : context.textTheme3.bodySmall!.muted3(context),
+            label,
+            style: context.textTheme.bodyMedium!.semiBold.copyWith(
+              color: context.palette.ink,
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-      ],
-    ),
-  );
+          if (detail != null)
+            Text(
+              detail!,
+              style: isUrgent
+                  ? context.textTheme.bodySmall!.semiBold.copyWith(color: tint)
+                  : context.textTheme.bodySmall!.muted(context),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
 }

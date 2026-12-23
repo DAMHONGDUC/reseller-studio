@@ -13,10 +13,7 @@ class _CounterSheet extends ConsumerStatefulWidget {
   final Offer offer;
 
   static Future<void> show(BuildContext context, Offer offer) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => _CounterSheet(offer: offer),
-      );
+      showSDSheet<void>(context, sheet: _CounterSheet(offer: offer));
 
   @override
   ConsumerState<_CounterSheet> createState() => _CounterSheetState();
@@ -37,7 +34,10 @@ class _CounterSheetState extends ConsumerState<_CounterSheet> {
     final Money? amount = Money.tryParse(_amount.text, currency);
 
     if (amount == null) {
-      SdSnackBarUtilsV3.error(context, context.l10n.offerCounterRequired);
+      SDNotice(
+        message: context.l10n.offerCounterRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -50,15 +50,15 @@ class _CounterSheetState extends ConsumerState<_CounterSheet> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.offerCounterRecorded);
+      SDNotice(message: context.l10n.offerCounterRecorded).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -66,9 +66,13 @@ class _CounterSheetState extends ConsumerState<_CounterSheet> {
   Widget build(BuildContext context) {
     final bool isBusy = ref.watch(offerActionsControllerProvider);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.offerCounterTitle(context.money(widget.offer.amount)),
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.offerCounterSubmit,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -80,18 +84,10 @@ class _CounterSheetState extends ConsumerState<_CounterSheet> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(
             context.l10n.offerCounterNote,
-            style: context.textTheme3.bodySmall!.faint3(context),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.offerCounterSubmit,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),

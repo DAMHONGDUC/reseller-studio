@@ -15,14 +15,14 @@ class _BulkActionBar extends ConsumerWidget {
   Future<void> _archive(BuildContext context, WidgetRef ref) async {
     final List<Item> items = ref.read(selectedItemsProvider);
 
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.bulkArchiveConfirmTitle(items.length),
         message: context.l10n.bulkArchiveConfirmBody,
         icon: AppIconConstant.archive,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.itemActionArchive,
             isPrimary: true,
             onPressed: () async {
@@ -38,14 +38,14 @@ class _BulkActionBar extends ConsumerWidget {
                 // Already logged by the controller.
                 if (!context.mounted) return;
 
-                SdSnackBarUtilsV3.error(
-                  context,
-                  FailurePresenter.message(context, error),
-                );
+                SDNotice(
+                  message: FailurePresenter.message(context, error),
+                  kind: SDNoticeKind.error,
+                ).show(context);
               }
             },
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -75,7 +75,10 @@ class _BulkActionBar extends ConsumerWidget {
     final Map<String, String> sources = ref.read(sourceNamesProvider);
 
     if (purchases.isEmpty) {
-      SdSnackBarUtilsV3.info(context, context.l10n.itemAddPurchaseFirst);
+      SDNotice(
+        message: context.l10n.itemAddPurchaseFirst,
+        kind: SDNoticeKind.info,
+      ).show(context);
 
       return;
     }
@@ -114,10 +117,10 @@ class _BulkActionBar extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -128,7 +131,10 @@ class _BulkActionBar extends ConsumerWidget {
     final List<Item> items = ref.read(selectedItemsProvider);
 
     if (locations.isEmpty) {
-      SdSnackBarUtilsV3.info(context, context.l10n.itemAddLocationFirst);
+      SDNotice(
+        message: context.l10n.itemAddLocationFirst,
+        kind: SDNoticeKind.info,
+      ).show(context);
 
       return;
     }
@@ -160,10 +166,10 @@ class _BulkActionBar extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -173,13 +179,12 @@ class _BulkActionBar extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: SdContentPaddingV3.horizontal,
-        right: SdContentPaddingV3.horizontal,
-        bottom: SdContentPaddingV3.floatingBarInset(context),
+        left: AppPadding.horizontal,
+        right: AppPadding.horizontal,
+        bottom: AppPadding.floatingBarInset(context),
       ),
-      child: SdCardV3(
-        layer: SdCardLayerV3.elevated,
-        elevated: true,
+      child: SDCard(
+        padding: AppPadding.card,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -188,41 +193,41 @@ class _BulkActionBar extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     context.l10n.inventorySelectedCount(count),
-                    style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
-                SdButtonV3(
-                  variant: SdButtonVariantV3.text,
+                SDButton(
                   label: context.l10n.commonClear,
-                  size: SdButtonSizeV3.small,
+                  variant: SDButtonVariant.secondary,
+                  size: SDButtonSize.small,
                   onPressed: () =>
                       ref.read(inventorySelectionProvider.notifier).clear(),
                 ),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             // Its own full-width row above the three: listing is the verb a
             // whole session is made of, and reprice, move and archive are the
             // maintenance around it. Four small buttons in one row would have
             // made the main action the narrowest thing on the bar.
-            SdButtonV3(
-              variant: SdButtonVariantV3.primary,
-              label: context.l10n.itemActionList,
-              size: SdButtonSizeV3.small,
-              expand: true,
-              onPressed: () => _list(context, ref),
+            SizedBox(
+              width: double.infinity,
+              child: SDButton(
+                label: context.l10n.itemActionList,
+                size: SDButtonSize.small,
+                onPressed: () => _list(context, ref),
+              ),
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             Row(
               children: <Widget>[
                 Expanded(
-                  child: SdButtonV3(
-                    variant: SdButtonVariantV3.secondary,
+                  child: SDButton(
                     label: context.l10n.itemActionReprice,
-                    size: SdButtonSizeV3.small,
-                    expand: true,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
                     onPressed: () => RepriceSheet.show(
                       context,
                       ref,
@@ -230,38 +235,38 @@ class _BulkActionBar extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: SdSpacingConstant.w8),
+                SizedBox(width: SDSpacingConstant.w8),
                 Expanded(
-                  child: SdButtonV3(
-                    variant: SdButtonVariantV3.outlined,
+                  child: SDButton(
                     label: context.l10n.itemActionMove,
-                    size: SdButtonSizeV3.small,
-                    expand: true,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
                     onPressed: () => _move(context, ref),
                   ),
                 ),
-                SizedBox(width: SdSpacingConstant.w8),
+                SizedBox(width: SDSpacingConstant.w8),
                 Expanded(
-                  child: SdButtonV3(
-                    variant: SdButtonVariantV3.outlined,
+                  child: SDButton(
                     label: context.l10n.itemActionArchive,
-                    size: SdButtonSizeV3.small,
-                    expand: true,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
                     onPressed: () => _archive(context, ref),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             // Its own row rather than a fourth in the one above: the comment
             // there holds — four small buttons in a row makes every one of
             // them the narrowest thing on the bar.
-            SdButtonV3(
-              variant: SdButtonVariantV3.outlined,
-              label: context.l10n.bulkAssignPurchase,
-              size: SdButtonSizeV3.small,
-              expand: true,
-              onPressed: () => _assignPurchase(context, ref),
+            SizedBox(
+              width: double.infinity,
+              child: SDButton(
+                label: context.l10n.bulkAssignPurchase,
+                variant: SDButtonVariant.secondary,
+                size: SDButtonSize.small,
+                onPressed: () => _assignPurchase(context, ref),
+              ),
             ),
           ],
         ),

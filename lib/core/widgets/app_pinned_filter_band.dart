@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import 'app_active_filter_bar.dart';
 import 'app_filter_strip.dart';
 
 /// Pins a list's filter strip under its docked search header.
 ///
 /// **Owner's rule: a list's chips stay put while it scrolls.** A list whose
-/// scrollable holds `SdSearchHeaderV3` — Inventory and Orders — cannot keep
+/// scrollable holds `AppSearchHeader` — Inventory and Orders — cannot keep
 /// the strip in a `Column` above it, because the header has to live inside
 /// the scroll to dock; so the strip pins here instead.
 ///
@@ -35,10 +37,10 @@ class AppPinnedFilterBand extends SliverPersistentHeaderDelegate {
 
   /// The gap between the chips and the row under them — inside the band, so
   /// not `topGap`.
-  static double get _rowGap => SdSpacingConstant.h8;
+  static double get _rowGap => SDSpacingConstant.h8;
 
   double get _extent =>
-      SdContentPaddingV3.topGap * 2 +
+      AppPadding.topGap * 2 +
       AppFilterStrip.height +
       (showActiveFilters ? _rowGap + AppActiveFilterBar.height : 0);
 
@@ -53,21 +55,23 @@ class AppPinnedFilterBand extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => ColoredBox(
-    // Opaque, or the list scrolls visibly through the pinned band.
-    color: context.sdTheme3.background,
-    child: Column(
-      children: <Widget>[
-        SizedBox(height: SdContentPaddingV3.topGap),
-        strip,
-        if (showActiveFilters) ...<Widget>[
-          SizedBox(height: _rowGap),
-          activeFilters,
+  ) {
+    return ColoredBox(
+      // Opaque, or the list scrolls visibly through the pinned band.
+      color: context.palette.background,
+      child: Column(
+        children: <Widget>[
+          SizedBox(height: AppPadding.topGap),
+          strip,
+          if (showActiveFilters) ...<Widget>[
+            SizedBox(height: _rowGap),
+            activeFilters,
+          ],
+          SizedBox(height: AppPadding.topGap),
         ],
-        SizedBox(height: SdContentPaddingV3.topGap),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   @override
   bool shouldRebuild(covariant AppPinnedFilterBand oldDelegate) =>

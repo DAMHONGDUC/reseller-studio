@@ -27,11 +27,10 @@ class UserCollections {
   CollectionReference<Map<String, Object?>> _sub(String name) => user
       .collection(name)
       .withConverter<Map<String, Object?>>(
-        fromFirestore:
-            (
-              DocumentSnapshot<Map<String, dynamic>> snapshot,
-              SnapshotOptions? _,
-            ) => snapshot.data() ?? <String, Object?>{},
+        fromFirestore: (
+          DocumentSnapshot<Map<String, dynamic>> snapshot,
+          SnapshotOptions? _,
+        ) => snapshot.data() ?? <String, Object?>{},
         toFirestore: (Map<String, Object?> data, SetOptions? _) => data.map(
           (String key, Object? value) => MapEntry<String, dynamic>(key, value),
         ),

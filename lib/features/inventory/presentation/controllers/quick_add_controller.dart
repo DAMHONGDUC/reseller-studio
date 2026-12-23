@@ -63,13 +63,13 @@ class QuickAddController extends Notifier<QuickAddState> {
   /// answer anything later.
   Future<String?> submit() async {
     final String title = state.title.trim();
-    final String id = SdId.unique();
+    final String id = SDId.unique();
     final ItemRepository repository = ref.read(itemRepositoryProvider);
 
     if (title.isEmpty || state.isSaving) return null;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.quickAdd,
       'Quick Add submitted',
       <String, Object>{'itemId': id, 'titleLength': title.length},
@@ -86,7 +86,7 @@ class QuickAddController extends Notifier<QuickAddState> {
 
       await repository.save(item);
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.quickAdd,
         'Quick Add saved',
         <String, Object>{'itemId': id, 'status': ItemStatus.draft.name},
@@ -99,7 +99,7 @@ class QuickAddController extends Notifier<QuickAddState> {
     } catch (error, stackTrace) {
       // Logged here and rethrown: the log is an extra pair of eyes, never a
       // replacement for the caller's error handling.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.quickAdd,
         'Quick Add failed to save',
         error: error,

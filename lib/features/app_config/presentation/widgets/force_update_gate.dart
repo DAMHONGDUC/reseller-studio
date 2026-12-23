@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:system_design_core/common.dart';
 
 import '../../../../core/constants/log_tag_constant.dart';
@@ -51,7 +51,7 @@ class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate> {
   void _log(bool? previous, bool next) {
     if ((previous ?? false) == next) return;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.appConfig,
       next ? 'Force update block raised' : 'Force update lifted',
       ref.read(currentUpdatePolicyProvider).toLogData(),
@@ -66,10 +66,7 @@ class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate> {
     // constraints it would have had without the stack.
     return Stack(
       fit: StackFit.expand,
-      children: <Widget>[
-        widget.child,
-        if (required) const ForceUpdateBlock(),
-      ],
+      children: <Widget>[widget.child, if (required) const ForceUpdateBlock()],
     );
   }
 }

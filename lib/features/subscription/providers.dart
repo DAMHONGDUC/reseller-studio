@@ -125,9 +125,7 @@ final Provider<int> countedOrdersProvider = Provider<int>((Ref ref) {
 
   // Inclusive at the edge, because `refreshUsage` uses `>=` — an order landing
   // exactly on the boundary must not be counted by one side and not the other.
-  return orders
-      .where((Order order) => !order.orderedAt.isBefore(since))
-      .length;
+  return orders.where((Order order) => !order.orderedAt.isBefore(since)).length;
 });
 
 final Provider<int> countedWorkspacesProvider = Provider<int>((Ref ref) {

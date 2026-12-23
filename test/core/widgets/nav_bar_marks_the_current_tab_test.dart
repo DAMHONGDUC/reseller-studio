@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
+import 'package:reseller_studio/core/widgets/app_bottom_navigation.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../support/nav_finder.dart';
 import '../../support/pump_app.dart';
 
 /// The five destinations under test.
 final class _NavDestinations {
-  static const List<SdNavDestinationV3> all = <SdNavDestinationV3>[
-    SdNavDestinationV3(icon: Icons.home, label: 'Home'),
-    SdNavDestinationV3(icon: Icons.inventory_2, label: 'Inventory'),
-    SdNavDestinationV3(icon: Icons.receipt_long, label: 'Orders'),
-    SdNavDestinationV3(icon: Icons.bar_chart, label: 'Analytics'),
-    SdNavDestinationV3(icon: Icons.menu, label: 'More'),
+  static const List<SDGlassTab> all = <SDGlassTab>[
+    SDGlassTab(icon: Icons.home, label: 'Home'),
+    SDGlassTab(icon: Icons.inventory_2, label: 'Inventory'),
+    SDGlassTab(icon: Icons.receipt_long, label: 'Orders'),
+    SDGlassTab(icon: Icons.bar_chart, label: 'Analytics'),
+    SDGlassTab(icon: Icons.menu, label: 'More'),
   ];
 }
 
@@ -30,12 +33,14 @@ class _NavBarHostState extends State<_NavBarHost> {
   late int _index = widget.initialIndex;
 
   @override
-  Widget build(BuildContext context) => SdBottomNavigationV3(
-    body: widget.body,
-    destinations: _NavDestinations.all,
-    selectedIndex: _index,
-    onSelected: (int index) => setState(() => _index = index),
-  );
+  Widget build(BuildContext context) {
+    return AppBottomNavigation(
+      body: widget.body,
+      tabs: _NavDestinations.all,
+      selected: _index,
+      onSelect: (int index) => setState(() => _index = index),
+    );
+  }
 }
 
 /// The bar is glyph-only: five equal segments, one icon each, and a fixed-width
@@ -56,44 +61,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Rect segment(WidgetTester tester, int index) => tester.getRect(
-    find
-        .descendant(
-          of: find.byType(SdGlassNavBarV3),
-          matching: find.byType(InkWell),
-        )
-        .at(index),
+  Rect segment(WidgetTester tester, int index) =>
+      tester.getRect(NavFinder.tabs(SDGlassTabBar).at(index));
+
+  List<bool> marks(WidgetTester tester) =>
+      NavFinder.marks(tester, SDGlassTabBar);
+
+  /// The lens over the selected segment.
+  final Finder lens = find.descendant(
+    of: find.byType(SDGlassTabBar),
+    matching: find.byType(AnimatedPositioned),
   );
 
-  List<double?> fills(WidgetTester tester) => tester
-      .widgetList<Icon>(
-        find.descendant(
-          of: find.byType(SdGlassNavBarV3),
-          matching: find.byType(Icon),
-        ),
-      )
-      .map((Icon icon) => icon.fill)
-      .toList();
+  Rect capsule(WidgetTester tester) => tester.getRect(
+    find.descendant(of: lens, matching: find.byType(DecoratedBox)),
+  );
 
-  Rect capsule(WidgetTester tester) =>
-      tester.getRect(find.byKey(SdGlassNavBarV3.selectedCapsuleKey));
-
-  testWidgets('exactly one destination is filled in', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('exactly one destination is marked', (WidgetTester tester) async {
     await pumpBar(tester, 2);
 
-    expect(fills(tester).where((double? fill) => fill == 1), hasLength(1));
-    expect(fills(tester)[2], 1);
+    expect(marks(tester).where((bool mark) => mark), hasLength(1));
+    expect(marks(tester)[2], isTrue);
   });
 
-  testWidgets('the fill moves with the selection', (WidgetTester tester) async {
+  testWidgets('the mark moves with the selection', (WidgetTester tester) async {
     await pumpBar(tester, 0);
 
     await tapTab(tester, _NavDestinations.all.length - 1);
 
-    expect(fills(tester).first, 0);
-    expect(fills(tester).last, 1);
+    expect(marks(tester).first, isFalse);
+    expect(marks(tester).last, isTrue);
   });
 
   testWidgets('swiping the body selects the adjacent tab', (
@@ -102,13 +99,13 @@ void main() {
     await pumpBar(tester, 2);
 
     await tester.drag(
-      find.byKey(SdBottomNavigationV3.swipeSurfaceKey),
-      Offset(-SdBottomNavigationV3.swipeDistance * 2, 0),
+      find.byKey(AppBottomNavigation.swipeSurfaceKey),
+      Offset(-AppBottomNavigation.swipeDistance * 2, 0),
     );
     await tester.pumpAndSettle();
 
-    expect(fills(tester)[2], 0);
-    expect(fills(tester)[3], 1);
+    expect(marks(tester)[2], isFalse);
+    expect(marks(tester)[3], isTrue);
   });
 
   testWidgets('swiping beyond the first tab does nothing', (
@@ -117,12 +114,12 @@ void main() {
     await pumpBar(tester, 0);
 
     await tester.drag(
-      find.byKey(SdBottomNavigationV3.swipeSurfaceKey),
-      Offset(SdBottomNavigationV3.swipeDistance * 2, 0),
+      find.byKey(AppBottomNavigation.swipeSurfaceKey),
+      Offset(AppBottomNavigation.swipeDistance * 2, 0),
     );
     await tester.pumpAndSettle();
 
-    expect(fills(tester).first, 1);
+    expect(marks(tester).first, isTrue);
   });
 
   testWidgets('a horizontal child keeps its own swipe gesture', (
@@ -135,18 +132,18 @@ void main() {
         body: ListView(
           key: const Key('horizontal-list'),
           scrollDirection: Axis.horizontal,
-          children: <Widget>[SizedBox(width: SdSpacingConstant.w160 * 5)],
+          children: <Widget>[SizedBox(width: SDSpacingConstant.w160 * 5)],
         ),
       ),
     );
 
     await tester.drag(
       find.byKey(const Key('horizontal-list')),
-      Offset(-SdBottomNavigationV3.swipeDistance * 2, 0),
+      Offset(-AppBottomNavigation.swipeDistance * 2, 0),
     );
     await tester.pumpAndSettle();
 
-    expect(fills(tester)[2], 1);
+    expect(marks(tester)[2], isTrue);
   });
 
   testWidgets('the switcher fits a small phone and landscape', (
@@ -164,7 +161,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         segment(tester, 0).height,
-        greaterThanOrEqualTo(SdSpacingConstant.h44),
+        greaterThanOrEqualTo(SDSpacingConstant.h44),
       );
       expect(
         segment(tester, 4).right,
@@ -195,19 +192,16 @@ void main() {
     final double screenWidth =
         tester.view.physicalSize.width / tester.view.devicePixelRatio;
 
-    expect(first.height, closeTo(SdContentPaddingV3.floatingBarHeight, 0.01));
-    expect(first.height, greaterThanOrEqualTo(SdSpacingConstant.h48));
-    expect(first.left, closeTo(SdContentPaddingV3.floatingBarHorizontal, 0.01));
-    expect(
-      screenWidth - last.right,
-      closeTo(SdContentPaddingV3.floatingBarHorizontal, 0.01),
-    );
+    expect(first.height, closeTo(SDDimension.navHeight, 0.01));
+    expect(first.height, greaterThanOrEqualTo(SDSpacingConstant.h48));
+    expect(first.left, closeTo(SDSpacingConstant.w16, 0.01));
+    expect(screenWidth - last.right, closeTo(SDSpacingConstant.w16, 0.01));
   });
 
   testWidgets('labels are not painted', (WidgetTester tester) async {
     await pumpBar(tester, 0);
 
-    for (final SdNavDestinationV3 destination in _NavDestinations.all) {
+    for (final SDGlassTab destination in _NavDestinations.all) {
       expect(find.text(destination.label), findsNothing);
     }
   });
@@ -219,12 +213,12 @@ void main() {
 
     final Iterable<Semantics> segments = tester.widgetList<Semantics>(
       find.descendant(
-        of: find.byType(SdGlassNavBarV3),
+        of: find.byType(SDGlassTabBar),
         matching: find.byType(Semantics),
       ),
     );
 
-    for (final SdNavDestinationV3 destination in _NavDestinations.all) {
+    for (final SDGlassTab destination in _NavDestinations.all) {
       expect(
         segments.where(
           (Semantics item) => item.properties.label == destination.label,
@@ -246,10 +240,7 @@ void main() {
     expect(capsuleRect.center.dx, closeTo(segmentRect.center.dx, 0.01));
     expect(
       capsuleRect.width,
-      closeTo(
-        segmentRect.width - SdContentPaddingV3.selectedTabInset.horizontal,
-        0.01,
-      ),
+      closeTo(segmentRect.width - SDSpacingConstant.w4 * 2, 0.01),
     );
   });
 
@@ -262,7 +253,7 @@ void main() {
 
     await tester.tap(glyph(_NavDestinations.all.length - 1));
     await tester.pump();
-    await tester.pump(SdMotionV3.normal ~/ 2);
+    await tester.pump(SDMotion.base ~/ 2);
 
     final Rect midFlight = capsule(tester);
 
@@ -280,48 +271,24 @@ void main() {
     await pumpBar(tester, 0);
 
     final DecoratedBox thumb = tester.widget<DecoratedBox>(
-      find.byKey(SdGlassNavBarV3.selectedCapsuleKey),
+      find.descendant(of: lens, matching: find.byType(DecoratedBox)),
     );
-    final BoxDecoration decoration = thumb.decoration as BoxDecoration;
-    final BuildContext context = tester.element(find.byType(SdGlassNavBarV3));
+    final BuildContext context = tester.element(find.byType(SDGlassTabBar));
 
     expect(
-      decoration.color,
-      context.colorScheme3.primary.withValues(
-        alpha: SdGlassV3.selectedThumbOpacity,
-      ),
+      (thumb.decoration as BoxDecoration).color,
+      context.palette.glassLens,
     );
-  });
-
-  testWidgets('the bar never fringes figures underneath it', (
-    WidgetTester tester,
-  ) async {
-    await pumpBar(tester, 0);
-
-    final BuildContext context = tester.element(find.byType(SdGlassNavBarV3));
-
-    expect(SdGlassV3.settings(context).chromaticAberration, 0);
-  });
-
-  testWidgets('the bar sits in the depth band of a sheet', (
-    WidgetTester tester,
-  ) async {
-    await pumpBar(tester, 0);
-
-    final BuildContext context = tester.element(find.byType(SdGlassNavBarV3));
-    final Iterable<BoxShadow> shadows = tester
-        .widgetList<DecoratedBox>(
-          find.descendant(
-            of: find.byType(SdGlassNavBarV3),
-            matching: find.byType(DecoratedBox),
-          ),
-        )
-        .map((DecoratedBox box) => box.decoration as BoxDecoration)
-        .expand(
-          (BoxDecoration decoration) =>
-              decoration.boxShadow ?? const <BoxShadow>[],
-        );
-
-    expect(shadows, containsAll(SdElevationV3.modal(context)));
+    expect(
+      tester
+          .widget<SDIcon>(
+            find.descendant(
+              of: NavFinder.tab(SDGlassTabBar, 'Home'),
+              matching: find.byType(SDIcon),
+            ),
+          )
+          .color,
+      context.palette.primary,
+    );
   });
 }

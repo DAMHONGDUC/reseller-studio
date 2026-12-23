@@ -26,7 +26,7 @@ class _SummaryBlock extends StatelessWidget {
                 size: ItemCardMetricConstant.thumbnail,
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,31 +35,28 @@ class _SummaryBlock extends StatelessWidget {
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.textTheme3.titleMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.titleMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
-                  SizedBox(height: SdSpacingConstant.h4),
+                  SizedBox(height: SDSpacingConstant.h4),
                   Wrap(
-                    spacing: SdSpacingConstant.w6,
-                    runSpacing: SdSpacingConstant.h4,
+                    spacing: SDSpacingConstant.w6,
+                    runSpacing: SDSpacingConstant.h4,
                     children: <Widget>[
-                      SdBadgeV3(
+                      SDTagPill(
                         label: item.status.label(context),
                         color: item.status.color(context),
-                        size: SdBadgeSizeV3.compact,
                       ),
                       if (item.isDropship)
-                        SdBadgeV3(
+                        SDTagPill(
                           label: item.fulfilment.label(context),
                           color: item.fulfilment.color(context),
-                          size: SdBadgeSizeV3.compact,
                         ),
                       if (item.condition != null)
-                        SdBadgeV3(
+                        SDTagPill(
                           label: item.condition!.label(context),
                           color: item.condition!.color(context),
-                          size: SdBadgeSizeV3.compact,
                         ),
                     ],
                   ),
@@ -68,7 +65,7 @@ class _SummaryBlock extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,23 +107,25 @@ class _Figure extends StatelessWidget {
   final CrossAxisAlignment align;
 
   @override
-  Widget build(BuildContext context) => Flexible(
-    child: Column(
-      crossAxisAlignment: align,
-      children: <Widget>[
-        Text(label, style: context.textTheme3.bodySmall!.muted3(context)),
-        SizedBox(height: SdSpacingConstant.h2),
-        AnimatedSwitcher(
-          duration: SdMotionV3.of(context, SdMotionV3.fast),
-          child: Text(
-            value,
-            key: ValueKey<String>(value),
-            style: context.textTheme3.titleMedium!.tabular3.copyWith(
-              color: context.sdTheme3.textPrimary,
+  Widget build(BuildContext context) {
+    return Flexible(
+      child: Column(
+        crossAxisAlignment: align,
+        children: <Widget>[
+          Text(label, style: context.textTheme.bodySmall!.muted(context)),
+          SizedBox(height: SDSpacingConstant.h2),
+          AnimatedSwitcher(
+            duration: SDMotion.of(context, SDMotion.fast),
+            child: Text(
+              value,
+              key: ValueKey<String>(value),
+              style: context.textTheme.titleMedium!.tabular.copyWith(
+                color: context.palette.ink,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

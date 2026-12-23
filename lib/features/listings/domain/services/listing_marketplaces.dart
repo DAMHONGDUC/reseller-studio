@@ -22,11 +22,10 @@ final class ListingMarketplaces {
 
   /// The distinct platforms carrying [itemId], out of a list of every
   /// listing the business has.
-  static Set<String> forItem(List<Listing> listings, String itemId) =>
-      <String>{
-        for (final Listing listing in listings)
-          if (listing.itemId == itemId) listing.marketplaceId,
-      };
+  static Set<String> forItem(List<Listing> listings, String itemId) => <String>{
+    for (final Listing listing in listings)
+      if (listing.itemId == itemId) listing.marketplaceId,
+  };
 
   /// How many platforms carry [itemId]. Zero is a fact — the item is on
   /// none — never a missing figure.

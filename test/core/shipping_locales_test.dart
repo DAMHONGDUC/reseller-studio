@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/l10n/gen/app_localizations.dart';
 import 'package:reseller_studio/reseller_studio_app.dart';
 
@@ -15,9 +15,9 @@ void main() {
   final RegExp placeholder = RegExp(r'\{(\w+)[},]');
 
   Map<String, String> messages(String locale) {
-    final Map<String, dynamic> arb =
-        jsonDecode(File('$arbDirectory/app_$locale.arb').readAsStringSync())
-            as Map<String, dynamic>;
+    final Map<String, dynamic> arb = jsonDecode(
+      File('$arbDirectory/app_$locale.arb').readAsStringSync(),
+    ) as Map<String, dynamic>;
 
     return <String, String>{
       for (final MapEntry<String, dynamic> entry in arb.entries)

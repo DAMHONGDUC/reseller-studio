@@ -16,10 +16,10 @@ class _YearStrip extends ConsumerWidget {
     return AppFilterStrip(
       children: <Widget>[
         for (final TaxYear year in years)
-          SdFilterChipV3(
+          SDChoiceChip(
             label: year.label,
             selected: year == selected,
-            onSelected: () =>
+            onTap: () =>
                 ref.read(selectedTaxYearProvider.notifier).select(year),
           ),
       ],

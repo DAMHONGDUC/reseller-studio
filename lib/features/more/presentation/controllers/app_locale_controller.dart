@@ -40,7 +40,7 @@ class AppLocaleController extends Notifier<Locale?> {
     state = locale;
 
     if (prefs == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.settings,
         'Could not persist language — preferences not ready',
       );
@@ -54,7 +54,7 @@ class AppLocaleController extends Notifier<Locale?> {
       } else {
         await prefs.setString(PrefsKeyConstant.appLocale, code);
       }
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.settings,
         'Language changed',
         <String, String>{'locale': code},
@@ -62,7 +62,7 @@ class AppLocaleController extends Notifier<Locale?> {
     } catch (error, stackTrace) {
       // Logged rather than rethrown, as for the theme: the screen already
       // shows the new language, and the cost is one launch in the old one.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Persist language failed',
         error: error,

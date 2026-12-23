@@ -115,7 +115,7 @@ class LocalOrderRepository implements OrderRepository {
           }
         });
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.order,
           'Sale committed locally',
           <String, Object>{'orderId': order.id, 'items': items.length},
@@ -159,7 +159,7 @@ class LocalOrderRepository implements OrderRepository {
           }
         });
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.order,
           'Return committed locally',
           <String, Object>{'orderId': order.id, 'restock': restock},

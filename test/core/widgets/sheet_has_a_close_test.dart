@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/widgets/app_sheet.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -11,7 +12,7 @@ import '../../support/pump_app.dart';
 ///
 /// The grab handle and the barrier tap are conventions a seller has to
 /// already know; the button is the exit that has to be taught to nobody. It
-/// lives in `SdBottomSheetV3` so no sheet can be written without one, and
+/// lives in `AppSheet` so no sheet can be written without one, and
 /// these tests pin both halves: the chrome draws it and it closes the route,
 /// and no call site draws a second one inside its content.
 void main() {
@@ -22,17 +23,18 @@ void main() {
       tester,
       Scaffold(
         body: Builder(
-          builder: (BuildContext context) => TextButton(
-            onPressed: () => showSdBottomSheetV3<void>(
-              context: context,
-              builder: (BuildContext _) => const SdBottomSheetV3(
-                title: 'Sheet',
-                closeTooltip: 'Close',
-                child: Text('sheet body', style: TextStyle()),
+          builder: (BuildContext context) {
+            return TextButton(
+              onPressed: () => showSDSheet<void>(
+                context,
+                sheet: const AppSheet(
+                  title: 'Sheet',
+                  child: Text('sheet body', style: TextStyle()),
+                ),
               ),
-            ),
-            child: const Text('open', style: TextStyle()),
-          ),
+              child: const Text('open', style: TextStyle()),
+            );
+          },
         ),
       ),
     );
@@ -62,8 +64,7 @@ void main() {
 
       final String source = entity.readAsStringSync();
 
-      if (source.contains('SdBottomSheetV3(') &&
-          source.contains('Icons.close')) {
+      if (source.contains('AppSheet(') && source.contains('Icons.close')) {
         offenders.add(entity.path);
       }
     }
@@ -72,7 +73,7 @@ void main() {
       offenders,
       isEmpty,
       reason:
-          'these sheets draw a close of their own — `SdBottomSheetV3` already '
+          'these sheets draw a close of their own — `AppSheet` already '
           'puts one on the title row:\n${offenders.join('\n')}',
     );
   });

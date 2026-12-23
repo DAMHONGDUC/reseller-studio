@@ -10,7 +10,7 @@ The app-wide pass that calms every screen: less at once, the rest one tap away, 
 |---|---|---|
 | How much is shown | Every section open | What the decision needs is open; the rest folds to **one summary line** |
 | Top of a detail screen | First section's fields | Summary block: thumbnail, title, status, three key figures |
-| Motion | Almost none | Short and calm, `SdMotionV3` only; none under system reduced motion |
+| Motion | Almost none | Short and calm, `SDMotion` only; none under system reduced motion |
 
 Existing rules still hold: one loud element per screen, colour never the only signal, each section edits in place (`docs/rules/SCREENS.md`), Home's section order (`lib/features/home/CLAUDE.md`).
 
@@ -39,10 +39,10 @@ Existing rules still hold: one loud element per screen, colour never the only si
 
 ## Design system additions
 
-Built in `packages/flutter-system-design-kit` under its `WIDGET_RULES.md`, committed in the submodule:
+Built in `packages/mobile-system-design-kit` under its `WIDGET_RULES.md`, committed in the submodule:
 
-- `SdCollapsibleSectionV3` — header, summary line, chevron, animated body; remembers open state per screen.
-- `SdSwipeRowV3` — a row with up to two swipe actions.
+- A folding section: removed later, on the owner's rule that a section never folds.
+- `SDSwipeRow` — a row with up to two swipe actions.
 - One reduced-motion check every animated widget reads.
 
 ## Rules to write once built

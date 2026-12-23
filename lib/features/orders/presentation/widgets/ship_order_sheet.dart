@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../core/widgets/picker_field.dart';
@@ -30,10 +31,7 @@ class ShipOrderSheet extends ConsumerStatefulWidget {
   final Order order;
 
   static Future<void> show(BuildContext context, Order order) =>
-      showSdBottomSheetV3<void>(
-        context: context,
-        builder: (BuildContext context) => ShipOrderSheet(order: order),
-      );
+      showSDSheet<void>(context, sheet: ShipOrderSheet(order: order));
 
   @override
   ConsumerState<ShipOrderSheet> createState() => _ShipOrderSheetState();
@@ -79,15 +77,15 @@ class _ShipOrderSheetState extends ConsumerState<ShipOrderSheet> {
       if (!mounted) return;
 
       navigator.pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.shipDone);
+      SDNotice(message: context.l10n.shipDone).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -96,9 +94,13 @@ class _ShipOrderSheetState extends ConsumerState<ShipOrderSheet> {
     final bool isBusy = ref.watch(orderActionsControllerProvider);
     final List<Carrier> carriers = ref.watch(activeCarriersProvider);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.shipTitle,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.shipSubmit,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -125,13 +127,13 @@ class _ShipOrderSheetState extends ConsumerState<ShipOrderSheet> {
               setState(() => _carrier = picked);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdTextFieldV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
             label: context.l10n.shipTrackingOptional,
             controller: _tracking,
             textInputAction: TextInputAction.next,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           MoneyField(
             label: context.l10n.shipCostOptional,
             controller: _cost,
@@ -139,14 +141,6 @@ class _ShipOrderSheetState extends ConsumerState<ShipOrderSheet> {
             helperText: context.l10n.shipCostHelp,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.shipSubmit,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
           ),
         ],
       ),

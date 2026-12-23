@@ -20,15 +20,15 @@ class _OfferCard extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(context, done);
+      SDNotice(message: done).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -45,13 +45,13 @@ class _OfferCard extends ConsumerWidget {
       return;
     }
 
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.offerAcceptTitle(context.money(offer.amount)),
         message: context.l10n.offerAcceptBody,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.offerAccept,
             isPrimary: true,
             onPressed: () => _run(
@@ -62,7 +62,7 @@ class _OfferCard extends ConsumerWidget {
               context.l10n.offerAccepted,
             ),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -116,13 +116,11 @@ class _OfferCard extends ConsumerWidget {
       minimumPrice: item?.minimumPrice,
     );
 
-    return SdCardV3(
+    return SDCard(
       onTap: () => context.push(AppRoutes.item(offer.itemId)),
-      // Tinted only while it is still actionable — a closed offer is history
-      // and should not keep shouting.
-      borderColor:
-          canAct && (offer.expiresAt?.difference(now).inHours ?? 99) < 24
-          ? context.sdTheme3.warning
+      padding: AppPadding.card,
+      outline: canAct && (offer.expiresAt?.difference(now).inHours ?? 99) < 24
+          ? context.palette.warning
           : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,22 +135,22 @@ class _OfferCard extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         offer.itemTitle,
-                        style: context.textTheme3.bodyLarge!.semiBold3.copyWith(
-                          color: context.sdTheme3.textPrimary,
+                        style: context.textTheme.bodyLarge!.semiBold.copyWith(
+                          color: context.palette.ink,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SizedBox(width: SdSpacingConstant.w8),
+                    SizedBox(width: SDSpacingConstant.w8),
                     Text(
                       context.money(offer.amount),
-                      style: context.textTheme3.titleMedium!.bold3.tabular3
-                          .copyWith(color: context.sdTheme3.textPrimary),
+                      style: context.textTheme.titleMedium!.semiBold.tabular
+                          .copyWith(color: context.palette.ink),
                     ),
                   ],
                 ),
-                SizedBox(height: SdSpacingConstant.h6),
+                SizedBox(height: SDSpacingConstant.h6),
                 Text(
                   <String>[
                     offer.marketplaceName,
@@ -162,9 +160,9 @@ class _OfferCard extends ConsumerWidget {
                       context.l10n.offerBelowAsking(context.percent(discount)),
                     if (offer.buyerName != null) offer.buyerName!,
                   ].join(' · '),
-                  style: context.textTheme3.bodySmall!.faint3(context),
+                  style: context.textTheme.bodySmall!.faint(context),
                 ),
-                SizedBox(height: SdSpacingConstant.h6),
+                SizedBox(height: SDSpacingConstant.h6),
                 Text(
                   evaluation.isBelowFloor
                       ? context.l10n.offerBelowFloor(
@@ -173,80 +171,73 @@ class _OfferCard extends ConsumerWidget {
                       : context.l10n.offerLeaves(
                           context.money(evaluation.profit),
                         ),
-                  style: context.textTheme3.bodySmall!.semiBold3.copyWith(
+                  style: context.textTheme.bodySmall!.semiBold.copyWith(
                     // Red only when it is actually a loss or under the
                     // seller's own line. An unknown cost is not a warning —
                     // a red line on every uncosted item is one nobody reads.
                     color: evaluation.isLoss || evaluation.isBelowFloor
-                        ? context.sdTheme3.loss
-                        : context.sdTheme3.textSecondary,
+                        ? context.palette.loss
+                        : context.palette.muted,
                   ),
                 ),
                 if (offer.message != null) ...<Widget>[
-                  SizedBox(height: SdSpacingConstant.h6),
+                  SizedBox(height: SDSpacingConstant.h6),
                   Text(
                     context.l10n.offerMessageQuote(offer.message!),
-                    style: context.textTheme3.bodySmall!.muted3(context),
+                    style: context.textTheme.bodySmall!.muted(context),
                   ),
                 ],
-                SizedBox(height: SdSpacingConstant.h8),
+                SizedBox(height: SDSpacingConstant.h8),
                 Wrap(
-                  spacing: SdSpacingConstant.w6,
-                  runSpacing: SdSpacingConstant.h4,
+                  spacing: SDSpacingConstant.w6,
+                  runSpacing: SDSpacingConstant.h4,
                   children: <Widget>[
                     if (deadline != null)
-                      SdBadgeV3(
-                        label: deadline,
-                        tone: SdBadgeToneV3.warning,
-                        icon: AppIconConstant.schedule,
-                      ),
+                      SDStatusPill(label: deadline, kind: SDStatusKind.warning),
                     if (offer.counterAmount != null)
-                      SdBadgeV3(
+                      SDStatusPill(
                         label: context.l10n.offerCountered(
                           context.money(offer.counterAmount),
                         ),
-                        icon: AppIconConstant.reply,
+                        kind: SDStatusKind.neutral,
                       ),
                     if (offer.respondedAt != null)
-                      SdBadgeV3(
+                      SDStatusPill(
                         label: DateTimeUtils.shortDate(
                           offer.respondedAt!,
                           locale: context.localeTag,
                         ),
+                        kind: SDStatusKind.neutral,
                       ),
                   ],
                 ),
                 if (canAct) ...<Widget>[
-                  SizedBox(height: SdSpacingConstant.h12),
+                  SizedBox(height: SDSpacingConstant.h12),
                   Row(
                     children: <Widget>[
                       Expanded(
-                        child: SdButtonV3(
-                          variant: SdButtonVariantV3.primary,
+                        child: SDButton(
                           label: context.l10n.offerAccept,
-                          size: SdButtonSizeV3.small,
-                          expand: true,
                           busy: isBusy,
+                          size: SDButtonSize.small,
                           onPressed: () => _confirmAccept(context, ref),
                         ),
                       ),
-                      SizedBox(width: SdSpacingConstant.w8),
+                      SizedBox(width: SDSpacingConstant.w8),
                       Expanded(
-                        child: SdButtonV3(
-                          variant: SdButtonVariantV3.secondary,
+                        child: SDButton(
                           label: context.l10n.offerCounter,
-                          size: SdButtonSizeV3.small,
-                          expand: true,
+                          variant: SDButtonVariant.secondary,
+                          size: SDButtonSize.small,
                           onPressed: () => _CounterSheet.show(context, offer),
                         ),
                       ),
-                      SizedBox(width: SdSpacingConstant.w8),
+                      SizedBox(width: SDSpacingConstant.w8),
                       Expanded(
-                        child: SdButtonV3(
-                          variant: SdButtonVariantV3.outlined,
+                        child: SDButton(
                           label: context.l10n.offerDecline,
-                          size: SdButtonSizeV3.small,
-                          expand: true,
+                          variant: SDButtonVariant.secondary,
+                          size: SDButtonSize.small,
                           onPressed: () => _run(
                             context,
                             () => ref
@@ -262,7 +253,7 @@ class _OfferCard extends ConsumerWidget {
               ],
             ),
           ),
-          SizedBox(width: SdSpacingConstant.w8),
+          SizedBox(width: SDSpacingConstant.w8),
           const AppRowChevron(),
         ],
       ),

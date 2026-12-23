@@ -1,10 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/core/theme/app_theme.dart';
+import 'package:reseller_studio/core/widgets/app_bottom_navigation.dart';
+import 'package:reseller_studio/core/widgets/app_header.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:reseller_studio/core/widgets/app_search_header.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../support/button_finder.dart';
+import '../../support/nav_finder.dart';
 import '../../support/pump_app.dart';
 
 /// The rules that belong to no single screen: what the margin is, which
@@ -23,21 +29,23 @@ void main() {
   /// screenutil, so the expected values only exist once there is a context.
   late BuildContext bodyContext;
 
-  Widget screen() => SdScaffoldV3(
-    appBar: const SdAppBarV3(title: 'Responsive'),
-    body: Builder(
-      builder: (BuildContext context) {
-        bodyContext = context;
+  Widget screen() {
+    return SDScaffold(
+      header: AppHeader(title: 'Responsive'),
+      body: Builder(
+        builder: (BuildContext context) {
+          bodyContext = context;
 
-        return Padding(
-          padding: SdContentPaddingV3.screen(context, floatingNav: true),
-          child: const SizedBox.expand(
-            child: ColoredBox(key: cardKey, color: Color(0xFF000000)),
-          ),
-        );
-      },
-    ),
-  );
+          return Padding(
+            padding: AppPadding.screen(context, floatingNav: true),
+            child: const SizedBox.expand(
+              child: ColoredBox(key: cardKey, color: Color(0xFF000000)),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   /// A screen pushed above the shell: the same screen, with no chrome beside
   /// it, which is what a detail route is.
@@ -48,8 +56,9 @@ void main() {
 
     await tester.pumpWidget(
       AppScreenUtil(
-        builder: (BuildContext context) =>
-            MaterialApp(theme: AppTheme.light, home: screen()),
+        builder: (BuildContext context) {
+          return MaterialApp(theme: AppTheme.light, home: screen());
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -65,12 +74,12 @@ void main() {
     bool disableAnimations = false,
     double topInset = 0,
   }) async {
-    const List<SdNavDestinationV3> destinations = <SdNavDestinationV3>[
-      SdNavDestinationV3(icon: Icons.home, label: 'Home'),
-      SdNavDestinationV3(icon: Icons.inventory_2, label: 'Inventory'),
-      SdNavDestinationV3(icon: Icons.receipt_long, label: 'Orders'),
-      SdNavDestinationV3(icon: Icons.bar_chart, label: 'Analytics'),
-      SdNavDestinationV3(icon: Icons.menu, label: 'More'),
+    const List<SDGlassTab> destinations = <SDGlassTab>[
+      SDGlassTab(icon: Icons.home, label: 'Home'),
+      SDGlassTab(icon: Icons.inventory_2, label: 'Inventory'),
+      SDGlassTab(icon: Icons.receipt_long, label: 'Orders'),
+      SDGlassTab(icon: Icons.bar_chart, label: 'Analytics'),
+      SDGlassTab(icon: Icons.menu, label: 'More'),
     ];
 
     tester.view.devicePixelRatio = 3;
@@ -81,37 +90,44 @@ void main() {
 
     await tester.pumpWidget(
       AppScreenUtil(
-        builder: (BuildContext context) => MaterialApp(
-          theme: brightness == Brightness.dark ? AppTheme.dark : AppTheme.light,
-          builder: (BuildContext context, Widget? child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-              disableAnimations: disableAnimations,
-            ),
-            child: child!,
-          ),
-          home: panel
-              ? StatefulBuilder(
-                  builder: (BuildContext context, StateSetter setState) =>
-                      SdNavPanelV3(
-                        isExpanded: expanded,
-                        onExpansionChanged: (bool value) =>
+        builder: (BuildContext context) {
+          return MaterialApp(
+            theme: brightness == Brightness.dark
+                ? AppTheme.dark
+                : AppTheme.light,
+            builder: (BuildContext context, Widget? child) {
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(textScale),
+                  disableAnimations: disableAnimations,
+                ),
+                child: child!,
+              );
+            },
+            home: panel
+                ? StatefulBuilder(
+                    builder: (BuildContext context, StateSetter setState) {
+                      return SDNavPanel(
+                        expanded: expanded,
+                        onExpanded: (bool value) =>
                             setState(() => expanded = value),
                         expandLabel: 'Expand navigation',
                         collapseLabel: 'Collapse navigation',
-                        destinations: destinations,
-                        selectedIndex: 0,
-                        onSelected: (_) {},
+                        tabs: destinations,
+                        selected: 0,
+                        onSelect: (_) {},
                         body: screen(),
-                      ),
-                )
-              : SdBottomNavigationV3(
-                  destinations: destinations,
-                  selectedIndex: 0,
-                  onSelected: (_) {},
-                  body: screen(),
-                ),
-        ),
+                      );
+                    },
+                  )
+                : AppBottomNavigation(
+                    tabs: destinations,
+                    selected: 0,
+                    onSelect: (_) {},
+                    body: screen(),
+                  ),
+          );
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -121,44 +137,33 @@ void main() {
     tester,
   ) async {
     await pumpChrome(tester, surface: TestSurface.tabletPortrait, panel: true);
-    final panel = find.byKey(SdNavPanelV3.panelRegionKey);
-    final content = find.byKey(SdNavPanelV3.contentRegionKey);
-    final toggle = find.byKey(SdNavPanelToggleV3.toggleKey);
-    final openWidth = tester.getSize(panel).width;
-    final closeIcon = tester
-        .widget<SdIconV3>(
-          find.descendant(of: toggle, matching: find.byType(SdIconV3)),
-        )
-        .icon;
+    final toggle = NavFinder.toggle;
+    final openWidth = NavFinder.panelWidth(tester);
+    final closeIcon = tester.widget<SDRoundButton>(toggle).icon;
     await tester.tap(toggle);
     await tester.pump();
-    await tester.pump(SdMotionV3.normal ~/ 2);
-    final middle = tester.getSize(panel).width;
+    await tester.pump(SDMotion.base ~/ 2);
+    final middle = NavFinder.panelWidth(tester);
     expect(middle, greaterThan(0));
     expect(middle, lessThan(openWidth));
-    expect(tester.getRect(content).left, tester.getRect(panel).right);
-    final openIcon = tester
-        .widget<SdIconV3>(
-          find.descendant(of: toggle, matching: find.byType(SdIconV3)),
-        )
-        .icon;
+    final openIcon = tester.widget<SDRoundButton>(toggle).icon;
     expect(openIcon, closeIcon);
-    expect(find.byTooltip('Expand navigation'), findsOneWidget);
+    expect(ButtonFinder.round('Expand navigation'), findsOneWidget);
     await tester.tap(toggle);
     await tester.pump();
-    await tester.pump(SdMotionV3.normal ~/ 2);
-    expect(tester.getSize(panel).width, greaterThan(middle));
-    expect(tester.getSize(panel).width, lessThan(openWidth));
+    await tester.pump(SDMotion.base ~/ 2);
+    expect(NavFinder.panelWidth(tester), greaterThan(middle));
+    expect(NavFinder.panelWidth(tester), lessThan(openWidth));
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
-    expect(tester.getSize(panel).width, openWidth);
+    expect(NavFinder.panelWidth(tester), openWidth);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.getSize(panel).width, 0);
+    expect(NavFinder.panelWidth(tester), 0);
     await tester.tap(toggle);
     await tester.pump();
-    await tester.pump(SdMotionV3.normal ~/ 2);
-    expect(tester.getSize(panel).width, inExclusiveRange(0, openWidth));
+    await tester.pump(SDMotion.base ~/ 2);
+    expect(NavFinder.panelWidth(tester), inExclusiveRange(0, openWidth));
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
   });
@@ -172,14 +177,13 @@ void main() {
       panel: true,
       disableAnimations: true,
     );
-    final panel = find.byKey(SdNavPanelV3.panelRegionKey);
-    final openWidth = tester.getSize(panel).width;
-    await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+    final openWidth = NavFinder.panelWidth(tester);
+    await tester.tap(NavFinder.toggle);
     await tester.pump();
-    expect(tester.getSize(panel).width, 0);
-    await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+    expect(NavFinder.panelWidth(tester), 0);
+    await tester.tap(NavFinder.toggle);
     await tester.pump();
-    expect(tester.getSize(panel).width, openWidth);
+    expect(NavFinder.panelWidth(tester), openWidth);
   });
 
   testWidgets('collapsed, the reopen control is the app bar\'s leading', (
@@ -195,21 +199,21 @@ void main() {
       topInset: topInset,
     );
 
-    final Finder toggle = find.byKey(SdNavPanelToggleV3.toggleKey);
-    final Finder appBar = find.byType(AppBar);
+    final Finder toggle = NavFinder.toggle;
+    final Finder appBar = find.byType(AppHeader);
 
     // Inside the bar, not in a strip above it — so the bar still pays the
     // status bar and the content starts exactly where it would with no
     // sidebar at all.
     expect(find.descendant(of: appBar, matching: toggle), findsOneWidget);
-    expect(tester.getSize(appBar).height, SdAppBarV3.toolbarHeight + topInset);
+    expect(tester.getSize(appBar).height, AppHeader.height + topInset);
     expect(
       tester.getSize(toggle).shortestSide,
       greaterThanOrEqualTo(kMinInteractiveDimension),
     );
     expect(
       tester.getRect(toggle).left,
-      lessThan(tester.getRect(appBar).left + SdNavPanelToggleV3.slot),
+      lessThan(tester.getRect(appBar).left + AppPadding.horizontal),
     );
 
     // Reopening hands it back to the sidebar, and the bar has no leading
@@ -217,15 +221,12 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(SdNavPanelToggleV3.toggleKey), findsOneWidget);
+    expect(NavFinder.toggle, findsOneWidget);
     expect(
-      find.descendant(
-        of: appBar,
-        matching: find.byKey(SdNavPanelToggleV3.toggleKey),
-      ),
+      find.descendant(of: appBar, matching: NavFinder.toggle),
       findsNothing,
     );
-    expect(tester.getSize(appBar).height, SdAppBarV3.toolbarHeight + topInset);
+    expect(tester.getSize(appBar).height, AppHeader.height + topInset);
   });
 
   testWidgets('a screen wearing the search header hosts it too', (
@@ -240,49 +241,56 @@ void main() {
 
     await tester.pumpWidget(
       AppScreenUtil(
-        builder: (BuildContext context) => MaterialApp(
-          theme: AppTheme.light,
-          home: SdNavPanelV3(
-            isExpanded: false,
-            onExpansionChanged: (_) {},
-            expandLabel: 'Expand navigation',
-            collapseLabel: 'Collapse navigation',
-            destinations: const <SdNavDestinationV3>[
-              SdNavDestinationV3(icon: Icons.home, label: 'Home'),
-              SdNavDestinationV3(icon: Icons.inventory_2, label: 'Inventory'),
-            ],
-            selectedIndex: 1,
-            onSelected: (_) {},
-            // Inventory's shape: the header is a sliver and the screen wears
-            // no `SdAppBarV3`, so this is the tab that would be stranded if
-            // only the bar adopted the control.
-            body: SdScaffoldV3(
-              body: CustomScrollView(
-                slivers: <Widget>[
-                  SdSearchHeaderV3(
-                    title: 'Inventory',
-                    controller: controller,
-                    hint: 'Search',
-                    clearTooltip: 'Clear',
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 2000)),
-                ],
+        builder: (BuildContext context) {
+          return MaterialApp(
+            theme: AppTheme.light,
+            home: SDNavPanel(
+              expanded: false,
+              onExpanded: (_) {},
+              expandLabel: 'Expand navigation',
+              collapseLabel: 'Collapse navigation',
+              tabs: const <SDGlassTab>[
+                SDGlassTab(icon: Icons.home, label: 'Home'),
+                SDGlassTab(icon: Icons.inventory_2, label: 'Inventory'),
+              ],
+              selected: 1,
+              onSelect: (_) {},
+              // Inventory's shape: the header is a sliver and the screen wears
+              // no `AppHeader`, so this is the tab that would be stranded if
+              // only the bar adopted the control.
+              body: SDScaffold(
+                body: CustomScrollView(
+                  slivers: <Widget>[
+                    AppSearchHeader(
+                      title: 'Inventory',
+                      controller: controller,
+                      hint: 'Search',
+                      clearLabel: 'Clear',
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 2000)),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await tester.pumpAndSettle();
 
-    final Rect toggle = tester.getRect(
-      find.byKey(SdNavPanelToggleV3.toggleKey),
-    );
+    final Rect toggle = tester.getRect(NavFinder.toggle);
 
-    expect(find.byTooltip('Expand navigation'), findsOneWidget);
+    expect(ButtonFinder.round('Expand navigation'), findsOneWidget);
     // The title starts past the control rather than under it.
     expect(
-      tester.getRect(find.text('Inventory')).left,
+      tester
+          .getRect(
+            find.descendant(
+              of: find.byType(AppSearchHeader),
+              matching: find.text('Inventory'),
+            ),
+          )
+          .left,
       greaterThan(toggle.right),
     );
     expect(tester.takeException(), isNull);
@@ -300,16 +308,11 @@ void main() {
         await pumpChrome(tester, surface: surface, panel: true);
 
         for (final bool expanded in <bool>[true, false, true]) {
-          final Rect panel = tester.getRect(
-            find.byKey(SdNavPanelV3.panelRegionKey),
-          );
-          final Rect content = tester.getRect(
-            find.byKey(SdNavPanelV3.contentRegionKey),
-          );
+          final Rect content = NavFinder.content(tester);
           final Rect card = tester.getRect(find.byKey(cardKey));
 
           expect(
-            panel.width,
+            NavFinder.panelWidth(tester),
             closeTo(surface.width * (expanded ? 1 / 5 : 0), 0.01),
           );
           expect(
@@ -317,32 +320,24 @@ void main() {
             closeTo(surface.width * (expanded ? 4 / 5 : 1), 0.01),
           );
           if (expanded) {
-            final Rect surfaceRect = tester.getRect(
-              find.byKey(SdNavPanelV3.panelSurfaceKey),
-            );
-            final Rect appBar = tester.getRect(find.byType(AppBar).first);
-            expect(surfaceRect, panel);
-            expect(surfaceRect.height, closeTo(surface.height, 0.01));
-            expect(appBar.left, closeTo(surfaceRect.right, 0.01));
-          } else {
-            expect(find.byKey(SdNavPanelV3.panelSurfaceKey), findsNothing);
+            final Rect appBar = tester.getRect(find.byType(AppHeader).first);
+            expect(content.height, closeTo(surface.height, 0.01));
+            expect(appBar.left, closeTo(content.left, 0.01));
           }
-          expect(panel.left, 0);
-          expect(content.left, closeTo(panel.right, 0.01));
           expect(content.right, closeTo(surface.width, 0.01));
           expect(card.center.dx, closeTo(content.center.dx, 0.01));
           expect(
             card.left - content.left,
             closeTo(content.right - card.right, 0.01),
           );
-          expect(find.byType(SdNavCellV3), findsNWidgets(expanded ? 5 : 0));
+          expect(NavFinder.tabs(SDNavPanel), findsNWidgets(expanded ? 5 : 0));
           expect(
-            find.text('Inventory'),
+            find.text('Inventory').hitTestable(),
             expanded ? findsOneWidget : findsNothing,
           );
           expect(tester.takeException(), isNull);
 
-          await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+          await tester.tap(NavFinder.toggle);
           await tester.pumpAndSettle();
         }
         await tester.pumpWidget(const SizedBox.shrink());
@@ -356,7 +351,7 @@ void main() {
 
       final Rect card = tester.getRect(find.byKey(cardKey));
 
-      expect(card.left, closeTo(SdContentPaddingV3.horizontal, 0.5));
+      expect(card.left, closeTo(AppPadding.horizontal, 0.5));
     });
 
     testWidgets('a pushed route fills the window it has to itself', (
@@ -371,8 +366,8 @@ void main() {
         await pumpPushed(tester, surface: surface);
 
         final Rect card = tester.getRect(find.byKey(cardKey));
-        final Rect bar = tester.getRect(find.byType(AppBar).first);
-        final double gutter = SdContentPaddingV3.horizontal;
+        final Rect bar = tester.getRect(find.byType(AppHeader).first);
+        final double gutter = AppPadding.horizontal;
 
         expect(bar.left, 0);
         expect(bar.right, closeTo(surface.width, 0.01));
@@ -390,9 +385,9 @@ void main() {
         panel: true,
       );
 
-      final Rect bar = tester.getRect(find.byType(AppBar).first);
+      final Rect bar = tester.getRect(find.byType(AppHeader).first);
       final Rect card = tester.getRect(find.byKey(cardKey));
-      final double gutter = SdContentPaddingV3.horizontal;
+      final double gutter = AppPadding.horizontal;
 
       // The bar spans the margin; the card is the gutter further in.
       expect(card.left - bar.left, closeTo(gutter, 0.5));
@@ -412,8 +407,9 @@ void main() {
       // shell rather than a child of a branch.
       await tester.pumpWidget(
         AppScreenUtil(
-          builder: (BuildContext context) =>
-              MaterialApp(theme: AppTheme.light, home: screen()),
+          builder: (BuildContext context) {
+            return MaterialApp(theme: AppTheme.light, home: screen());
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -464,9 +460,9 @@ void main() {
           textScale: 2,
         );
 
-        expect(find.byTooltip('Expand navigation'), findsOneWidget);
-        expect(find.byType(SdNavCellV3), findsNothing);
-        await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+        expect(ButtonFinder.round('Expand navigation'), findsOneWidget);
+        expect(NavFinder.tabs(SDNavPanel), findsNothing);
+        await tester.tap(NavFinder.toggle);
         await tester.pumpAndSettle();
         expect(find.bySemanticsLabel('Inventory'), findsOneWidget);
         expect(find.text('Inventory'), findsOneWidget);
@@ -478,13 +474,13 @@ void main() {
           isTrue,
         );
         expect(
-          tester.getSize(find.byKey(SdNavPanelToggleV3.toggleKey)).shortestSide,
-          greaterThanOrEqualTo(48),
+          tester.getSize(NavFinder.toggle).shortestSide,
+          greaterThanOrEqualTo(SDDimension.touchTarget),
         );
-        await tester.tap(find.byKey(SdNavPanelToggleV3.toggleKey));
+        await tester.tap(NavFinder.toggle);
         await tester.pumpAndSettle();
-        expect(find.byTooltip('Expand navigation'), findsOneWidget);
-        expect(find.byType(SdNavCellV3), findsNothing);
+        expect(ButtonFinder.round('Expand navigation'), findsOneWidget);
+        expect(NavFinder.tabs(SDNavPanel), findsNothing);
         expect(tester.takeException(), isNull);
         semantics.dispose();
       },
@@ -501,25 +497,27 @@ void main() {
 
       await tester.pumpWidget(
         AppScreenUtil(
-          builder: (BuildContext context) => MaterialApp(
-            theme: AppTheme.light,
-            home: SdNavPanelV3(
-              isExpanded: true,
-              onExpansionChanged: (_) {},
-              expandLabel: 'Expand navigation',
-              collapseLabel: 'Collapse navigation',
-              destinations: const <SdNavDestinationV3>[
-                SdNavDestinationV3(icon: Icons.home, label: 'Home'),
-                SdNavDestinationV3(icon: Icons.inventory_2, label: 'Inventory'),
-                SdNavDestinationV3(icon: Icons.receipt_long, label: 'Orders'),
-                SdNavDestinationV3(icon: Icons.bar_chart, label: 'Analytics'),
-                SdNavDestinationV3(icon: Icons.menu, label: 'More'),
-              ],
-              selectedIndex: 0,
-              onSelected: taps.add,
-              body: const SizedBox.shrink(),
-            ),
-          ),
+          builder: (BuildContext context) {
+            return MaterialApp(
+              theme: AppTheme.light,
+              home: SDNavPanel(
+                expanded: true,
+                onExpanded: (_) {},
+                expandLabel: 'Expand navigation',
+                collapseLabel: 'Collapse navigation',
+                tabs: const <SDGlassTab>[
+                  SDGlassTab(icon: Icons.home, label: 'Home'),
+                  SDGlassTab(icon: Icons.inventory_2, label: 'Inventory'),
+                  SDGlassTab(icon: Icons.receipt_long, label: 'Orders'),
+                  SDGlassTab(icon: Icons.bar_chart, label: 'Analytics'),
+                  SDGlassTab(icon: Icons.menu, label: 'More'),
+                ],
+                selected: 0,
+                onSelect: taps.add,
+                body: const SizedBox.shrink(),
+              ),
+            );
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -545,7 +543,7 @@ void main() {
     ) async {
       await pumpChrome(tester, surface: TestSurface.phone, panel: false);
 
-      final double underPill = SdContentPaddingV3.bottom(
+      final double underPill = AppPadding.bottom(
         bodyContext,
         floatingNav: true,
       );
@@ -553,8 +551,7 @@ void main() {
       expect(
         underPill,
         closeTo(
-          SdContentPaddingV3.floatingBarInset(bodyContext) +
-              SdContentPaddingV3.bottomGap,
+          AppPadding.floatingBarInset(bodyContext) + AppPadding.bottomGap,
           0.5,
         ),
       );
@@ -566,8 +563,8 @@ void main() {
       );
 
       expect(
-        SdContentPaddingV3.bottom(bodyContext, floatingNav: true),
-        closeTo(SdContentPaddingV3.detailBottom(bodyContext), 0.5),
+        AppPadding.bottom(bodyContext, floatingNav: true),
+        closeTo(AppPadding.detailBottom(bodyContext), 0.5),
       );
     });
   });

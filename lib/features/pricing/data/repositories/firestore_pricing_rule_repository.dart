@@ -36,7 +36,7 @@ class FirestorePricingRuleRepository implements PricingRuleRepository {
               ),
               SetOptions(merge: true),
             );
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.pricing,
           'Pricing rule saved',
           <String, Object>{'ruleId': rule.id, 'scope': rule.scope.name},
@@ -51,7 +51,7 @@ class FirestorePricingRuleRepository implements PricingRuleRepository {
         'deletedAt': Timestamp.now(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.pricing,
         'Pricing rule deleted',
         <String, Object>{'ruleId': ruleId},

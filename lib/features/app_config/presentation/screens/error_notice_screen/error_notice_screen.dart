@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../../core/widgets/app_error_view.dart';
 import '../../../domain/entities/app_error_notice.dart';
 import '../../../domain/enums/app_notice_type.dart';
 
@@ -20,13 +20,15 @@ class ErrorNoticeScreen extends StatelessWidget {
   final AppErrorNotice notice;
 
   @override
-  Widget build(BuildContext context) => SdErrorViewV3(
-    icon: notice.type.icon,
-    tone: notice.type.tone,
-    title: notice.title,
-    message: notice.subtitle1,
-    // The second line the owner wrote, not a technical detail — so it ships
-    // in release, unlike the one `StartupErrorScreen` puts here.
-    detail: notice.subtitle2.isEmpty ? null : notice.subtitle2,
-  );
+  Widget build(BuildContext context) {
+    return AppErrorView(
+      icon: notice.type.icon,
+      isWarning: notice.type.isWarning,
+      title: notice.title,
+      message: notice.subtitle1,
+      // The second line the owner wrote, not a technical detail — so it ships
+      // in release, unlike the one `StartupErrorScreen` puts here.
+      detail: notice.subtitle2.isEmpty ? null : notice.subtitle2,
+    );
+  }
 }

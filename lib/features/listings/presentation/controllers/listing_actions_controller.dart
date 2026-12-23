@@ -147,7 +147,7 @@ class ListingActionsController extends Notifier<bool> {
 
     if (listings.isEmpty) return;
 
-    SdLogger.action(LogTagConstant.listing, describe, <String, Object>{
+    SDLogger.action(LogTagConstant.listing, describe, <String, Object>{
       'count': listings.length,
       ...data,
     });
@@ -160,7 +160,7 @@ class ListingActionsController extends Notifier<bool> {
           .read(listingRepositoryProvider)
           .saveAll(changed, priceChanges: priceChanges);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.listing,
         'Failed to $describe',
         error: error,

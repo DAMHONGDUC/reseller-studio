@@ -18,12 +18,12 @@ class _SkipRow extends StatelessWidget {
       alignment: Alignment.centerRight,
       child: Padding(
         padding: EdgeInsets.only(
-          top: SdContentPaddingV3.topGap,
-          right: SdContentPaddingV3.horizontal,
+          top: AppPadding.topGap,
+          right: AppPadding.horizontal,
         ),
         child: AnimatedOpacity(
-          duration: SdMotionV3.fast,
-          curve: SdMotionV3.standard,
+          duration: SDMotion.fast,
+          curve: SDMotion.enter,
           opacity: visible ? 1 : 0,
           child: IgnorePointer(
             ignoring: !visible,
@@ -32,10 +32,10 @@ class _SkipRow extends StatelessWidget {
             // Skip that does nothing on the last page.
             child: ExcludeSemantics(
               excluding: !visible,
-              child: SdButtonV3(
-                variant: SdButtonVariantV3.text,
+              child: SDButton(
                 label: context.l10n.onboardingSkip,
-                size: SdButtonSizeV3.small,
+                variant: SDButtonVariant.secondary,
+                size: SDButtonSize.small,
                 onPressed: onSkip,
               ),
             ),
@@ -61,18 +61,19 @@ class _PinnedNextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SdContentPaddingV3.horizontal,
-        SdContentPaddingV3.pinnedActionsGap,
-        SdContentPaddingV3.horizontal,
-        SdContentPaddingV3.bottom(context),
+        AppPadding.horizontal,
+        AppPadding.pinnedActionsGap,
+        AppPadding.horizontal,
+        AppPadding.bottom(context),
       ),
-      child: SdButtonV3(
-        variant: SdButtonVariantV3.primary,
-        label: isLast
-            ? context.l10n.onboardingStart
-            : context.l10n.onboardingNext,
-        expand: true,
-        onPressed: onPressed,
+      child: SizedBox(
+        width: double.infinity,
+        child: SDButton(
+          label: isLast
+              ? context.l10n.onboardingStart
+              : context.l10n.onboardingNext,
+          onPressed: onPressed,
+        ),
       ),
     );
   }

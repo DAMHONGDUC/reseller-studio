@@ -186,9 +186,7 @@ final Provider<WorkspaceStatus> workspaceStatusProvider =
 /// **A profile still loading, or one that failed, is not "none".** A
 /// returning seller whose list is merely slow must never be handed a second
 /// business.
-final Provider<bool> accountHasNoWorkspaceProvider = Provider<bool>((
-  Ref ref,
-) {
+final Provider<bool> accountHasNoWorkspaceProvider = Provider<bool>((Ref ref) {
   final AsyncValue<UserProfile?> profile = ref.watch(userProfileProvider);
 
   if (profile.isLoading || profile.hasError) return false;

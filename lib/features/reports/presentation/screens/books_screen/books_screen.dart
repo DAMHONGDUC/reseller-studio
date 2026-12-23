@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_section.dart';
 import '../../../../orders/domain/entities/order.dart';
@@ -40,21 +43,22 @@ class BooksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final BookkeepingGaps gaps = ref.watch(bookkeepingGapsProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.booksTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.booksTitle),
       body: gaps.isClear
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.checkCircle,
               title: context.l10n.booksClearTitle,
-              message: context.l10n.booksClearBody,
+              kind: SDEmptyKind.page,
+              body: context.l10n.booksClearBody,
             )
           : ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 Text(
                   context.l10n.booksIntro(gaps.total),
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                 ),
                 _OrderGroup(
                   title: context.l10n.booksEstimatedFees,
@@ -76,7 +80,7 @@ class BooksScreen extends ConsumerWidget {
                   orders: gaps.unpaidPayouts,
                 ),
                 _PurchaseGroup(purchases: gaps.receiptlessPurchases),
-                SizedBox(height: SdContentPaddingV3.bottomGap),
+                SizedBox(height: AppPadding.bottomGap),
               ],
             ),
     );

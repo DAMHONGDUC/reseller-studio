@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/router/app_bottom_sheet_page.dart';
 import 'package:reseller_studio/core/theme/app_theme.dart';
 import 'package:reseller_studio/core/widgets/app_screen_util.dart';
@@ -12,15 +12,17 @@ void main() {
 
     await tester.pumpWidget(
       AppScreenUtil(
-        builder: (BuildContext context) => MaterialApp(
-          theme: AppTheme.light,
-          home: Builder(
-            builder: (BuildContext context) {
-              routeContext = context;
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
+        builder: (BuildContext context) {
+          return MaterialApp(
+            theme: AppTheme.light,
+            home: Builder(
+              builder: (BuildContext context) {
+                routeContext = context;
+                return const SizedBox.shrink();
+              },
+            ),
+          );
+        },
       ),
     );
 
@@ -36,5 +38,7 @@ class _RouteFixture extends StatelessWidget {
   const _RouteFixture(BuildContext context);
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
 }

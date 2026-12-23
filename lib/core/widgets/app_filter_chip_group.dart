@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../theme/app_theme_context.dart';
 
 /// One choice inside an [AppFilterChipGroup].
 ///
@@ -14,6 +16,9 @@ class AppFilterOption<T> {
 
   /// How many rows choosing this would show, where the caller knows it.
   final int? count;
+
+  /// The count reads as part of the name: "Listed 12".
+  String get text => count == null ? label : '$label $count';
 }
 
 /// A titled block of filter chips inside a filter sheet.
@@ -48,34 +53,35 @@ class AppFilterChipGroup<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      if (title != null) ...<Widget>[
-        Text(
-          title!,
-          style: context.textTheme3.labelMedium!.semiBold3.copyWith(
-            color: context.sdTheme3.textSecondary,
-          ),
-        ),
-        SizedBox(height: SdSpacingConstant.h8),
-      ],
-      Wrap(
-        spacing: SdSpacingConstant.w8,
-        runSpacing: SdSpacingConstant.h8,
-        children: <Widget>[
-          for (final AppFilterOption<T> option in options)
-            SdFilterChipV3(
-              label: option.label,
-              count: option.count,
-              selected: selected.contains(option.value),
-              onSelected: () => onSelected(option.value),
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (title != null) ...<Widget>[
+          Text(
+            title!,
+            style: context.textTheme.labelMedium!.semiBold.copyWith(
+              color: context.palette.muted,
             ),
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
         ],
-      ),
-    ],
-  );
+        Wrap(
+          spacing: SDSpacingConstant.w8,
+          runSpacing: SDSpacingConstant.h8,
+          children: <Widget>[
+            for (final AppFilterOption<T> option in options)
+              SDChoiceChip(
+                label: option.text,
+                selected: selected.contains(option.value),
+                onTap: () => onSelected(option.value),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// The rule between two groups of a filter sheet.
@@ -86,5 +92,10 @@ class AppFilterGroupDivider extends StatelessWidget {
   const AppFilterGroupDivider({super.key});
 
   @override
-  Widget build(BuildContext context) => SdDividerV3(gap: SdSpacingConstant.h16);
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h16),
+      child: const SDDivider(),
+    );
+  }
 }

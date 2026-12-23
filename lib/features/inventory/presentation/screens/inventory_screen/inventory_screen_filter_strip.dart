@@ -10,18 +10,18 @@ class _FilterStrip extends ConsumerWidget {
 
     return AppFilterStrip(
       children: <Widget>[
-        SdFilterChipV3(
-          icon: AppIconConstant.tune,
+        SDChoiceChip(
           label: context.l10n.filterTitle,
           selected: ref.watch(inventoryActiveFilterCountProvider) > 0,
-          onSelected: () => InventoryFilterSheet.show(context),
+          onTap: () => InventoryFilterSheet.show(context),
+          leading: const SDIcon(AppIconConstant.tune, size: SDIconSize.small),
         ),
         for (final ItemFilterGroup group in ItemFilterGroup.values)
-          SdFilterChipV3(
+          SDChoiceChip(
             label: group.label(context),
             opensSheet: true,
             selected: criteria.narrows(group),
-            onSelected: () => InventoryFilterSheet.showGroup(context, group),
+            onTap: () => InventoryFilterSheet.showGroup(context, group),
           ),
       ],
     );
@@ -36,8 +36,10 @@ class _ActiveFilters extends ConsumerWidget {
   const _ActiveFilters();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppActiveFilterBar(
-    count: ref.watch(inventoryActiveFilterCountProvider),
-    onReset: ref.read(inventoryCriteriaProvider.notifier).reset,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppActiveFilterBar(
+      count: ref.watch(inventoryActiveFilterCountProvider),
+      onReset: ref.read(inventoryCriteriaProvider.notifier).reset,
+    );
+  }
 }

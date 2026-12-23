@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/analytics/app_analytics.dart';
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/constants/log_tag_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/enums/seller_plan.dart';
 import '../../domain/services/plan_gate.dart';
 import '../subscription_labels.dart';
@@ -37,7 +39,7 @@ class PlanBlockSheet extends ConsumerWidget {
   }) {
     if (block == PlanBlock.none) return Future<void>.value();
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.subscription,
       'Paywall shown',
       <String, String>{
@@ -50,9 +52,9 @@ class PlanBlockSheet extends ConsumerWidget {
       fromPlan: plan.name,
     );
 
-    return showSdBottomSheetV3<void>(
-      context: context,
-      builder: (BuildContext _) => PlanBlockSheet._(block: block, plan: plan),
+    return showSDSheet<void>(
+      context,
+      sheet: PlanBlockSheet._(block: block, plan: plan),
     );
   }
 
@@ -60,41 +62,40 @@ class PlanBlockSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SellerPlan? target = PlanGate.upgradeFor(block, from: plan);
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.subscriptionUpgradeToContinue,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             SubscriptionLabels.blockReason(block, plan),
-            style: context.textTheme3.bodyMedium!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.muted,
             ),
           ),
           if (target != null) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             // Indexed so the gap sits above each line but the first: a bottom
             // padding on every row would give the last one a gap under it
             // that nothing asked for (`docs/rules/DESIGN_SYSTEM.md`).
             for (final (int index, String line)
                 in SubscriptionLabels.allowances(target).indexed) ...<Widget>[
-              if (index > 0) SizedBox(height: SdSpacingConstant.h4),
+              if (index > 0) SizedBox(height: SDSpacingConstant.h4),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  SdIconV3(
+                  SDIcon(
                     AppIconConstant.check,
-                    size: SdIconV3.smallSize,
-                    color: context.sdTheme3.success,
+                    size: SDIconSize.small,
+                    color: context.palette.success,
                   ),
-                  SizedBox(width: SdSpacingConstant.w8),
+                  SizedBox(width: SDSpacingConstant.w8),
                   Expanded(
                     child: Text(
                       line,
-                      style: context.textTheme3.bodyMedium!.copyWith(
-                        color: context.sdTheme3.textPrimary,
+                      style: context.textTheme.bodyMedium!.copyWith(
+                        color: context.palette.ink,
                       ),
                     ),
                   ),
@@ -102,13 +103,11 @@ class PlanBlockSheet extends ConsumerWidget {
               ),
             ],
           ],
-          SizedBox(height: SdSpacingConstant.h20),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
+          SizedBox(height: SDSpacingConstant.h20),
+          SDButton(
             label: target == null
                 ? 'See plans'
                 : 'See ${SubscriptionLabels.name(target)}',
-            expand: true,
             onPressed: () {
               // Pop first: leaving the sheet up behind a pushed screen means
               // the seller comes back to a sheet they already dealt with.
@@ -116,11 +115,11 @@ class PlanBlockSheet extends ConsumerWidget {
               context.push(AppRoutes.paywall);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h8),
-          SdButtonV3(
-            variant: SdButtonVariantV3.text,
+          SizedBox(height: SDSpacingConstant.h8),
+          SDButton(
             label: context.l10n.subscriptionNotNow,
-            expand: true,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],

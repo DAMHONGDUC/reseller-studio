@@ -81,7 +81,7 @@ class WorkspaceSetupController extends Notifier<WorkspaceSetupState> {
     if (name.isEmpty || state.isSaving) return null;
 
     if (uid == null) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Workspace setup submitted with nobody signed in',
         error: StateError('No uid at workspace creation'),
@@ -91,7 +91,7 @@ class WorkspaceSetupController extends Notifier<WorkspaceSetupState> {
     }
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Workspace setup submitted',
       <String, Object>{
@@ -124,7 +124,7 @@ class WorkspaceSetupController extends Notifier<WorkspaceSetupState> {
 
       return id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.workspace,
         'Workspace creation failed',
         error: error,

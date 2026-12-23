@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/constants/app_icon_constant.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
@@ -15,7 +16,7 @@ import 'package:reseller_studio/features/listings/domain/enums/listing_status.da
 import 'package:reseller_studio/features/listings/presentation/controllers/cross_list_controller.dart';
 import 'package:reseller_studio/features/listings/presentation/screens/cross_list_screen/cross_list_screen.dart';
 import 'package:reseller_studio/features/listings/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -237,10 +238,7 @@ void main() {
 
       // Nothing has been added and no price has moved, so there is nothing to
       // save and the button says so by being dead.
-      expect(
-        tester.widget<SdButtonV3>(find.byType(SdButtonV3)).onPressed,
-        isNull,
-      );
+      expect(tester.widget<SDButton>(find.byType(SDButton)).onPressed, isNull);
     });
 
     testWidgets('picking a marketplace opens its own price field, seeded', (
@@ -254,7 +252,7 @@ void main() {
       expect(find.byType(MoneyField), findsNWidgets(3));
       expect(find.text('Save 1 marketplace'), findsOneWidget);
       expect(
-        tester.widget<SdButtonV3>(find.byType(SdButtonV3)).onPressed,
+        tester.widget<SDButton>(find.byType(SDButton)).onPressed,
         isNotNull,
         reason: 'the row inherited the item’s top live price, so it can save',
       );
@@ -279,7 +277,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<SdButtonV3>(find.byType(SdButtonV3)).onPressed,
+        tester.widget<SDButton>(find.byType(SDButton)).onPressed,
         isNotNull,
       );
       expect(find.text('Save 1 marketplace'), findsOneWidget);
@@ -299,13 +297,10 @@ void main() {
 
       expect(
         tester
-            .widgetList<SdIconV3>(
-              find.descendant(
-                of: ebayRow.first,
-                matching: find.byType(SdIconV3),
-              ),
+            .widgetList<SDIcon>(
+              find.descendant(of: ebayRow.first, matching: find.byType(SDIcon)),
             )
-            .any((SdIconV3 icon) => icon.fill == 1),
+            .any((SDIcon icon) => icon.icon == AppIconConstant.checkCircle),
         isTrue,
       );
     });

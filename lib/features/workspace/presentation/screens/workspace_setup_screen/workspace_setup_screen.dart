@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../../core/widgets/picker_field.dart';
@@ -132,10 +135,10 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -145,14 +148,12 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
       workspaceSetupControllerProvider,
     );
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: widget.isAdditional
             ? context.l10n.workspaceAddTitle
             : context.l10n.workspaceSetupTitle,
-        // The first one is a gate with nothing behind it; an additional one is
-        // pushed and must be escapable.
-        automaticallyImplyLeading: widget.isAdditional,
+        canLeave: widget.isAdditional,
       ),
       body: Column(
         children: <Widget>[
@@ -160,17 +161,15 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge, and
               // its own top gap is what separates it from the last field.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 Text(
                   context.l10n.workspaceSetupIntro,
-                  style: context.textTheme3.bodyMedium!.muted3(context),
+                  style: context.textTheme.bodyMedium!.muted(context),
                 ),
-                SizedBox(height: SdSpacingConstant.h24),
-                SdTextFieldV3(
+                SizedBox(height: SDSpacingConstant.h24),
+                SDTextField(
                   label: context.l10n.workspaceNameLabel,
                   controller: _name,
                   hint: context.l10n.workspaceNameHint,
@@ -180,7 +179,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
                       .read(workspaceSetupControllerProvider.notifier)
                       .updateName,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceCurrency,
                   isRequired: true,
@@ -188,7 +187,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
                   value: CurrencyLabel.of(context, state.currency),
                   onTap: _pickCurrency,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceCountry,
                   isRequired: true,
@@ -196,7 +195,7 @@ class _WorkspaceSetupScreenState extends ConsumerState<WorkspaceSetupScreen> {
                   value: CountryLabel.of(context, state.country),
                   onTap: _pickCountry,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceBusinessTypeOptional,
                   icon: AppIconConstant.badge,

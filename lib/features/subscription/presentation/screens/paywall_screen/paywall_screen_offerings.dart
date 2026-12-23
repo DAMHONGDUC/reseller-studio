@@ -9,26 +9,35 @@ class _PaywallOfferings extends ConsumerWidget {
   const _PaywallOfferings();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(planOfferingsProvider)
-      .when(
-        loading: () => const _PaywallOfferingsLoading(),
-        error: (Object error, StackTrace stackTrace) =>
-            const _PaywallOfferingsError(),
-        data: (List<PlanOffering> offerings) => offerings.isEmpty
-            ? const _PaywallOfferingsUnavailable()
-            : _PaywallPlanOptions(offerings: offerings),
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(planOfferingsProvider)
+        .when(
+          loading: () {
+            return const _PaywallOfferingsLoading();
+          },
+          error: (Object error, StackTrace stackTrace) {
+            return const _PaywallOfferingsError();
+          },
+          data: (List<PlanOffering> offerings) {
+            return offerings.isEmpty
+                ? const _PaywallOfferingsUnavailable()
+                : _PaywallPlanOptions(offerings: offerings);
+          },
+        );
+  }
 }
 
 class _PaywallOfferingsLoading extends StatelessWidget {
   const _PaywallOfferingsLoading();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h32),
-    child: SdLoadingV3.page(),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h32),
+      child: const SDLoading(page: true),
+    );
+  }
 }
 
 /// The store did not answer. Says so, and offers the one action that can
@@ -37,24 +46,26 @@ class _PaywallOfferingsError extends ConsumerWidget {
   const _PaywallOfferingsError();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
-    children: <Widget>[
-      Text(
-        context.l10n.paywallPlansFailed,
-        style: context.textTheme3.bodySmall!.copyWith(
-          color: context.sdTheme3.danger,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: <Widget>[
+        Text(
+          context.l10n.paywallPlansFailed,
+          style: context.textTheme.bodySmall!.copyWith(
+            color: context.palette.danger,
+          ),
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
-      ),
-      SizedBox(height: SdSpacingConstant.h8),
-      SdButtonV3(
-        variant: SdButtonVariantV3.outlined,
-        size: SdButtonSizeV3.small,
-        label: context.l10n.actionRetry,
-        onPressed: () => ref.invalidate(planOfferingsProvider),
-      ),
-    ],
-  );
+        SizedBox(height: SDSpacingConstant.h8),
+        SDButton(
+          label: context.l10n.actionRetry,
+          variant: SDButtonVariant.secondary,
+          size: SDButtonSize.small,
+          onPressed: () => ref.invalidate(planOfferingsProvider),
+        ),
+      ],
+    );
+  }
 }
 
 /// The store answered, and sells nothing here — a build without RevenueCat
@@ -63,11 +74,13 @@ class _PaywallOfferingsUnavailable extends StatelessWidget {
   const _PaywallOfferingsUnavailable();
 
   @override
-  Widget build(BuildContext context) => Text(
-    context.l10n.paywallUnavailable,
-    style: context.textTheme3.bodySmall!.copyWith(
-      color: context.sdTheme3.textSecondary,
-    ),
-    textAlign: TextAlign.center,
-  );
+  Widget build(BuildContext context) {
+    return Text(
+      context.l10n.paywallUnavailable,
+      style: context.textTheme.bodySmall!.copyWith(
+        color: context.palette.muted,
+      ),
+      textAlign: TextAlign.center,
+    );
+  }
 }

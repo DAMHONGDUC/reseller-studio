@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reseller Studio's palette. **The design system does not own this** — the package
-/// declares colour *slots* (`SdThemeV3`) and this app fills them in, which is
-/// why `packages/flutter-system-design-kit` never names a colour and why BaroEase can
+/// declares colour *slots* (`SDTheme`) and this app fills them in through
+/// `AppPalette`, which is why the kit never names a colour and why another app can
 /// render the same widgets in a completely different scheme.
 ///
 /// Two full palettes ship, light and dark, because the app is used in two
@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// tool that opens dark reads as an entertainment app.
 ///
 /// Nothing outside this file writes a `Color(0x…)`. A screen that needs a
-/// colour reads `context.sdTheme3` or `context.colorScheme3`.
+/// colour reads `context.palette`.
 final class AppColors {
   // --- Brand ---
 
@@ -26,15 +26,11 @@ final class AppColors {
   /// The tonal fill behind a secondary button.
   static const Color brandContainer = Color(0xFFE4E7FD);
   static const Color brandContainerDark = Color(0xFF262B4D);
-  static const Color onBrandContainer = Color(0xFF1B2470);
-  static const Color onBrandContainerDark = Color(0xFFD6DAFF);
 
   // --- Light surfaces ---
 
   static const Color background = Color(0xFFF5F6F8);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceModal = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFFFFFFF);
   static const Color surfaceSunken = Color(0xFFEDEFF3);
   static const Color border = Color(0xFFDDE1E8);
   static const Color divider = Color(0xFFEDEFF3);
@@ -43,11 +39,8 @@ final class AppColors {
 
   static const Color backgroundDark = Color(0xFF0E1116);
   static const Color surfaceDark = Color(0xFF171B22);
-  static const Color surfaceModalDark = Color(0xFF12161C);
   static const Color surfaceElevatedDark = Color(0xFF222731);
-  static const Color surfaceSunkenDark = Color(0xFF0A0D12);
   static const Color borderDark = Color(0xFF2A303B);
-  static const Color dividerDark = Color(0xFF20252E);
 
   // --- Text ---
 
@@ -69,7 +62,7 @@ final class AppColors {
   //
   // Kept apart from the status accents on purpose: a $0 profit is not a
   // failure and a refund is not an error, so tinting money with success/danger
-  // would say something the number does not. See SdThemeV3's class doc.
+  // would say something the number does not. See `AppPalette`.
 
   static const Color profit = Color(0xFF0F7A57);
   static const Color profitDark = Color(0xFF43C79A);
@@ -80,15 +73,16 @@ final class AppColors {
 
   static const Color success = Color(0xFF0F7A57);
   static const Color successDark = Color(0xFF43C79A);
+
+  /// The wash behind a success label.
+  static const Color successContainer = Color(0xFFE2F2EC);
+  static const Color successContainerDark = Color(0xFF14302A);
   static const Color warning = Color(0xFFA96A00);
   static const Color warningDark = Color(0xFFE8A33D);
   static const Color danger = Color(0xFFB8342A);
   static const Color dangerDark = Color(0xFFFF7A70);
   static const Color info = Color(0xFF2160C4);
   static const Color infoDark = Color(0xFF6DA4FF);
-
-  static const Color onDanger = Color(0xFFFFFFFF);
-  static const Color onDangerDark = Color(0xFF3A0906);
 
   // --- Charts ---
 
@@ -146,23 +140,9 @@ final class AppColors {
   static const Color tagGrey = Color(0xFF5B6472);
   static const Color tagGreyDark = Color(0xFFA3ACBB);
 
-  // --- Scrim and shadow ---
+  // --- Scrim ---
 
   static const Color barrier = Color(0x99000000);
-
-  /// What a raised surface casts in light mode.
-  ///
-  /// A desaturated navy at low alpha, not black. Pure black at low opacity
-  /// goes grey and makes a white card look dusty; tinting the shadow toward
-  /// the palette's own blue keeps it reading as depth.
-  static const Color shadow = Color(0x14101828);
-
-  /// Transparent — dark mode casts nothing.
-  ///
-  /// Not an oversight: a shadow works by darkening what is behind it, and on
-  /// a near-black page there is nothing to darken. Dark separates surfaces
-  /// with [borderDark] and the surface step instead. See `SdThemeV3.shadow`.
-  static const Color shadowDark = Color(0x00000000);
 
   // --- Gradients ---
   //

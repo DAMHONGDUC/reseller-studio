@@ -16,8 +16,8 @@ void main() {
         : const <FileSystemEntity>[];
 
     expect(makefile, contains('SCRIPT_TOOLS := packages/script-tools'));
-    expect(makefile, contains(r'include $(SCRIPT_TOOLS)/flutter/flutter.mk'));
-    expect(File('$scripts/flutter.mk').existsSync(), isTrue);
+    expect(makefile, contains(r'include $(SCRIPT_TOOLS)/common/commands.mk'));
+    expect(File('$scripts/commands.conf').existsSync(), isTrue);
     expect(File('melos.yaml').existsSync(), isFalse);
     expect(localScripts, isEmpty);
   });
@@ -30,7 +30,7 @@ void main() {
     final Map<String, String> after = <String, String>{
       'deploy_backend.sh': 'bash "\$FLUTTER_TOOLS_DIR/deploy_firebase.sh"',
       'release_ios.sh': 'bundle exec fastlane beta',
-      'release_android.sh': 'build_flutter_android apk',
+      'release_android.sh': 'build_flutter_android "\$',
     };
 
     expect(common, contains('bash "\$FLUTTER_TOOLS_DIR/prepare_env.sh"'));
@@ -44,7 +44,8 @@ void main() {
         reason: entry.key,
       );
       expect(
-        script.indexOf(entry.value),
+        // The last call: an earlier one may only check that it can run.
+        script.lastIndexOf(entry.value),
         greaterThan(script.indexOf(config)),
         reason: entry.key,
       );
@@ -77,9 +78,8 @@ void main() {
   });
 
   test('beta names an export plist only when it wrote one', () {
-    final String fastfile = File(
-      '$scripts/fastlane/Fastfile',
-    ).readAsStringSync();
+    final String fastfile = File('$scripts/fastlane/Fastfile')
+        .readAsStringSync();
 
     // An empty `--export-options-plist=` counts as given to build_ipa.sh, so
     // it drops its own `--export-method` and the export dies on a path of "".
@@ -93,9 +93,8 @@ void main() {
   });
 
   test('firebase deploy checks project access before it sends anything', () {
-    final String deploy = File(
-      '$scripts/deploy_firebase.sh',
-    ).readAsStringSync();
+    final String deploy = File('$scripts/deploy_firebase.sh')
+        .readAsStringSync();
     final int accessCheck = deploy.indexOf('projects:list --json');
     final int firstDeploy = deploy.indexOf(r'"$FIREBASE" deploy');
 
@@ -131,9 +130,8 @@ void main() {
   test('nothing reaches fastlane without a UTF-8 locale', () {
     final String makefile = File('Makefile').readAsStringSync();
     // Shared by every platform's scripts, so it lives in common/lib.
-    final String ruby = File(
-      'packages/script-tools/common/lib/ruby.sh',
-    ).readAsStringSync();
+    final String ruby = File('packages/script-tools/common/lib/ruby.sh')
+        .readAsStringSync();
     final String common = File('$scripts/lib/common.sh').readAsStringSync();
     final int guard = makefile.indexOf('LANG=en_US.UTF-8');
     final int lane = makefile.indexOf('bundle exec fastlane preflight');

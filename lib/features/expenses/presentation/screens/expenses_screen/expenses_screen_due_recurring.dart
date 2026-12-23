@@ -22,18 +22,15 @@ class _DueRecurring extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.expensesRecurringRecorded,
-      );
+      SDNotice(message: context.l10n.expensesRecurringRecorded).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -47,49 +44,47 @@ class _DueRecurring extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SizedBox(height: SdContentPaddingV3.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         AppSection.rows(
           title: context.l10n.expensesRecurringDue,
           subtitle: context.l10n.expensesRecurringDueNote,
           first: true,
-          children: due
-              .map(
-                (RecurringExpense series) => AppListRow(
-                  title: ExpenseCategoryLabel.of(series.latest.category),
-                  subtitle: <String>[
-                    context.l10n.expensesRecurringDueOn(
-                      DateTimeUtils.mediumDate(
-                        series.due,
-                        locale: context.localeTag,
-                      ),
-                    ),
-                    if (series.latest.vendor != null) series.latest.vendor!,
-                  ].join(' · '),
-                  icon: AppIconConstant.autorenew,
-                  showChevron: false,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        context.money(series.latest.amount),
-                        style: context.textTheme3.bodyMedium!.tabular3.copyWith(
-                          color: context.sdTheme3.textPrimary,
-                        ),
-                      ),
-                      SizedBox(width: SdSpacingConstant.w8),
-                      SdButtonV3(
-                        variant: SdButtonVariantV3.secondary,
-                        size: SdButtonSizeV3.small,
-                        label: context.l10n.expensesRecurringRecord,
-                        onPressed: isBusy
-                            ? null
-                            : () => _record(context, ref, series),
-                      ),
-                    ],
+          children: due.map((RecurringExpense series) {
+            return AppListRow(
+              title: ExpenseCategoryLabel.of(series.latest.category),
+              subtitle: <String>[
+                context.l10n.expensesRecurringDueOn(
+                  DateTimeUtils.mediumDate(
+                    series.due,
+                    locale: context.localeTag,
                   ),
                 ),
-              )
-              .toList(),
+                if (series.latest.vendor != null) series.latest.vendor!,
+              ].join(' · '),
+              icon: AppIconConstant.autorenew,
+              showChevron: false,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    context.money(series.latest.amount),
+                    style: context.textTheme.bodyMedium!.tabular.copyWith(
+                      color: context.palette.ink,
+                    ),
+                  ),
+                  SizedBox(width: SDSpacingConstant.w8),
+                  SDButton(
+                    label: context.l10n.expensesRecurringRecord,
+                    variant: SDButtonVariant.secondary,
+                    size: SDButtonSize.small,
+                    onPressed: isBusy
+                        ? null
+                        : () => _record(context, ref, series),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
       ],
     );

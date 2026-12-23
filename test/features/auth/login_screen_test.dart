@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/widgets/app_vendor_button.dart';
 import 'package:reseller_studio/features/auth/presentation/screens/login_screen/login_screen.dart';
-import 'package:system_design_v3/v3.dart';
 
 import '../../support/pump_app.dart';
 
@@ -35,11 +35,11 @@ void main() {
     await pumpScreen(tester, const LoginScreen());
 
     final Finder apple = find.widgetWithText(
-      SdVendorButtonV3,
+      AppVendorButton,
       'Continue with Apple',
     );
     final Finder google = find.widgetWithText(
-      SdVendorButtonV3,
+      AppVendorButton,
       'Continue with Google',
     );
 
@@ -61,7 +61,7 @@ void main() {
 
     expect(fontSize, greaterThan(0));
     expect(
-      SdVendorButtonV3.markSizeFor(fontSize),
+      AppVendorButton.markSizeFor(fontSize),
       greaterThan(fontSize),
       reason: 'a logo never fills its own box, so it is boxed larger',
     );

@@ -1,15 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../domain/entities/order.dart';
 import '../../../domain/services/payout_reconciliation.dart';
 import '../../../providers.dart';
@@ -36,39 +40,40 @@ class PayoutsScreen extends ConsumerWidget {
     final bool settledUp = awaiting == 0;
 
     if (rows.isEmpty) {
-      return SdScaffoldV3(
-        appBar: SdAppBarV3(title: context.l10n.payoutsTitle),
-        body: SdEmptyStateV3(
+      return SDScaffold(
+        header: AppHeader(title: context.l10n.payoutsTitle),
+        body: SDEmptyState(
           icon: AppIconConstant.accountBalance,
           title: context.l10n.payoutsNoSalesYet,
-          message: context.l10n.payoutsNoSalesYetNote,
+          kind: SDEmptyKind.page,
+          body: context.l10n.payoutsNoSalesYetNote,
         ),
       );
     }
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.payoutsTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.payoutsTitle),
       body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 // Said once at the top rather than repeated on every card: the
                 // useful fact is that nothing is outstanding anywhere.
                 if (settledUp) ...<Widget>[
-                  SdStatTileV3(
+                  SDStatTile(
                     label: context.l10n.payoutsNothingOutstanding,
                     value: context.l10n.payoutsNothingOutstandingNote,
                     icon: AppIconConstant.checkCircle,
-                    tone: SdStatToneV3.profit,
+                    tone: context.palette.profit,
                   ),
-                  SizedBox(height: SdContentPaddingV3.sectionGap),
+                  SizedBox(height: AppPadding.sectionGap),
                 ],
                 for (final MarketplacePayout row in rows)
                   _MarketplaceCard(row: row),
-                SizedBox(height: SdContentPaddingV3.bottomGap),
+                SizedBox(height: AppPadding.bottomGap),
               ],
             ),
           ),

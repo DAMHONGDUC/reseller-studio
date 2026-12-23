@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/inventory/domain/entities/item.dart';
 import '../../features/listings/domain/entities/listing.dart';
@@ -17,7 +17,10 @@ import '../error/failure_presenter.dart';
 import '../extensions/context_extensions.dart';
 import '../money/money.dart';
 import '../state/form_seed.dart';
+import '../theme/app_padding.dart';
+import '../theme/app_theme_context.dart';
 import '../utils/date_time_utils.dart';
+import 'app_sheet.dart';
 import 'money_field.dart';
 import 'option_picker_sheet.dart';
 import 'picker_field.dart';
@@ -71,10 +74,9 @@ class MarkSoldSheet extends ConsumerStatefulWidget {
   static Future<bool?> show(BuildContext context, List<Item> items) async {
     bool recorded = false;
 
-    final bool? result = await showSdBottomSheetV3<bool>(
-      context: context,
-      builder: (BuildContext context) =>
-          MarkSoldSheet(items: items, onRecorded: () => recorded = true),
+    final bool? result = await showSDSheet<bool>(
+      context,
+      sheet: MarkSoldSheet(items: items, onRecorded: () => recorded = true),
     );
 
     return recorded ? true : result;
@@ -197,7 +199,10 @@ class _MarkSoldSheetState extends ConsumerState<MarkSoldSheet>
     final Marketplace? marketplace = _marketplace ?? marketplaces.firstOrNull;
 
     if (price == null || marketplace == null) {
-      SdSnackBarUtilsV3.error(context, context.l10n.markSoldPriceRequired);
+      SDNotice(
+        message: context.l10n.markSoldPriceRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -232,10 +237,10 @@ class _MarkSoldSheetState extends ConsumerState<MarkSoldSheet>
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -245,9 +250,8 @@ class _MarkSoldSheetState extends ConsumerState<MarkSoldSheet>
         _recorded;
 
     if (recorded != null) {
-      return SdBottomSheetV3(
+      return AppSheet(
         title: context.l10n.itemStatusSold,
-        closeTooltip: context.l10n.commonClose,
         child: SaleRecordedView(
           salePrice: recorded.price,
           marketplaceName: recorded.marketplace,
@@ -291,149 +295,135 @@ class _MarkSoldSheetState extends ConsumerState<MarkSoldSheet>
     // had typed (`docs/rules/SCREENS.md`).
     if (isReady) seedOnce(() => _price.text = _priceFor(marketplace));
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: widget.items.length == 1
           ? context.l10n.markSoldTitle
           : context.l10n.markSoldBundleTitle(widget.items.length),
-      closeTooltip: context.l10n.commonClose,
-      // **It scrolls rather than grows** — a bundle carries a split line per
-      // item, and the column overflowed at three. `Flexible` keeps a one-item
-      // sale sized to its own rows instead of a fixed height of dead space.
-      child: Flexible(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              MoneyField(
-                label: context.l10n.markSoldPrice,
-                isRequired: true,
-                controller: _price,
-                currency: currency,
-                // Redraws what depends on the price as it is typed: a
-                // bundle's split, and the cut the payout box implies.
-                onChanged: (_) => setState(() {}),
-                textInputAction: TextInputAction.next,
-              ),
-              SizedBox(height: SdSpacingConstant.h16),
-              PickerField(
-                label: context.l10n.markSoldOn,
-                value: marketplace?.name,
-                onTap: () async {
-                  final Marketplace? picked =
-                      await OptionPickerSheet.show<Marketplace>(
-                        context,
-                        title: context.l10n.commonMarketplace,
-                        selected: marketplace,
-                        options: marketplaces
-                            .map(
-                              (Marketplace marketplace) =>
-                                  PickerOption<Marketplace>(
-                                    value: marketplace,
-                                    label: marketplace.name,
-                                  ),
-                            )
-                            .toList(),
-                      );
-
-                  if (picked == null) return;
-
-                  _selectMarketplace(picked);
-                },
-              ),
-              SizedBox(height: SdSpacingConstant.h16),
-              PickerField(
-                label: context.l10n.markSoldDate,
-                value: DateTimeUtils.mediumDate(
-                  _soldAt,
-                  locale: context.localeTag,
-                ),
-                onTap: () async {
-                  final DateTime? picked = await showDatePicker(
-                    context: context,
-                    initialDate: _soldAt,
-                    firstDate: DateTime(
-                      now.year - DatePickerConstant.recentEntryYearsBack,
-                    ),
-                    lastDate: now,
+      action: SDButton(
+        label: context.l10n.markSoldSubmit,
+        busy: isBusy,
+        onPressed: isBusy || marketplace == null ? null : _submit,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          MoneyField(
+            label: context.l10n.markSoldPrice,
+            isRequired: true,
+            controller: _price,
+            currency: currency,
+            // Redraws what depends on the price as it is typed: a
+            // bundle's split, and the cut the payout box implies.
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.next,
+          ),
+          SizedBox(height: SDSpacingConstant.h16),
+          PickerField(
+            label: context.l10n.markSoldOn,
+            value: marketplace?.name,
+            onTap: () async {
+              final Marketplace? picked =
+                  await OptionPickerSheet.show<Marketplace>(
+                    context,
+                    title: context.l10n.commonMarketplace,
+                    selected: marketplace,
+                    options: marketplaces
+                        .map(
+                          (Marketplace marketplace) =>
+                              PickerOption<Marketplace>(
+                                value: marketplace,
+                                label: marketplace.name,
+                              ),
+                        )
+                        .toList(),
                   );
 
-                  if (picked == null) return;
+              if (picked == null) return;
 
-                  setState(() => _soldAt = picked);
-
-                  // Says it once, at the moment it can still be corrected: a
-                  // sale dated before the item went up is what produced an
-                  // average "days to sell" below zero, and the seller is the
-                  // only one who knows which of the two dates is wrong.
-                  final DateTime? listed = widget.items
-                      .map((Item item) => item.listedAt)
-                      .nonNulls
-                      .firstOrNull;
-
-                  if (listed != null && picked.isBefore(listed)) {
-                    if (!context.mounted) return;
-
-                    SdSnackBarUtilsV3.info(
-                      context,
-                      context.l10n.markSoldBeforeListed,
-                    );
-                  }
-                },
-              ),
-              // How the one payment lands on each line. A bundle price is a
-              // judgement, so the seller sees the judgement rather than finding
-              // it later on three order lines.
-              if (widget.items.length > 1) ...<Widget>[
-                SizedBox(height: SdSpacingConstant.h8),
-                _BundleSplit(items: widget.items, total: _typedPrice(currency)),
-              ],
-              SizedBox(height: SdSpacingConstant.h16),
-              MoneyField(
-                label: context.l10n.markSoldPayout,
-                controller: _payout,
-                currency: currency,
-                helperText: context.l10n.markSoldPayoutHelp,
-                // The card under it says what this figure means the platform
-                // kept, so it has to move as the figure is typed.
-                onChanged: (_) => setState(() {}),
-                textInputAction: TextInputAction.next,
-              ),
-              // Only once there is something to say. An empty box is a sale
-              // whose fee nobody knows yet, not a fee of nothing.
-              if (_typedPrice(currency) != null &&
-                  Money.tryParse(_payout.text, currency) != null) ...<Widget>[
-                SizedBox(height: SdSpacingConstant.h8),
-                _ImpliedFee(
-                  price: _typedPrice(currency)!,
-                  payout: Money.tryParse(_payout.text, currency)!,
-                ),
-              ],
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
-                label: context.l10n.orderExternalId,
-                controller: _externalOrderId,
-                hint: context.l10n.orderExternalIdHint,
-                helperText: context.l10n.orderExternalIdHelp,
-                textInputAction: TextInputAction.next,
-              ),
-              SizedBox(height: SdSpacingConstant.h16),
-              SdTextFieldV3(
-                label: context.l10n.markSoldBuyer,
-                controller: _buyer,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-              ),
-              SizedBox(height: SdSpacingConstant.h24),
-              SdButtonV3(
-                variant: SdButtonVariantV3.primary,
-                label: context.l10n.markSoldSubmit,
-                expand: true,
-                busy: isBusy,
-                onPressed: isBusy || marketplace == null ? null : _submit,
-              ),
-            ],
+              _selectMarketplace(picked);
+            },
           ),
-        ),
+          SizedBox(height: SDSpacingConstant.h16),
+          PickerField(
+            label: context.l10n.markSoldDate,
+            value: DateTimeUtils.mediumDate(_soldAt, locale: context.localeTag),
+            onTap: () async {
+              final DateTime? picked = await showDatePicker(
+                context: context,
+                initialDate: _soldAt,
+                firstDate: DateTime(
+                  now.year - DatePickerConstant.recentEntryYearsBack,
+                ),
+                lastDate: now,
+              );
+
+              if (picked == null) return;
+
+              setState(() => _soldAt = picked);
+
+              // Says it once, at the moment it can still be corrected: a
+              // sale dated before the item went up is what produced an
+              // average "days to sell" below zero, and the seller is the
+              // only one who knows which of the two dates is wrong.
+              final DateTime? listed = widget.items
+                  .map((Item item) => item.listedAt)
+                  .nonNulls
+                  .firstOrNull;
+
+              if (listed != null && picked.isBefore(listed)) {
+                if (!context.mounted) return;
+
+                SDNotice(
+                  message: context.l10n.markSoldBeforeListed,
+                  kind: SDNoticeKind.info,
+                ).show(context);
+              }
+            },
+          ),
+          // How the one payment lands on each line. A bundle price is a
+          // judgement, so the seller sees the judgement rather than finding
+          // it later on three order lines.
+          if (widget.items.length > 1) ...<Widget>[
+            SizedBox(height: SDSpacingConstant.h8),
+            _BundleSplit(items: widget.items, total: _typedPrice(currency)),
+          ],
+          SizedBox(height: SDSpacingConstant.h16),
+          MoneyField(
+            label: context.l10n.markSoldPayout,
+            controller: _payout,
+            currency: currency,
+            helperText: context.l10n.markSoldPayoutHelp,
+            // The card under it says what this figure means the platform
+            // kept, so it has to move as the figure is typed.
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.next,
+          ),
+          // Only once there is something to say. An empty box is a sale
+          // whose fee nobody knows yet, not a fee of nothing.
+          if (_typedPrice(currency) != null &&
+              Money.tryParse(_payout.text, currency) != null) ...<Widget>[
+            SizedBox(height: SDSpacingConstant.h8),
+            _ImpliedFee(
+              price: _typedPrice(currency)!,
+              payout: Money.tryParse(_payout.text, currency)!,
+            ),
+          ],
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
+            label: context.l10n.orderExternalId,
+            controller: _externalOrderId,
+            hint: context.l10n.orderExternalIdHint,
+            helper: context.l10n.orderExternalIdHelp,
+            textInputAction: TextInputAction.next,
+          ),
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
+            label: context.l10n.markSoldBuyer,
+            controller: _buyer,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
       ),
     );
   }
@@ -474,27 +464,27 @@ class _BundleSplit extends StatelessWidget {
           byExpected
               ? context.l10n.markSoldSplitByExpected
               : context.l10n.markSoldSplitEvenly,
-          style: context.textTheme3.bodySmall!.faint3(context),
+          style: context.textTheme.bodySmall!.faint(context),
         ),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h6),
         for (int i = 0; i < items.length; i++)
           Padding(
-            padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
+            padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
             child: Row(
               children: <Widget>[
                 Expanded(
                   child: Text(
                     items[i].title,
-                    style: context.textTheme3.bodySmall!.muted3(context),
+                    style: context.textTheme.bodySmall!.muted(context),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                SizedBox(width: SdSpacingConstant.w8),
+                SizedBox(width: SDSpacingConstant.w8),
                 Text(
                   context.money(shares[i]),
-                  style: context.textTheme3.bodySmall!.tabular3.copyWith(
-                    color: context.sdTheme3.textSecondary,
+                  style: context.textTheme.bodySmall!.tabular.copyWith(
+                    color: context.palette.muted,
                   ),
                 ),
               ],
@@ -518,24 +508,27 @@ class _ImpliedFee extends StatelessWidget {
   final Money payout;
 
   @override
-  Widget build(BuildContext context) => SdCardV3(
-    layer: SdCardLayerV3.sunken,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Text(
-          context.l10n.markSoldImpliedFee,
-          style: context.textTheme3.bodyMedium!.copyWith(
-            color: context.sdTheme3.textSecondary,
+  Widget build(BuildContext context) {
+    return SDCard(
+      color: context.palette.segment,
+      padding: AppPadding.card,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            context.l10n.markSoldImpliedFee,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.muted,
+            ),
           ),
-        ),
-        Text(
-          context.money(price - payout),
-          style: context.textTheme3.titleSmall!.bold3.tabular3.copyWith(
-            color: context.sdTheme3.textPrimary,
+          Text(
+            context.money(price - payout),
+            style: context.textTheme.titleSmall!.semiBold.tabular.copyWith(
+              color: context.palette.ink,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

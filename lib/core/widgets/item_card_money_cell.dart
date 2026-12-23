@@ -48,11 +48,11 @@ class _MoneyCell extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: context.textTheme3.bodySmall!.faint3(context),
+          style: context.textTheme.bodySmall!.faint(context),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        SizedBox(height: SdSpacingConstant.h2),
+        SizedBox(height: SDSpacingConstant.h2),
         content,
       ],
     );

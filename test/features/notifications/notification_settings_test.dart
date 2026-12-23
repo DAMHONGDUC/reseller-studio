@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/features/notifications/domain/entities/notification_preferences.dart';
 import 'package:reseller_studio/features/notifications/domain/enums/notification_type.dart';
 import 'package:reseller_studio/features/notifications/presentation/screens/notification_settings_screen/notification_settings_screen.dart';

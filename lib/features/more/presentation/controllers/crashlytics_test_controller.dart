@@ -17,7 +17,7 @@ class CrashlyticsTestController extends Notifier<bool> {
   Future<bool> send() async {
     final FirebaseCrashReporter? reporter = FirebaseCrashReporter.attached;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.crashReporting,
       'Send test report',
       <String, bool>{'attached': reporter != null},
@@ -30,11 +30,11 @@ class CrashlyticsTestController extends Notifier<bool> {
     try {
       await reporter.sendTestReport();
 
-      SdLogger.info(LogTagConstant.crashReporting, 'Test report sent');
+      SDLogger.info(LogTagConstant.crashReporting, 'Test report sent');
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.crashReporting,
         'Test report failed',
         error: error,

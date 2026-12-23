@@ -21,15 +21,15 @@ final class _DevRowActions {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(context, done(result));
+      SDNotice(message: done(result)).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 }
@@ -48,7 +48,7 @@ class _SeedDataRow extends ConsumerWidget {
       icon: AppIconConstant.database,
       label: 'Seed demo data',
       value: hasWorkspace ? null : 'Needs a workspace',
-      trailing: running ? const SdLoadingV3() : null,
+      trailing: running ? const SDLoading() : null,
       showChevron: false,
       onTap: hasWorkspace && !running
           ? () => _DevRowActions.run(
@@ -74,7 +74,7 @@ class _CrashlyticsTestRow extends ConsumerWidget {
     return _MoreRowTile(
       icon: AppIconConstant.bugReport,
       label: 'Test Crashlytics',
-      trailing: running ? const SdLoadingV3() : null,
+      trailing: running ? const SDLoading() : null,
       showChevron: false,
       onTap: running
           ? null
@@ -103,8 +103,8 @@ class _DeleteAllDataRow extends ConsumerWidget {
       icon: AppIconConstant.deleteForever,
       label: 'Delete all data',
       value: hasWorkspace ? null : 'Needs a workspace',
-      color: context.sdTheme3.danger,
-      trailing: running ? const SdLoadingV3() : null,
+      color: context.palette.danger,
+      trailing: running ? const SDLoading() : null,
       showChevron: false,
       onTap: hasWorkspace && !running
           ? () => _DevRowActions.run(

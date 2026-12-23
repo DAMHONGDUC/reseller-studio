@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart'
     as mock_providers;
 import 'package:reseller_studio/features/marketplaces/domain/entities/marketplace.dart'
@@ -15,6 +15,7 @@ import 'package:reseller_studio/features/marketplaces/presentation/screens/marke
 import 'package:reseller_studio/features/marketplaces/providers.dart';
 
 import '../../support/add_button_finder.dart';
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -55,7 +56,7 @@ void main() {
 
       expect(find.text('Edit marketplace'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'eBay'), findsOneWidget);
-      expect(find.byTooltip('Delete'), findsOneWidget);
+      expect(ButtonFinder.round('Delete'), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
       expect(find.byType(Switch), findsNothing);
     });
@@ -114,7 +115,7 @@ void main() {
     testWidgets('add mode has no delete action', (WidgetTester tester) async {
       await pumpScreen(tester, const MarketplaceDetailScreen());
 
-      expect(find.byTooltip('Delete'), findsNothing);
+      expect(ButtonFinder.round('Delete'), findsNothing);
       expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
     });
 

@@ -84,13 +84,13 @@ class _FieldsForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget gap = SizedBox(height: SdContentPaddingV3.listItemGap);
+    final Widget gap = SizedBox(height: AppPadding.listItemGap);
     const TextInputType wholeNumber = TextInputType.number;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductTitleLabel,
           controller: fields.title,
           isRequired: true,
@@ -98,11 +98,11 @@ class _FieldsForm extends StatelessWidget {
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: SdButtonV3(
-            variant: SdButtonVariantV3.text,
+          child: SDButton(
             label: context.l10n.supplierProductCleanTitle,
             icon: AppIconConstant.bolt,
-            size: SdButtonSizeV3.small,
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
             onPressed: fields.title.text.trim().isEmpty ? null : _cleanTitle,
           ),
         ),
@@ -127,30 +127,30 @@ class _FieldsForm extends StatelessWidget {
           onChanged: (String _) => onChanged(),
         ),
         gap,
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductShippingDaysLabel,
           controller: fields.shippingDays,
           keyboardType: wholeNumber,
         ),
         gap,
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductStockLabel,
           controller: fields.stock,
           keyboardType: wholeNumber,
         ),
         gap,
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductUrlLabel,
           controller: fields.url,
           keyboardType: TextInputType.url,
         ),
         gap,
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductIdLabel,
           controller: fields.productId,
         ),
         gap,
-        SdTextFieldV3(
+        SDTextField(
           label: context.l10n.supplierProductVariantLabel,
           controller: fields.variantId,
         ),

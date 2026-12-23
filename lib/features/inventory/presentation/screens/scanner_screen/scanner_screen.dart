@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/log_tag_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/barcode_camera_view.dart';
 
 /// Scan a barcode and land on whatever it names (plan §7).
@@ -32,7 +33,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   /// Pushed rather than replacing this screen, so back is "scan the next one"
   /// — the camera pauses underneath and picks up again on return.
   Future<void> _onCode(String code) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.scanner,
       'Open scan result',
       <String, Object>{'length': code.length},
@@ -47,12 +48,14 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => SdScaffoldV3(
-    appBar: SdAppBarV3(title: context.l10n.scannerTitle),
-    body: BarcodeCameraView(
-      key: _camera,
-      hint: context.l10n.scannerHint,
-      onCode: _onCode,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.scannerTitle),
+      body: BarcodeCameraView(
+        key: _camera,
+        hint: context.l10n.scannerHint,
+        onCode: _onCode,
+      ),
+    );
+  }
 }

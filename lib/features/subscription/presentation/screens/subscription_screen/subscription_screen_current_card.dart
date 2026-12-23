@@ -17,7 +17,8 @@ class _CurrentPlanCard extends StatelessWidget {
     final SubscriptionStatus? current = status;
     final String? note = current == null ? null : _note(context, current);
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -26,34 +27,32 @@ class _CurrentPlanCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   SubscriptionLabels.name(plan),
-                  style: context.textTheme3.headlineSmall!.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.headlineSmall!.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
               ),
-              SdBadgeV3(
+              SDStatusPill(
                 label: plan.isPaid ? 'Active' : 'Current',
-                tone: plan.isPaid
-                    ? SdBadgeToneV3.success
-                    : SdBadgeToneV3.neutral,
+                kind: plan.isPaid ? SDStatusKind.success : SDStatusKind.neutral,
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             SubscriptionLabels.tagline(plan),
-            style: context.textTheme3.bodyMedium!.copyWith(
-              color: context.sdTheme3.textSecondary,
+            style: context.textTheme.bodyMedium!.copyWith(
+              color: context.palette.muted,
             ),
           ),
           if (note != null) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             Text(
               note,
-              style: context.textTheme3.bodySmall!.copyWith(
+              style: context.textTheme.bodySmall!.copyWith(
                 color: current!.isInGracePeriod
-                    ? context.sdTheme3.warning
-                    : context.sdTheme3.textSecondary,
+                    ? context.palette.warning
+                    : context.palette.muted,
               ),
             ),
           ],

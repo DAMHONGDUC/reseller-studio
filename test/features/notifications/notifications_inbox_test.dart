@@ -8,6 +8,7 @@ import 'package:reseller_studio/features/notifications/domain/enums/notification
 import 'package:reseller_studio/features/notifications/presentation/screens/notifications_screen/notifications_screen.dart';
 import 'package:reseller_studio/features/notifications/providers.dart';
 
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 /// The inbox renders its own words.
@@ -96,7 +97,7 @@ void main() {
       ]),
     );
 
-    expect(find.byTooltip('Mark all read'), findsOneWidget);
+    expect(ButtonFinder.round('Mark all read'), findsOneWidget);
   });
 
   testWidgets('and not once everything is read', (WidgetTester tester) async {
@@ -113,6 +114,6 @@ void main() {
       ]),
     );
 
-    expect(find.byTooltip('Mark all read'), findsNothing);
+    expect(ButtonFinder.round('Mark all read'), findsNothing);
   });
 }

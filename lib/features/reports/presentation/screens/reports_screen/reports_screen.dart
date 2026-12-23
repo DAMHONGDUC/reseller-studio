@@ -1,15 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_section.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/app_stat_tile_row.dart';
 import '../../../../analytics/domain/entities/analytics_summary.dart';
 import '../../../../analytics/providers.dart';
@@ -56,10 +60,10 @@ class ReportsScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -72,15 +76,15 @@ class ReportsScreen extends ConsumerWidget {
     // the figures is free, taking them out of the app is the capability.
     final Widget? locked = ref.watch(hasFeatureProvider(PlanFeature.export))
         ? null
-        : const SdIconV3(AppIconConstant.lock);
+        : const SDIcon(AppIconConstant.lock);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.moreReports),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.moreReports),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
-          SdSectionHeaderV3(
+          SizedBox(height: AppPadding.topGap),
+          AppSectionHeader(
             title: context.l10n.reportsEverythingToDate,
             subtitle: context.l10n.reportsAsOf(
               DateTimeUtils.mediumDate(now, locale: context.localeTag),
@@ -88,33 +92,33 @@ class ReportsScreen extends ConsumerWidget {
             first: true,
           ),
           AppStatTileRow(
-            left: SdStatTileV3(
+            left: SDStatTile(
               label: context.l10n.commonRevenue,
               value: context.money(summary.revenue, compact: true),
               icon: AppIconConstant.trendingUp,
             ),
-            right: SdStatTileV3(
+            right: SDStatTile(
               label: context.l10n.commonNetProfit,
               value: context.money(summary.netProfit, compact: true),
-              tone: _profitTone(summary.netProfit),
+              tone: _profitTone(context, summary.netProfit),
               caption: summary.isProfitComplete ? null : 'Some costs missing',
               icon: AppIconConstant.savings,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           AppStatTileRow(
-            left: SdStatTileV3(
+            left: SDStatTile(
               label: context.l10n.commonOrders,
               value: '${summary.orderCount}',
               icon: AppIconConstant.receiptLong,
             ),
-            right: SdStatTileV3(
+            right: SDStatTile(
               label: context.l10n.analyticsInventoryValue,
               value: context.money(summary.inventoryValue, compact: true),
               icon: AppIconConstant.inventory,
             ),
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           AppSection.rows(
             title: context.l10n.reportsExport,
             subtitle: context.l10n.reportsCsvReadyForASpreadsheetOr,
@@ -167,10 +171,10 @@ class ReportsScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.reportsAmountsExportAsPlainNumbersSo,
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),
@@ -178,9 +182,9 @@ class ReportsScreen extends ConsumerWidget {
   }
 
   /// An em dash is not a figure, so it is never tinted as good or bad news.
-  static SdStatToneV3 _profitTone(Money? profit) {
-    if (profit == null) return SdStatToneV3.neutral;
+  static Color? _profitTone(BuildContext context, Money? profit) {
+    if (profit == null) return null;
 
-    return profit.isNegative ? SdStatToneV3.loss : SdStatToneV3.profit;
+    return profit.isNegative ? context.palette.loss : context.palette.profit;
   }
 }

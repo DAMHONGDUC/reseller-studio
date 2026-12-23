@@ -9,7 +9,7 @@ import 'package:reseller_studio/features/orders/presentation/widgets/order_filte
 import 'package:reseller_studio/features/orders/providers.dart';
 import 'package:reseller_studio/features/subscription/domain/services/plan_gate.dart';
 import 'package:reseller_studio/features/subscription/providers.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/add_button_finder.dart';
 import '../../support/filter_sheet_finder.dart';
@@ -70,7 +70,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(OrderFilterSheet),
-        matching: find.text('Shipped'),
+        matching: FilterSheetFinder.option('Shipped'),
       ),
     );
     await tester.pumpAndSettle();
@@ -93,7 +93,7 @@ void main() {
       ],
     );
 
-    await tester.tap(find.widgetWithText(SdButtonV3, 'Record a sale'));
+    await tester.tap(find.widgetWithText(SDButton, 'Record a sale'));
     await tester.pumpAndSettle();
 
     expect(find.text('Upgrade to continue'), findsOneWidget);

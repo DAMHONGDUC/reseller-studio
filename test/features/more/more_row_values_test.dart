@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/widgets/app_row_chevron.dart';
 import 'package:reseller_studio/features/auth/providers.dart';
 import 'package:reseller_studio/features/more/presentation/screens/more_screen/more_screen.dart';
@@ -49,10 +49,9 @@ void main() {
         ],
       );
 
-      final Finder row = find.ancestor(
-        of: find.text('Signed in'),
-        matching: find.byType(InkWell),
-      );
+      final Finder row = find
+          .ancestor(of: find.text('Signed in'), matching: find.byType(InkWell))
+          .first;
 
       await tester.scrollUntilVisible(
         find.text('Signed in'),

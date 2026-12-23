@@ -1,14 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../inventory/domain/entities/item.dart';
 import '../../../domain/entities/purchase.dart';
@@ -35,12 +39,13 @@ class PurchaseDetailScreen extends ConsumerWidget {
         .firstOrNull;
 
     if (purchase == null) {
-      return SdScaffoldV3(
-        appBar: SdAppBarV3(title: context.l10n.workflowPurchase),
-        body: SdEmptyStateV3(
+      return SDScaffold(
+        header: AppHeader(title: context.l10n.workflowPurchase),
+        body: SDEmptyState(
           icon: AppIconConstant.searchOff,
           title: context.l10n.sourcingPurchaseNotFound,
-          message: context.l10n.commonMayHaveBeenDeleted,
+          kind: SDEmptyKind.page,
+          body: context.l10n.commonMayHaveBeenDeleted,
         ),
       );
     }
@@ -52,8 +57,8 @@ class PurchaseDetailScreen extends ConsumerWidget {
         .map((Item item) => item.purchasePrice)
         .totalOfKnown();
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: DateTimeUtils.mediumDate(
           purchase.purchaseDate,
           locale: context.localeTag,
@@ -61,21 +66,21 @@ class PurchaseDetailScreen extends ConsumerWidget {
         subtitle: ref.watch(sourceNamesProvider)[purchase.sourceId],
       ),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Row(
             children: <Widget>[
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.sourcingReceiptTotal,
                   value: context.money(purchase.totalCost),
                   icon: AppIconConstant.receipt,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.sourcingApportioned,
                   value: context.money(apportioned),
                   caption: '${items.length} items',
@@ -85,47 +90,48 @@ class PurchaseDetailScreen extends ConsumerWidget {
             ],
           ),
           if (purchase.totalCost != null && apportioned != null) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             _ApportionmentNote(gap: purchase.totalCost! - apportioned),
           ],
           if (purchase.totalCost != null && items.isNotEmpty) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             _ApportionButton(total: purchase.totalCost!, items: items),
           ],
           if (purchase.notes != null) ...<Widget>[
-            SizedBox(height: SdContentPaddingV3.sectionGap),
-            SdCardV3(
+            SizedBox(height: AppPadding.sectionGap),
+            SDCard(
+              padding: AppPadding.card,
               child: Text(
                 purchase.notes!,
-                style: context.textTheme3.bodyMedium!.muted3(context),
+                style: context.textTheme.bodyMedium!.muted(context),
               ),
             ),
           ],
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           Text(
             context.l10n.commonItems,
-            style: context.textTheme3.titleSmall!.semiBold3.copyWith(
-              color: context.sdTheme3.textPrimary,
+            style: context.textTheme.titleSmall!.semiBold.copyWith(
+              color: context.palette.ink,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           if (items.isEmpty)
-            SdCardV3(
+            SDCard(
+              padding: AppPadding.card,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
                     context.l10n.sourcingNothingIsLinkedToThisPurchase,
-                    style: context.textTheme3.bodyMedium!.muted3(context),
+                    style: context.textTheme.bodyMedium!.muted(context),
                   ),
-                  SizedBox(height: SdSpacingConstant.h12),
+                  SizedBox(height: SDSpacingConstant.h12),
                   // The way in, at the moment the seller is looking at the
                   // receipt: the intake flow is what files items under it, and
                   // it was reachable only from a sixteen-row list on Home.
-                  SdButtonV3(
-                    variant: SdButtonVariantV3.secondary,
+                  SDButton(
                     label: context.l10n.sourcingTakeItemsIn,
-                    expand: true,
+                    variant: SDButtonVariant.secondary,
                     onPressed: () => context.push(AppRoutes.intake),
                   ),
                 ],
@@ -133,16 +139,14 @@ class PurchaseDetailScreen extends ConsumerWidget {
             )
           else
             AppListCard(
-              children: items
-                  .map(
-                    (Item item) => AppListRow(
-                      title: item.title,
-                      subtitle: item.status.name,
-                      trailingText: context.money(item.purchasePrice),
-                      onTap: () => context.push(AppRoutes.item(item.id)),
-                    ),
-                  )
-                  .toList(),
+              children: items.map((Item item) {
+                return AppListRow(
+                  title: item.title,
+                  subtitle: item.status.name,
+                  trailingText: context.money(item.purchasePrice),
+                  onTap: () => context.push(AppRoutes.item(item.id)),
+                );
+              }).toList(),
             ),
         ],
       ),
@@ -173,22 +177,19 @@ class _ApportionButton extends ConsumerWidget {
     if (costed > 0) {
       bool confirmed = false;
 
-      await showSdDialogV3(
+      await AppDialog.show(
         context,
-        SdDialogV3(
+        AppDialog(
           title: context.l10n.sourcingApportionConfirmTitle,
           message: context.l10n.sourcingApportionConfirmBody(costed),
           icon: AppIconConstant.function,
-          actions: <SdDialogActionV3>[
-            SdDialogActionV3(
+          actions: <AppDialogAction>[
+            AppDialogAction(
               label: context.l10n.sourcingApportionAction,
               isPrimary: true,
               onPressed: () => confirmed = true,
             ),
-            SdDialogActionV3(
-              label: context.l10n.actionCancel,
-              onPressed: () {},
-            ),
+            AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
           ],
         ),
       );
@@ -203,18 +204,16 @@ class _ApportionButton extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.success(
-        context,
-        context.l10n.sourcingApportionDone(items.length),
-      );
+      SDNotice(message: context.l10n.sourcingApportionDone(items.length))
+          .show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -225,17 +224,16 @@ class _ApportionButton extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdButtonV3(
-          variant: SdButtonVariantV3.secondary,
+        SDButton(
           label: context.l10n.sourcingApportionAction,
           busy: isBusy,
-          expand: true,
+          variant: SDButtonVariant.secondary,
           onPressed: isBusy ? null : () => _apportion(context, ref),
         ),
-        SizedBox(height: SdSpacingConstant.h6),
+        SizedBox(height: SDSpacingConstant.h6),
         Text(
           context.l10n.sourcingApportionHelp,
-          style: context.textTheme3.bodySmall!.faint3(context),
+          style: context.textTheme.bodySmall!.faint(context),
         ),
       ],
     );
@@ -253,11 +251,12 @@ class _ApportionmentNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (gap.isZero) {
-      return SdCardV3(
+      return SDCard(
+        padding: AppPadding.card,
         child: Text(
           context.l10n.sourcingEveryPennyOfThisReceiptIs,
-          style: context.textTheme3.bodySmall!.copyWith(
-            color: context.sdTheme3.success,
+          style: context.textTheme.bodySmall!.copyWith(
+            color: context.palette.success,
           ),
         ),
       );
@@ -265,13 +264,14 @@ class _ApportionmentNote extends StatelessWidget {
 
     final bool isUnder = gap.isPositive;
 
-    return SdCardV3(
+    return SDCard(
+      padding: AppPadding.card,
       child: Text(
         isUnder
             ? context.l10n.sourcingReceiptUnassigned(context.money(gap))
             : context.l10n.sourcingReceiptOverAssigned(context.money(-gap)),
-        style: context.textTheme3.bodySmall!.copyWith(
-          color: context.sdTheme3.warning,
+        style: context.textTheme.bodySmall!.copyWith(
+          color: context.palette.warning,
         ),
       ),
     );

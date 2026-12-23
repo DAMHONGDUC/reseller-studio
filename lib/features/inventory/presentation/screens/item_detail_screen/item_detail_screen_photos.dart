@@ -10,7 +10,7 @@ class _Photos extends StatelessWidget {
 
   final List<String> urls;
 
-  static double get size => SdSpacingConstant.r64 * 2;
+  static double get size => SDSpacingConstant.r64 * 2;
 
   @override
   Widget build(BuildContext context) {
@@ -21,10 +21,12 @@ class _Photos extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: urls.length,
-        separatorBuilder: (BuildContext context, int index) =>
-            SizedBox(width: SdSpacingConstant.w8),
-        itemBuilder: (BuildContext context, int index) =>
-            AppPhoto(url: urls[index], size: size),
+        separatorBuilder: (BuildContext context, int index) {
+          return SizedBox(width: SDSpacingConstant.w8);
+        },
+        itemBuilder: (BuildContext context, int index) {
+          return AppPhoto(url: urls[index], size: size);
+        },
       ),
     );
   }

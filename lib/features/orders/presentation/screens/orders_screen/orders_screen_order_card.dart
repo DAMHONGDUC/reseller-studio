@@ -17,11 +17,10 @@ class _OrderCard extends ConsumerWidget {
     final Money? profit = order.profit().netProfit;
     final Set<OrderStage>? reached = OrderProgress.reached(order);
 
-    return SdCardV3(
+    return SDCard(
       onTap: onTap,
-      // A tinted edge, and a "Late" badge saying the same thing — colour is
-      // never the only signal.
-      borderColor: isOverdue ? context.sdTheme3.danger : null,
+      padding: AppPadding.card,
+      outline: isOverdue ? context.palette.danger : null,
       // The chevron ends the title row rather than taking a column, so the
       // lines below span the card and both side insets match.
       child: Column(
@@ -34,51 +33,48 @@ class _OrderCard extends ConsumerWidget {
                   order.lines.isEmpty
                       ? context.l10n.orderFallbackTitle(order.id)
                       : order.lines.first.title,
-                  style: context.textTheme3.bodyLarge!.semiBold3.copyWith(
-                    color: context.sdTheme3.textPrimary,
+                  style: context.textTheme.bodyLarge!.semiBold.copyWith(
+                    color: context.palette.ink,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Text(
                 context.money(order.salePrice),
-                style: context.textTheme3.bodyLarge!.semiBold3.tabular3
-                    .copyWith(color: context.sdTheme3.textPrimary),
+                style: context.textTheme.bodyLarge!.semiBold.tabular.copyWith(
+                  color: context.palette.ink,
+                ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               const AppRowChevron(),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Wrap(
-            spacing: SdSpacingConstant.w6,
-            runSpacing: SdSpacingConstant.h4,
+            spacing: SDSpacingConstant.w6,
+            runSpacing: SDSpacingConstant.h4,
             children: <Widget>[
               // Compact, the same presentation the Inventory row uses:
               // read-only card metadata sitting beside a title and a
               // price cannot spend a picker's padding.
-              SdBadgeV3(
+              SDStatusPill(
                 label: OrderStatusLabel.of(context, order.status),
-                tone: _statusTone(order.status),
-                size: SdBadgeSizeV3.compact,
+                kind: _statusTone(order.status),
               ),
               AppMarketplaceTag(
                 marketplaceId: order.marketplaceId,
                 name: order.marketplaceName,
-                size: SdBadgeSizeV3.compact,
               ),
               if (isOverdue)
-                SdBadgeV3(
+                SDStatusPill(
                   label: context.l10n.orderLate,
-                  tone: SdBadgeToneV3.danger,
-                  icon: AppIconConstant.priorityHigh,
-                  size: SdBadgeSizeV3.compact,
+                  kind: SDStatusKind.danger,
                 ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Row(
             children: <Widget>[
               // Expanded, not a bare Text with a Spacer: the buyer name
@@ -87,33 +83,32 @@ class _OrderCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   order.buyerName ?? '—',
-                  style: context.textTheme3.bodySmall!.muted3(context),
+                  style: context.textTheme.bodySmall!.muted(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Text(
                 '${context.l10n.orderProfitPrefix} ',
-                style: context.textTheme3.bodySmall!.faint3(context),
+                style: context.textTheme.bodySmall!.faint(context),
               ),
               // `—` until the payout is in: nothing is approximated
               // any more (hard rule 3).
               Text(
                 context.money(profit),
-                style: context.textTheme3.bodySmall!.semiBold3.tabular3
-                    .copyWith(
-                      color: profit == null
-                          ? context.sdTheme3.textTertiary
-                          : profit.isNegative
-                          ? context.sdTheme3.loss
-                          : context.sdTheme3.profit,
-                    ),
+                style: context.textTheme.bodySmall!.semiBold.tabular.copyWith(
+                  color: profit == null
+                      ? context.palette.faint
+                      : profit.isNegative
+                      ? context.palette.loss
+                      : context.palette.profit,
+                ),
               ),
             ],
           ),
           if (reached != null) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             _OrderProgressTrack(
               reached: reached,
               next: OrderProgress.next(order),
@@ -123,16 +118,16 @@ class _OrderCard extends ConsumerWidget {
           // The one move the list can make without opening the order,
           // and the same sheet the detail's pinned button opens.
           if (order.status == OrderStatus.toShip) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: SdButtonV3(
-                variant: isOverdue
-                    ? SdButtonVariantV3.primary
-                    : SdButtonVariantV3.secondary,
-                size: SdButtonSizeV3.small,
+              child: SDButton(
                 icon: AppIconConstant.localShipping,
                 label: context.l10n.orderShipIt,
+                variant: isOverdue
+                    ? SDButtonVariant.primary
+                    : SDButtonVariant.secondary,
+                size: SDButtonSize.small,
                 onPressed: () => ShipOrderSheet.show(context, order),
               ),
             ),
@@ -142,14 +137,14 @@ class _OrderCard extends ConsumerWidget {
     );
   }
 
-  static SdBadgeToneV3 _statusTone(OrderStatus status) => switch (status) {
-    OrderStatus.awaitingPayment => SdBadgeToneV3.warning,
-    OrderStatus.toShip => SdBadgeToneV3.warning,
-    OrderStatus.shipped => SdBadgeToneV3.info,
-    OrderStatus.delivered => SdBadgeToneV3.success,
-    OrderStatus.returnRequested => SdBadgeToneV3.danger,
-    OrderStatus.returned => SdBadgeToneV3.neutral,
-    OrderStatus.refunded => SdBadgeToneV3.neutral,
-    OrderStatus.cancelled => SdBadgeToneV3.neutral,
+  static SDStatusKind _statusTone(OrderStatus status) => switch (status) {
+    OrderStatus.awaitingPayment => SDStatusKind.warning,
+    OrderStatus.toShip => SDStatusKind.warning,
+    OrderStatus.shipped => SDStatusKind.info,
+    OrderStatus.delivered => SDStatusKind.success,
+    OrderStatus.returnRequested => SDStatusKind.danger,
+    OrderStatus.returned => SDStatusKind.neutral,
+    OrderStatus.refunded => SDStatusKind.neutral,
+    OrderStatus.cancelled => SDStatusKind.neutral,
   };
 }

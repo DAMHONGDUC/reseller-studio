@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/money_field.dart';
 import '../../../../inventory/domain/entities/item.dart';
@@ -96,15 +99,15 @@ class _CrossListScreenState extends ConsumerState<CrossListScreen> {
       if (count == 0 || !mounted) return;
 
       Navigator.of(context).pop();
-      SdSnackBarUtilsV3.success(context, context.l10n.crossListDone(count));
+      SDNotice(message: context.l10n.crossListDone(count)).show(context);
     } catch (error) {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -114,12 +117,13 @@ class _CrossListScreenState extends ConsumerState<CrossListScreen> {
     final String currency = ref.watch(workspaceCurrencyProvider);
 
     if (item == null) {
-      return SdScaffoldV3(
-        appBar: SdAppBarV3(title: context.l10n.crossListTitle),
-        body: SdEmptyStateV3(
+      return SDScaffold(
+        header: AppHeader(title: context.l10n.crossListTitle),
+        body: SDEmptyState(
           icon: AppIconConstant.searchOff,
           title: context.l10n.itemNotFound,
-          message: context.l10n.commonMayHaveBeenDeleted,
+          kind: SDEmptyKind.page,
+          body: context.l10n.commonMayHaveBeenDeleted,
         ),
       );
     }
@@ -130,8 +134,8 @@ class _CrossListScreenState extends ConsumerState<CrossListScreen> {
 
     _seed(live);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.crossListTitle,
         subtitle: item.title,
       ),
@@ -140,11 +144,9 @@ class _CrossListScreenState extends ConsumerState<CrossListScreen> {
           Expanded(
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 _Marketplaces(itemId: item.id, currency: currency),
               ],
             ),

@@ -1475,7 +1475,7 @@
   "homeGuestBannerTitle": "Chỉ có trên điện thoại này",
   "homeGuestBannerSubtitle": "Xóa ứng dụng là mất hết. Đăng nhập để giữ an toàn.",
   "syncCheckingTitle": "Đang kiểm tra đồng bộ…",
-  "syncCheckingSubtitle": "Đang đối chiếu thiết bị này với tài khoản của bạn.",
+  "syncCheckingSubtitle": "Đang đối chiếu với tài khoản của bạn.",
   "syncSyncingTitle": "Đang đồng bộ thay đổi…",
   "syncSyncingSubtitle": "Đang chờ máy chủ.",
   "syncSyncedTitle": "Mọi thay đổi đã được đồng bộ",

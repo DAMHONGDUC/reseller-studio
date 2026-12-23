@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_marketplace_tag.dart';
 import '../../../domain/entities/analytics_summary.dart';
 import '../../../providers.dart';
@@ -28,18 +31,19 @@ class AnalyticsMarketplaceScreen extends ConsumerWidget {
       marketplacePerformanceProvider,
     );
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.analyticsByMarketplace),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.analyticsByMarketplace),
       body: rows.isEmpty
-          ? SdEmptyStateV3(
+          ? SDEmptyState(
               icon: AppIconConstant.hub,
               title: context.l10n.analyticsNothingHasSoldYet,
-              message: context.l10n.analyticsRecordASaleAndThisRanks,
+              kind: SDEmptyKind.page,
+              body: context.l10n.analyticsRecordASaleAndThisRanks,
             )
           : ListView(
-              padding: SdContentPaddingV3.screen(context),
+              padding: AppPadding.screen(context),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
+                SizedBox(height: AppPadding.topGap),
                 for (final MarketplacePerformance row in rows) ...<Widget>[
                   MetricCard(
                     title: row.marketplaceName,
@@ -58,8 +62,8 @@ class AnalyticsMarketplaceScreen extends ConsumerWidget {
                         valueColor: row.profit == null
                             ? null
                             : row.profit!.isNegative
-                            ? context.sdTheme3.loss
-                            : context.sdTheme3.profit,
+                            ? context.palette.loss
+                            : context.palette.profit,
                       ),
                       MetricRow(
                         label: context.l10n.commonFees,
@@ -76,7 +80,7 @@ class AnalyticsMarketplaceScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: SdContentPaddingV3.sectionGap),
+                  SizedBox(height: AppPadding.sectionGap),
                 ],
               ],
             ),

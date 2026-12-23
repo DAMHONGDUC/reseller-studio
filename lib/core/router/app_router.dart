@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:system_design_core/common.dart';
 
 import '../../features/activity/presentation/screens/activity_screen/activity_screen.dart';
@@ -224,44 +224,51 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.blocked,
-        builder: (BuildContext context, GoRouterState state) =>
-            const AccountBlockedScreen(),
+        builder: (BuildContext context, GoRouterState state) {
+          return const AccountBlockedScreen();
+        },
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (BuildContext context, GoRouterState state) =>
-            const OnboardingScreen(),
+        builder: (BuildContext context, GoRouterState state) {
+          return const OnboardingScreen();
+        },
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (BuildContext context, GoRouterState state) =>
-            const LoginScreen(),
+        builder: (BuildContext context, GoRouterState state) {
+          return const LoginScreen();
+        },
       ),
       GoRoute(
         path: AppRoutes.workspaceCreate,
-        builder: (BuildContext context, GoRouterState state) =>
-            const WorkspaceSetupScreen(isAdditional: true),
+        builder: (BuildContext context, GoRouterState state) {
+          return const WorkspaceSetupScreen(isAdditional: true);
+        },
       ),
       GoRoute(
         path: AppRoutes.workspaceSetup,
-        builder: (BuildContext context, GoRouterState state) =>
-            const WorkspaceSetupScreen(),
+        builder: (BuildContext context, GoRouterState state) {
+          return const WorkspaceSetupScreen();
+        },
       ),
       // After `workspaceCreate` on purpose: go_router matches in declaration
       // order, and `/workspace/new` would otherwise be read as an id.
       GoRoute(
         path: AppRoutes.workspaceDetailPath,
-        builder: (BuildContext context, GoRouterState state) =>
-            WorkspaceDetailScreen(
-              workspaceId: state.pathParameters['workspaceId']!,
-            ),
+        builder: (BuildContext context, GoRouterState state) {
+          return WorkspaceDetailScreen(
+            workspaceId: state.pathParameters['workspaceId']!,
+          );
+        },
       ),
       // Outside the shell: search covers the whole app rather than one tab,
       // and it is reached from every one of them.
       GoRoute(
         path: AppRoutes.search,
-        builder: (BuildContext context, GoRouterState state) =>
-            const SearchScreen(),
+        builder: (BuildContext context, GoRouterState state) {
+          return const SearchScreen();
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder:
@@ -269,20 +276,24 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
               BuildContext context,
               GoRouterState state,
               StatefulNavigationShell shell,
-            ) => AppShell(shell: shell),
+            ) {
+              return AppShell(shell: shell);
+            },
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.home,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const HomeScreen(),
+                builder: (BuildContext context, GoRouterState state) {
+                  return const HomeScreen();
+                },
                 routes: <RouteBase>[
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'notifications',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const NotificationsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const NotificationsScreen();
+                    },
                   ),
                 ],
               ),
@@ -292,68 +303,77 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.inventory,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const InventoryScreen(),
+                builder: (BuildContext context, GoRouterState state) {
+                  return const InventoryScreen();
+                },
                 routes: <RouteBase>[
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'quick-add',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const QuickAddScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const QuickAddScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'intake',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const IntakeSessionScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const IntakeSessionScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'add',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        ItemFormScreen(
-                          initialBarcode: state.uri.queryParameters['code'],
-                        ),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return ItemFormScreen(
+                        initialBarcode: state.uri.queryParameters['code'],
+                      );
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'scanner',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ScannerScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ScannerScreen();
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'result',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            ScanResultScreen(
-                              code: state.uri.queryParameters['code'] ?? '',
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return ScanResultScreen(
+                            code: state.uri.queryParameters['code'] ?? '',
+                          );
+                        },
                       ),
                     ],
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'locations',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const LocationsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const LocationsScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'item/:itemId',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        ItemDetailScreen(
-                          // The path parameter is the screen's only input, so
-                          // a deep link into an item works with just an id.
-                          itemId: state.pathParameters['itemId']!,
-                        ),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return ItemDetailScreen(
+                        // The path parameter is the screen's only input, so
+                        // a deep link into an item works with just an id.
+                        itemId: state.pathParameters['itemId']!,
+                      );
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'cross-list',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            CrossListScreen(
-                              itemId: state.pathParameters['itemId']!,
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return CrossListScreen(
+                            itemId: state.pathParameters['itemId']!,
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -365,26 +385,30 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.orders,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const OrdersScreen(),
+                builder: (BuildContext context, GoRouterState state) {
+                  return const OrdersScreen();
+                },
                 routes: <RouteBase>[
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'shipping-queue',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ShippingQueueScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ShippingQueueScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'offers',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const OffersScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const OffersScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'record-sale',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const RecordSaleScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const RecordSaleScreen();
+                    },
                   ),
                   // Last among the order sub-routes on purpose: a literal
                   // segment declared after `:orderId` would be swallowed by
@@ -392,10 +416,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: ':orderId',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        OrderDetailScreen(
-                          orderId: state.pathParameters['orderId']!,
-                        ),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return OrderDetailScreen(
+                        orderId: state.pathParameters['orderId']!,
+                      );
+                    },
                   ),
                 ],
               ),
@@ -405,50 +430,58 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.analytics,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const AnalyticsScreen(),
+                builder: (BuildContext context, GoRouterState state) {
+                  return const AnalyticsScreen();
+                },
                 routes: <RouteBase>[
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'sales',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsSalesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsSalesScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'profit',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsProfitScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsProfitScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'inventory',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsInventoryScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsInventoryScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'marketplace',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsMarketplaceScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsMarketplaceScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'categories',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsCategoriesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsCategoriesScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'dropship',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsDropshipScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsDropshipScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'sources',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AnalyticsSourcesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AnalyticsSourcesScreen();
+                    },
                   ),
                 ],
               ),
@@ -458,8 +491,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.more,
-                builder: (BuildContext context, GoRouterState state) =>
-                    const MoreScreen(),
+                builder: (BuildContext context, GoRouterState state) {
+                  return const MoreScreen();
+                },
                 // Nested, not a sibling: a detail pushed inside its branch
                 // keeps the tab bar visible and keeps its own back stack, so
                 // a seller three screens deep in More can check an order and
@@ -468,56 +502,63 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'books',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const BooksScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const BooksScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'notifications',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const NotificationSettingsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const NotificationSettingsScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'account',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AccountScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AccountScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'sourcing',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const SourcingScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const SourcingScreen();
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'evaluate',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            PurchaseEvaluatorScreen(
-                              initialCode: state.uri.queryParameters['code'],
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return PurchaseEvaluatorScreen(
+                            initialCode: state.uri.queryParameters['code'],
+                          );
+                        },
                       ),
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'sources',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const SourcesScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const SourcesScreen();
+                        },
                       ),
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'suppliers',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const SuppliersScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const SuppliersScreen();
+                        },
                         routes: <RouteBase>[
                           GoRoute(
                             parentNavigatorKey: AppNavigatorKey.root,
                             path: ':sourceId',
                             builder:
-                                (BuildContext context, GoRouterState state) =>
-                                    SupplierDetailScreen(
-                                      sourceId:
-                                          state.pathParameters['sourceId']!,
-                                    ),
+                                (BuildContext context, GoRouterState state) {
+                                  return SupplierDetailScreen(
+                                    sourceId: state.pathParameters['sourceId']!,
+                                  );
+                                },
                             routes: <RouteBase>[
                               GoRoute(
                                 parentNavigatorKey: AppNavigatorKey.root,
@@ -526,10 +567,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                                     (
                                       BuildContext context,
                                       GoRouterState state,
-                                    ) => SupplierProductScreen(
-                                      sourceId:
-                                          state.pathParameters['sourceId']!,
-                                    ),
+                                    ) {
+                                      return SupplierProductScreen(
+                                        sourceId:
+                                            state.pathParameters['sourceId']!,
+                                      );
+                                    },
                               ),
                               GoRoute(
                                 parentNavigatorKey: AppNavigatorKey.root,
@@ -538,12 +581,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                                     (
                                       BuildContext context,
                                       GoRouterState state,
-                                    ) => SupplierProductScreen(
-                                      sourceId:
-                                          state.pathParameters['sourceId']!,
-                                      productId:
-                                          state.pathParameters['productId'],
-                                    ),
+                                    ) {
+                                      return SupplierProductScreen(
+                                        sourceId:
+                                            state.pathParameters['sourceId']!,
+                                        productId:
+                                            state.pathParameters['productId'],
+                                      );
+                                    },
                               ),
                             ],
                           ),
@@ -552,20 +597,22 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'purchases',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            PurchasesScreen(
-                              sourceId: state.uri.queryParameters['source'],
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return PurchasesScreen(
+                            sourceId: state.uri.queryParameters['source'],
+                          );
+                        },
                         routes: <RouteBase>[
                           GoRoute(
                             parentNavigatorKey: AppNavigatorKey.root,
                             path: ':purchaseId',
                             builder:
-                                (BuildContext context, GoRouterState state) =>
-                                    PurchaseDetailScreen(
-                                      purchaseId:
-                                          state.pathParameters['purchaseId']!,
-                                    ),
+                                (BuildContext context, GoRouterState state) {
+                                  return PurchaseDetailScreen(
+                                    purchaseId:
+                                        state.pathParameters['purchaseId']!,
+                                  );
+                                },
                           ),
                         ],
                       ),
@@ -574,33 +621,38 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'listings',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ListingsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ListingsScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'expenses',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ExpensesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ExpensesScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'payouts',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const PayoutsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const PayoutsScreen();
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'record',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const RecordPayoutsScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const RecordPayoutsScreen();
+                        },
                         routes: <RouteBase>[
                           GoRoute(
                             parentNavigatorKey: AppNavigatorKey.root,
                             path: 'import',
                             builder:
-                                (BuildContext context, GoRouterState state) =>
-                                    const ImportPayoutsScreen(),
+                                (BuildContext context, GoRouterState state) {
+                                  return const ImportPayoutsScreen();
+                                },
                           ),
                         ],
                       ),
@@ -609,125 +661,143 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'reports',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ReportsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ReportsScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'receipts',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ReceiptsScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ReceiptsScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'categories',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const CategoriesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const CategoriesScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'marketplaces',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const MarketplacesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const MarketplacesScreen();
+                    },
                     routes: <RouteBase>[
                       // Before the `:marketplaceId` route, or 'new' matches it
                       // and the form opens looking for a record called "new".
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'new',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const MarketplaceDetailScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const MarketplaceDetailScreen();
+                        },
                       ),
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: ':marketplaceId',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            MarketplaceDetailScreen(
-                              marketplaceId:
-                                  state.pathParameters['marketplaceId'],
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return MarketplaceDetailScreen(
+                            marketplaceId:
+                                state.pathParameters['marketplaceId'],
+                          );
+                        },
                       ),
                     ],
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'carriers',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const CarriersScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const CarriersScreen();
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'new',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const CarrierDetailScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const CarrierDetailScreen();
+                        },
                       ),
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: ':carrierId',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            CarrierDetailScreen(
-                              carrierId: state.pathParameters['carrierId'],
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return CarrierDetailScreen(
+                            carrierId: state.pathParameters['carrierId'],
+                          );
+                        },
                       ),
                     ],
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'pricing-rules',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const PricingRulesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const PricingRulesScreen();
+                    },
                     routes: <RouteBase>[
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: 'new',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            const PricingRuleDetailScreen(),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const PricingRuleDetailScreen();
+                        },
                       ),
                       GoRoute(
                         parentNavigatorKey: AppNavigatorKey.root,
                         path: ':ruleId',
-                        builder: (BuildContext context, GoRouterState state) =>
-                            PricingRuleDetailScreen(
-                              ruleId: state.pathParameters['ruleId'],
-                            ),
+                        builder: (BuildContext context, GoRouterState state) {
+                          return PricingRuleDetailScreen(
+                            ruleId: state.pathParameters['ruleId'],
+                          );
+                        },
                       ),
                     ],
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'businesses',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const WorkspacesScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const WorkspacesScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'team',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const TeamScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const TeamScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'activity',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ActivityScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ActivityScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'about',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const AboutScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AboutScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'support',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const ContactSupportScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ContactSupportScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'subscription',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const SubscriptionScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const SubscriptionScreen();
+                    },
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
@@ -736,15 +806,17 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                         AppBottomSheetPage<void>(
                           key: state.pageKey,
                           name: state.name,
-                          builder: (BuildContext context) =>
-                              const PaywallScreen(),
+                          builder: (BuildContext context) {
+                            return const PaywallScreen();
+                          },
                         ),
                   ),
                   GoRoute(
                     parentNavigatorKey: AppNavigatorKey.root,
                     path: 'tax',
-                    builder: (BuildContext context, GoRouterState state) =>
-                        const TaxScreen(),
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const TaxScreen();
+                    },
                   ),
                 ],
               ),
@@ -757,7 +829,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       // A route that does not exist is a bug in the app, not something to
       // show the user a stack trace about. Log it and put them somewhere
       // real. Plan §31: never expose a raw technical error.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.navigation,
         'Navigate to unknown route',
         error: StateError('No route for ${state.uri}'),

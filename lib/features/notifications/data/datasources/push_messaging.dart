@@ -38,7 +38,7 @@ class PushMessaging {
           settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional;
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.notification,
         'Push permission resolved',
         <String, Object>{'status': settings.authorizationStatus.name},
@@ -46,7 +46,7 @@ class PushMessaging {
 
       return granted;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Push permission request failed',
         error: error,
@@ -67,7 +67,7 @@ class PushMessaging {
         // - info, not error: a simulator never gets one, and this is not a
         //   fault the seller or the next release can do anything about
         // - a device that gets one late is carried by `tokenRefreshes`
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.notification,
           'No APNs token — no push token to register',
         );
@@ -77,7 +77,7 @@ class PushMessaging {
 
       return await FirebaseMessaging.instance.getToken();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Push token unavailable',
         error: error,
@@ -111,7 +111,7 @@ class PushMessaging {
   /// stream is how a device quietly stops receiving pushes months later.
   Stream<String> tokenRefreshes() => FirebaseMessaging.instance.onTokenRefresh
       .handleError((Object error, StackTrace stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.notification,
           'Push token refresh failed',
           error: error,
@@ -129,7 +129,7 @@ class PushMessaging {
     try {
       return await FirebaseMessaging.instance.getInitialMessage();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Initial push message unavailable',
         error: error,
@@ -147,7 +147,7 @@ class PushMessaging {
     try {
       await FirebaseMessaging.instance.deleteToken();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notification,
         'Push token not deleted',
         error: error,

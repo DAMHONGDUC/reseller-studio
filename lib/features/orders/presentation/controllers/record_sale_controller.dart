@@ -52,7 +52,7 @@ class RecordSaleController extends Notifier<bool> {
     String? externalOrderId,
   }) async {
     final OrderRepository orders = ref.read(orderRepositoryProvider);
-    final String orderId = SdId.unique();
+    final String orderId = SDId.unique();
     final String resolvedMarketplaceId =
         marketplaceId ?? marketplace?.name ?? 'other';
     final String resolvedMarketplaceName =
@@ -65,7 +65,7 @@ class RecordSaleController extends Notifier<bool> {
       throw StateError('A sale must name at least one item');
     }
 
-    SdLogger.action(LogTagConstant.order, 'Record sale', <String, Object>{
+    SDLogger.action(LogTagConstant.order, 'Record sale', <String, Object>{
       'itemIds': <String>[for (final Item item in items) item.id],
       'marketplaceId': resolvedMarketplaceId,
       'salePriceMinor': salePrice.minor,
@@ -106,7 +106,7 @@ class RecordSaleController extends Notifier<bool> {
 
       await orders.recordSale(order, items);
 
-      SdLogger.info(LogTagConstant.order, 'Sale recorded', <String, Object>{
+      SDLogger.info(LogTagConstant.order, 'Sale recorded', <String, Object>{
         'items': items.length,
         'orderId': orderId,
       });
@@ -121,7 +121,7 @@ class RecordSaleController extends Notifier<bool> {
 
       return orderId;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.order,
         'Failed to record sale',
         error: error,

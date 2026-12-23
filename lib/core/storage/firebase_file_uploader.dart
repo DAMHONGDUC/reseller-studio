@@ -32,7 +32,7 @@ class FirebaseFileUploader implements FileUploader {
     final String extension = _extensionOf(filePath);
     final Reference reference = _storage.ref(
       'workspaces/$_workspaceId/${folder.folderName}/$recordId/'
-      '${SdId.unique()}$extension',
+      '${SDId.unique()}$extension',
     );
 
     await reference.putFile(File(filePath));
@@ -41,7 +41,7 @@ class FirebaseFileUploader implements FileUploader {
 
     // The record id and the folder, never the file's own name — a photo
     // filename can carry a customer's name off a scanned receipt.
-    SdLogger.info(LogTagConstant.storage, 'File uploaded', <String, Object>{
+    SDLogger.info(LogTagConstant.storage, 'File uploaded', <String, Object>{
       'folder': folder.folderName,
       'recordId': recordId,
     });
@@ -59,7 +59,7 @@ class FirebaseFileUploader implements FileUploader {
           // so this does not propagate — but it is still logged, because a
           // delete failing for any *other* reason is how orphaned files
           // accumulate unnoticed (hard rule 8).
-          SdLogger.error(
+          SDLogger.error(
             LogTagConstant.storage,
             'Could not delete stored file',
             error: error,

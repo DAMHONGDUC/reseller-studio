@@ -1,11 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/state/form_seed.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../../core/widgets/picker_field.dart';
@@ -188,10 +192,10 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -202,9 +206,9 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
         .value;
 
     if (workspace == null) {
-      return SdScaffoldV3(
-        appBar: SdAppBarV3(title: context.l10n.workspaceDetailTitle),
-        body: const Center(child: SdLoadingV3()),
+      return SDScaffold(
+        header: AppHeader(title: context.l10n.workspaceDetailTitle),
+        body: const Center(child: SDLoading()),
       );
     }
 
@@ -214,8 +218,8 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
       workspaceDetailControllerProvider,
     );
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: context.l10n.workspaceDetailTitle,
         subtitle: workspace.name,
       ),
@@ -224,12 +228,10 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
           Expanded(
             child: ListView(
               // No bottom inset: the pinned action owns the bottom edge.
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
-                SdTextFieldV3(
+                SizedBox(height: AppPadding.topGap),
+                SDTextField(
                   label: context.l10n.workspaceNameLabel,
                   controller: _name,
                   hint: context.l10n.workspaceNameHint,
@@ -239,7 +241,7 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                       .read(workspaceDetailControllerProvider.notifier)
                       .updateName,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceCountry,
                   isRequired: true,
@@ -247,7 +249,7 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                   value: CountryLabel.of(context, state.country),
                   onTap: _pickCountry,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceCurrency,
                   isRequired: true,
@@ -255,7 +257,7 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                   value: CurrencyLabel.of(context, state.currency),
                   onTap: _pickCurrency,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceBusinessTypeOptional,
                   icon: AppIconConstant.badge,
@@ -267,7 +269,7 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                         ),
                   onTap: _pickBusinessType,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceStaleAfter,
                   icon: AppIconConstant.hourglassBottom,
@@ -276,7 +278,7 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                   ),
                   onTap: _pickStaleThreshold,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspaceLowStock,
                   icon: AppIconConstant.inventory,
@@ -285,21 +287,21 @@ class _WorkspaceDetailScreenState extends ConsumerState<WorkspaceDetailScreen>
                   ),
                   onTap: _pickLowStock,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 PickerField(
                   label: context.l10n.workspacePlanningFee,
                   icon: AppIconConstant.payments,
                   value: context.percent(state.planningFeeRate, decimals: 0),
                   onTap: _pickPlanningFeeRate,
                 ),
-                SizedBox(height: SdSpacingConstant.h6),
+                SizedBox(height: SDSpacingConstant.h6),
                 // Said out loud because the two fees share a word: this one
                 // never touches an order (hard rule 3).
                 Text(
                   context.l10n.workspacePlanningFeeHelper,
-                  style: context.textTheme3.bodySmall!.faint3(context),
+                  style: context.textTheme.bodySmall!.faint(context),
                 ),
-                SizedBox(height: SdContentPaddingV3.sectionGap),
+                SizedBox(height: AppPadding.sectionGap),
               ],
             ),
           ),

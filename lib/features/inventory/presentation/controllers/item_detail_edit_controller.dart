@@ -245,7 +245,7 @@ class ItemDetailEditController extends Notifier<ItemDetailEditState> {
     if (state.isSaving) return;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(LogTagConstant.item, 'Save item section', <String, Object>{
+    SDLogger.action(LogTagConstant.item, 'Save item section', <String, Object>{
       'itemId': itemId,
       'section': section.name,
     });
@@ -257,7 +257,7 @@ class ItemDetailEditController extends Notifier<ItemDetailEditState> {
           .first;
 
       if (current == null) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.item,
           'Item section save found no record',
           <String, Object>{'itemId': itemId, 'section': section.name},
@@ -270,14 +270,14 @@ class ItemDetailEditController extends Notifier<ItemDetailEditState> {
 
       await ref.read(itemRepositoryProvider).save(apply(current));
 
-      SdLogger.info(LogTagConstant.item, 'Item section saved', <String, Object>{
+      SDLogger.info(LogTagConstant.item, 'Item section saved', <String, Object>{
         'itemId': itemId,
         'section': section.name,
       });
 
       state = const ItemDetailEditState();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Item section failed to save',
         error: error,

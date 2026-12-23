@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/features/expenses/presentation/screens/expenses_screen/expenses_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/categories_screen/categories_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/locations_screen/locations_screen.dart';
 import 'package:reseller_studio/features/sourcing/presentation/screens/purchases_screen/purchases_screen.dart';
 import 'package:reseller_studio/features/sourcing/presentation/screens/sources_screen/sources_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -35,7 +36,7 @@ void main() {
   }
 
   double? lowestCard(WidgetTester tester) {
-    final Iterable<Element> cards = find.byType(SdCardV3).evaluate();
+    final Iterable<Element> cards = find.byType(SDCard).evaluate();
 
     if (cards.isEmpty) return null;
 
@@ -60,7 +61,7 @@ void main() {
       await pumpScreen(tester, screen);
       await toEnd(tester);
 
-      final Finder fab = find.byType(SdFabV3);
+      final Finder fab = find.byType(SDFloatingButton);
 
       expect(fab, findsOneWidget, reason: '$name lost its add button');
 
@@ -93,7 +94,7 @@ void main() {
         lowest,
         lessThanOrEqualTo(
           tester.view.physicalSize.height / tester.view.devicePixelRatio -
-              SdContentPaddingV3.detailBottom(context),
+              AppPadding.detailBottom(context),
         ),
       );
     });

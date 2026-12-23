@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 
@@ -26,12 +26,14 @@ class AppDetailActionButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(right: SdSpacingConstant.w8),
-    child: SdAppBarActionButtonV3(
-      icon: AppIconConstant.moreVert,
-      tooltip: label,
-      onPressed: onPressed,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(right: SDSpacingConstant.w8),
+      child: SDRoundButton(
+        icon: AppIconConstant.moreVert,
+        label: label,
+        onTap: onPressed,
+      ),
+    );
+  }
 }

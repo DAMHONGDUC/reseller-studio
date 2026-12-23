@@ -29,19 +29,19 @@ class _HomePremiumBanner extends ConsumerWidget {
     return Padding(
       // Gutter only: the gap under it belongs to the shortcut row below, which
       // Home places with [shows] (`docs/rules/DESIGN_SYSTEM.md`).
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV3.horizontal),
-      child: SdCardV3(
-        padding: SdContentPaddingV3.row,
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      child: SDCard(
+        padding: AppPadding.row,
         onTap: () => context.push(AppRoutes.paywall),
         semanticLabel: context.l10n.homePremiumBannerAction,
-        borderColor: context.colorScheme3.primary,
+        outline: context.palette.primary,
         child: Row(
           children: <Widget>[
-            SdIconTileV3(
-              icon: AppIconConstant.workspacePremium,
-              tint: context.colorScheme3.primary,
+            SDRoundIcon(
+              AppIconConstant.workspacePremium,
+              color: context.palette.primary,
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,15 +49,15 @@ class _HomePremiumBanner extends ConsumerWidget {
                 children: <Widget>[
                   Text(
                     context.l10n.homePremiumBannerTitle,
-                    style: context.textTheme3.bodyMedium!.semiBold3.copyWith(
-                      color: context.sdTheme3.textPrimary,
+                    style: context.textTheme.bodyMedium!.semiBold.copyWith(
+                      color: context.palette.ink,
                     ),
                   ),
-                  SizedBox(height: SdSpacingConstant.h4),
+                  SizedBox(height: SDSpacingConstant.h4),
                   Text(
                     context.l10n.homePremiumBannerSubtitle,
-                    style: context.textTheme3.bodySmall!.copyWith(
-                      color: context.sdTheme3.textSecondary,
+                    style: context.textTheme.bodySmall!.copyWith(
+                      color: context.palette.muted,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -65,7 +65,7 @@ class _HomePremiumBanner extends ConsumerWidget {
                 ],
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             const AppRowChevron(),
           ],
         ),

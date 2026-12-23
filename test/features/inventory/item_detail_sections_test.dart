@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/core/providers/repository_providers.dart';
 import 'package:reseller_studio/core/router/app_routes.dart';
+import 'package:reseller_studio/core/widgets/app_section_header.dart';
 import 'package:reseller_studio/core/widgets/money_field.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/repositories/item_repository.dart';
 import 'package:reseller_studio/features/inventory/presentation/controllers/item_detail_edit_controller.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/widgets/item_actions_sheet.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../support/button_finder.dart';
 import '../../support/pump_app.dart';
 
 /// **The detail screen edits in place, one section at a time** —
@@ -55,7 +57,7 @@ void main() {
     // onto a first one, so an item listed nowhere still has a way out.
     expect(
       find.descendant(
-        of: find.widgetWithText(SdSectionHeaderV3, 'Listings'),
+        of: find.widgetWithText(AppSectionHeader, 'Listings'),
         matching: find.text('Edit'),
       ),
       findsOneWidget,
@@ -81,7 +83,7 @@ void main() {
     await revealText(tester, 'Pricing');
     await tester.tap(
       find.descendant(
-        of: find.widgetWithText(SdSectionHeaderV3, 'Pricing'),
+        of: find.widgetWithText(AppSectionHeader, 'Pricing'),
         matching: find.text('Edit'),
       ),
     );
@@ -152,7 +154,7 @@ void main() {
     // built depends on how far the list has scrolled.
     await tester.tap(
       find.descendant(
-        of: find.widgetWithText(SdSectionHeaderV3, 'Listings'),
+        of: find.widgetWithText(AppSectionHeader, 'Listings'),
         matching: find.text('Edit'),
       ),
     );
@@ -184,8 +186,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widgetList<SdButtonV3>(find.widgetWithText(SdButtonV3, 'Edit'))
-          .where((SdButtonV3 button) => button.onPressed == null)
+          .widgetList<SDButton>(find.widgetWithText(SDButton, 'Edit'))
+          .where((SDButton button) => button.onPressed == null)
           .isNotEmpty,
       isTrue,
     );
@@ -222,7 +224,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpDetail(tester);
-    await tester.tap(find.byTooltip('Actions'));
+    await tester.tap(ButtonFinder.round('Actions'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ItemActionsSheet), findsOneWidget);

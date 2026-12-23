@@ -219,7 +219,7 @@ class ItemFormController extends Notifier<ItemFormState> {
       await ref.read(purchaseRepositoryProvider).save(recounted);
     } catch (error, stackTrace) {
       // The item is saved either way — the count is a display figure.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Failed to recount purchase',
         error: error,
@@ -246,7 +246,7 @@ class ItemFormController extends Notifier<ItemFormState> {
         state.locationId,
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Could not remember where the item was filed',
         error: error,
@@ -331,7 +331,7 @@ class ItemFormController extends Notifier<ItemFormState> {
   /// form that will not submit.
   Future<void> addPhoto({required bool fromCamera}) async {
     final FileUploader uploader = ref.read(fileUploaderProvider);
-    final String recordId = state.itemId ?? SdId.unique();
+    final String recordId = state.itemId ?? SDId.unique();
 
     state = state.copyWith(isUploadingPhoto: true);
 
@@ -359,7 +359,7 @@ class ItemFormController extends Notifier<ItemFormState> {
         photoUrls: <String>[...state.photoUrls, url],
       );
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.item,
         'Item photo attached',
         <String, Object>{'recordId': recordId, 'count': state.photoUrls.length},
@@ -368,7 +368,7 @@ class ItemFormController extends Notifier<ItemFormState> {
       // Logged by `PhotoPicker`: a refusal is the seller's call, not a failure.
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Failed to attach item photo',
         error: error,
@@ -453,13 +453,13 @@ class ItemFormController extends Notifier<ItemFormState> {
   }) async {
     final String trimmed = title.trim();
     final String currency = ref.read(workspaceCurrencyProvider);
-    final String id = state.itemId ?? SdId.unique();
+    final String id = state.itemId ?? SDId.unique();
     final DateTime now = DateTime.now();
 
     if (trimmed.isEmpty || state.isSaving) return null;
 
     state = state.copyWith(isSaving: true);
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.item,
       'Item form submitted',
       <String, Object>{
@@ -510,7 +510,7 @@ class ItemFormController extends Notifier<ItemFormState> {
       await _saveListingPrices(id);
       await _recountPurchase(moved.purchaseId);
 
-      SdLogger.info(LogTagConstant.item, 'Item form saved', <String, Object>{
+      SDLogger.info(LogTagConstant.item, 'Item form saved', <String, Object>{
         'itemId': id,
         'status': moved.status.name,
         'repriced': state.listingPrices.length,
@@ -526,7 +526,7 @@ class ItemFormController extends Notifier<ItemFormState> {
 
       return id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.item,
         'Item form failed to save',
         error: error,

@@ -5,7 +5,7 @@ import 'package:reseller_studio/core/widgets/app_filter_chip_group.dart';
 import 'package:reseller_studio/core/widgets/app_filter_strip.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/widgets/inventory_filter_sheet.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/filter_sheet_finder.dart';
 import '../../support/pump_app.dart';
@@ -19,11 +19,11 @@ import '../../support/pump_app.dart';
 void main() {
   Finder inSheet(String label) => find.descendant(
     of: find.byType(InventoryFilterSheet),
-    matching: find.text(label),
+    matching: FilterSheetFinder.option(label),
   );
 
   Future<void> closeSheet(WidgetTester tester) async {
-    await tester.tap(find.byIcon(AppIconConstant.close));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
   }
 
@@ -33,13 +33,13 @@ void main() {
     await pumpScreen(tester, const InventoryScreen());
 
     final List<String> labels = tester
-        .widgetList<SdFilterChipV3>(
+        .widgetList<SDChoiceChip>(
           find.descendant(
             of: find.byType(AppFilterStrip),
-            matching: find.byType(SdFilterChipV3),
+            matching: find.byType(SDChoiceChip),
           ),
         )
-        .map((SdFilterChipV3 chip) => chip.label)
+        .map((SDChoiceChip chip) => chip.label)
         .toList();
 
     expect(labels.take(2), <String>['Filters', 'Status']);
@@ -176,18 +176,20 @@ void main() {
   testWidgets('Stale is a Status option, and every option is counted', (
     WidgetTester tester,
   ) async {
-    SdFilterChipV3 sheetChip(String label) => tester.widget<SdFilterChipV3>(
-      find.descendant(
-        of: find.byType(InventoryFilterSheet),
-        matching: find.widgetWithText(SdFilterChipV3, label),
-      ),
-    );
+    String sheetChip(String label) => tester
+        .widget<SDChoiceChip>(
+          find.descendant(
+            of: find.byType(InventoryFilterSheet),
+            matching: FilterSheetFinder.countedChip(label),
+          ),
+        )
+        .label;
 
     await pumpScreen(tester, const InventoryScreen());
     await FilterSheetFinder.tapStripChip(tester, 'Status');
 
-    expect(sheetChip('Stale').count, isNotNull);
-    expect(sheetChip('Draft').count, isNotNull);
+    expect(sheetChip('Stale'), matches(RegExp(r'^Stale \d+$')));
+    expect(sheetChip('Draft'), matches(RegExp(r'^Draft \d+$')));
 
     await tester.tap(inSheet('Stale'));
     await tester.pumpAndSettle();

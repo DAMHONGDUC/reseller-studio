@@ -25,7 +25,7 @@ class _Preview extends ConsumerWidget {
             rule: current,
             feeRate: ref.watch(planningFeeRateProvider),
           );
-    final TextStyle style = context.textTheme3.bodyMedium!.tabular3;
+    final TextStyle style = context.textTheme.bodyMedium!.tabular;
 
     return AppSection(
       title: context.l10n.pricingRulePreviewTitle,
@@ -39,9 +39,9 @@ class _Preview extends ConsumerWidget {
             textInputAction: TextInputAction.done,
             onChanged: (String _) => onChanged(),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           AnimatedSwitcher(
-            duration: SdMotionV3.fast,
+            duration: SDMotion.fast,
             child: Text(
               quote == null
                   ? context.l10n.pricingRulePreviewEmpty

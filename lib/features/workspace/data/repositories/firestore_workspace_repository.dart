@@ -87,7 +87,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
           SetOptions(merge: true),
         );
 
-    SdLogger.info(LogTagConstant.workspace, 'Profile ensured', <String, Object>{
+    SDLogger.info(LogTagConstant.workspace, 'Profile ensured', <String, Object>{
       'uid': uid,
     });
   });
@@ -105,7 +105,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
     required List<ItemCategory> categories,
     required List<Carrier> carriers,
   }) => FailureMapper.guard('create workspace', () async {
-    final String id = SdId.unique();
+    final String id = SDId.unique();
     final DateTime now = DateTime.now();
 
     await _workspaces
@@ -191,7 +191,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
     }, SetOptions(merge: true));
     await finalBatch.commit();
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Workspace created',
       <String, Object>{
@@ -214,7 +214,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
             .doc(workspace.id)
             .set(WorkspaceDto.toUpdateMap(workspace), SetOptions(merge: true));
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.workspace,
           'Workspace updated',
           <String, Object>{'workspaceId': workspace.id},
@@ -234,7 +234,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
   @override
   Future<void> deleteWorkspace(String workspaceId) =>
       FailureMapper.guard('delete workspace', () async {
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.workspace,
           'Delete workspace',
           <String, Object>{'workspaceId': workspaceId},
@@ -244,7 +244,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
             .httpsCallable(CallableConstant.deleteWorkspace)
             .call<Object?>(<String, Object?>{'workspaceId': workspaceId});
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.workspace,
           'Workspace deleted',
           <String, Object?>{'workspaceId': workspaceId, 'result': result.data},
@@ -261,7 +261,7 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
       'updatedAt': FirestoreMapper.serverTimestamp,
     }, SetOptions(merge: true));
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.workspace,
       'Workspace switched',
       <String, Object>{'workspaceId': workspaceId},
@@ -269,14 +269,12 @@ class FirestoreWorkspaceRepository implements WorkspaceRepository {
   });
 
   CollectionReference<Map<String, Object?>> get _users =>
-      WorkspaceCollections.users(
-        _firestore,
-      ).withConverter(fromFirestore: _readMap, toFirestore: _writeMap);
+      WorkspaceCollections.users(_firestore)
+          .withConverter(fromFirestore: _readMap, toFirestore: _writeMap);
 
   CollectionReference<Map<String, Object?>> get _workspaces =>
-      WorkspaceCollections.workspaces(
-        _firestore,
-      ).withConverter(fromFirestore: _readMap, toFirestore: _writeMap);
+      WorkspaceCollections.workspaces(_firestore)
+          .withConverter(fromFirestore: _readMap, toFirestore: _writeMap);
 
   static Map<String, Object?> _readMap(
     DocumentSnapshot<Map<String, dynamic>> snapshot,

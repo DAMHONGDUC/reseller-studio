@@ -12,24 +12,26 @@ class _Lines extends StatelessWidget {
   final TaxSummary summary;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      AppSection.rows(
-        title: context.l10n.taxExpensesByLine,
-        subtitle: context.l10n.taxYourCategoriesGroupedTheWayThe,
-        first: true,
-        children: <Widget>[
-          for (final TaxLineTotal line in summary.lines)
-            AppListRow(
-              title: line.line,
-              trailingText: context.money(line.amount),
-              showChevron: false,
-            ),
-        ],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppSection.rows(
+          title: context.l10n.taxExpensesByLine,
+          subtitle: context.l10n.taxYourCategoriesGroupedTheWayThe,
+          first: true,
+          children: <Widget>[
+            for (final TaxLineTotal line in summary.lines)
+              AppListRow(
+                title: line.line,
+                trailingText: context.money(line.amount),
+                showChevron: false,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Mileage, kept apart from the money lines.
@@ -45,39 +47,42 @@ class _MileageCard extends StatelessWidget {
   final TaxJurisdiction jurisdiction;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      AppSection.rows(
-        title: context.l10n.taxMileage,
-        subtitle: context.l10n.taxDeductedAtThePublishedRateNot,
-        first: true,
-        children: <Widget>[
-          AppListRow(
-            title: context.l10n.taxDistance,
-            subtitle: _unit(jurisdiction),
-            icon: AppIconConstant.directionsCar,
-            trailingText: summary.mileageDistance <= 0
-                ? null
-                : summary.mileageDistance.toStringAsFixed(0),
-            showChevron: false,
-          ),
-          AppListRow(
-            title: context.l10n.taxDeduction,
-            // Null here means no published rate for that year, which is a
-            // different problem from "no miles" — say which.
-            subtitle:
-                summary.mileageDistance > 0 && summary.mileageDeduction == null
-                ? 'No published rate for this year yet'
-                : null,
-            icon: AppIconConstant.calculate,
-            trailingText: context.money(summary.mileageDeduction),
-            showChevron: false,
-          ),
-        ],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppSection.rows(
+          title: context.l10n.taxMileage,
+          subtitle: context.l10n.taxDeductedAtThePublishedRateNot,
+          first: true,
+          children: <Widget>[
+            AppListRow(
+              title: context.l10n.taxDistance,
+              subtitle: _unit(jurisdiction),
+              icon: AppIconConstant.directionsCar,
+              trailingText: summary.mileageDistance <= 0
+                  ? null
+                  : summary.mileageDistance.toStringAsFixed(0),
+              showChevron: false,
+            ),
+            AppListRow(
+              title: context.l10n.taxDeduction,
+              // Null here means no published rate for that year, which is a
+              // different problem from "no miles" — say which.
+              subtitle:
+                  summary.mileageDistance > 0 &&
+                      summary.mileageDeduction == null
+                  ? 'No published rate for this year yet'
+                  : null,
+              icon: AppIconConstant.calculate,
+              trailingText: context.money(summary.mileageDeduction),
+              showChevron: false,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   static String _unit(TaxJurisdiction jurisdiction) =>
       switch (jurisdiction.mileageUnit) {

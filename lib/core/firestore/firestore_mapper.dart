@@ -37,7 +37,7 @@ final class FirestoreMapper {
       final DateTime? parsed = DateTime.tryParse(value);
 
       if (parsed == null) {
-        SdLogger.warning(
+        SDLogger.warning(
           LogTagConstant.firestore,
           'Unparseable date field',
           <String, String>{'value': value},
@@ -51,7 +51,7 @@ final class FirestoreMapper {
       return parsed?.toLocal();
     }
 
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.firestore,
       'Unexpected date field type',
       <String, String>{'type': value.runtimeType.toString()},
@@ -110,7 +110,7 @@ final class FirestoreMapper {
       if (value.name == name) return value;
     }
 
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.firestore,
       'Unknown enum value in document',
       <String, String>{'value': name, 'type': T.toString()},

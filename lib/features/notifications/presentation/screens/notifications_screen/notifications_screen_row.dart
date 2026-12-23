@@ -12,36 +12,39 @@ class _NotificationRow extends ConsumerWidget {
 
   final AppNotification notification;
 
-  static String _title(BuildContext context, AppNotification notification) =>
-      switch (notification.type) {
-        NotificationType.orderCreated => context.l10n.notificationOrderCreated,
-        NotificationType.offerReceived =>
-          context.l10n.notificationOfferReceived,
-        NotificationType.shipByToday => context.l10n.notificationShipByToday(
-          notification.count ?? 0,
-        ),
-        NotificationType.shipmentsDue => context.l10n.notificationShipmentsDue(
-          notification.count ?? 0,
-        ),
-        NotificationType.offerExpiring =>
-          context.l10n.notificationOfferExpiring(notification.count ?? 0),
-        NotificationType.payoutMissing =>
-          context.l10n.notificationPayoutMissing(notification.count ?? 0),
-        NotificationType.profitIncomplete =>
-          context.l10n.notificationProfitIncomplete(notification.count ?? 0),
-        NotificationType.taxSeason => context.l10n.notificationTaxSeason,
-        NotificationType.restockWinner =>
-          context.l10n.notificationRestockWinner,
-        NotificationType.staleInventory =>
-          context.l10n.notificationStaleInventory(notification.count ?? 0),
-        NotificationType.lowInventory => context.l10n.notificationLowInventory(
-          notification.count ?? 0,
-        ),
-        NotificationType.memberJoined => context.l10n.notificationMemberJoined,
-        // A build older than the notification that reached it. One honest
-        // line beats guessing which of the known types it meant.
-        NotificationType.unknown => context.l10n.notificationSomethingHappened,
-      };
+  static String _title(
+    BuildContext context,
+    AppNotification notification,
+  ) => switch (notification.type) {
+    NotificationType.orderCreated => context.l10n.notificationOrderCreated,
+    NotificationType.offerReceived => context.l10n.notificationOfferReceived,
+    NotificationType.shipByToday => context.l10n.notificationShipByToday(
+      notification.count ?? 0,
+    ),
+    NotificationType.shipmentsDue => context.l10n.notificationShipmentsDue(
+      notification.count ?? 0,
+    ),
+    NotificationType.offerExpiring => context.l10n.notificationOfferExpiring(
+      notification.count ?? 0,
+    ),
+    NotificationType.payoutMissing => context.l10n.notificationPayoutMissing(
+      notification.count ?? 0,
+    ),
+    NotificationType.profitIncomplete =>
+      context.l10n.notificationProfitIncomplete(notification.count ?? 0),
+    NotificationType.taxSeason => context.l10n.notificationTaxSeason,
+    NotificationType.restockWinner => context.l10n.notificationRestockWinner,
+    NotificationType.staleInventory => context.l10n.notificationStaleInventory(
+      notification.count ?? 0,
+    ),
+    NotificationType.lowInventory => context.l10n.notificationLowInventory(
+      notification.count ?? 0,
+    ),
+    NotificationType.memberJoined => context.l10n.notificationMemberJoined,
+    // A build older than the notification that reached it. One honest
+    // line beats guessing which of the known types it meant.
+    NotificationType.unknown => context.l10n.notificationSomethingHappened,
+  };
 
   /// Tapping reads it and goes where it points.
   ///
@@ -77,35 +80,30 @@ class _NotificationRow extends ConsumerWidget {
     return InkWell(
       onTap: () => _open(context, ref),
       child: Padding(
-        padding: SdContentPaddingV3.row,
+        padding: AppPadding.row,
         child: Row(
           children: <Widget>[
-            SdIconTileV3(
-              icon: notification.type.icon,
-              // Unread is the loud state, and it is marked twice — the tile
-              // takes the accent and the title takes the weight. Colour alone
-              // is never the only signal.
-              tint: unread
-                  ? context.colorScheme3.primary
-                  : context.sdTheme3.textSecondary,
+            SDRoundIcon(
+              notification.type.icon,
+              color: unread ? context.palette.primary : context.palette.muted,
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Text(
                 _title(context, notification),
-                style: context.textTheme3.bodyMedium!.copyWith(
-                  color: context.sdTheme3.textPrimary,
+                style: context.textTheme.bodyMedium!.copyWith(
+                  color: context.palette.ink,
                   fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             Text(
               DateTimeUtils.mediumDate(
                 notification.createdAt,
                 locale: context.localeTag,
               ),
-              style: context.textTheme3.bodySmall!.faint3(context),
+              style: context.textTheme.bodySmall!.faint(context),
             ),
           ],
         ),

@@ -1,10 +1,12 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../constants/app_icon_constant.dart';
 import '../constants/log_tag_constant.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_theme_context.dart';
 
 /// Renders a stored photo, whichever kind of URL it turned out to be.
 ///
@@ -37,7 +39,7 @@ class AppPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? source = url;
-    final BorderRadius radius = borderRadius ?? SdRadiusV3.thumbnailAll;
+    final BorderRadius radius = borderRadius ?? AppRadius.thumbnailAll;
 
     if (source == null || source.isEmpty) {
       return _PhotoPlaceholder(size: size, borderRadius: radius);
@@ -52,8 +54,9 @@ class AppPhoto extends StatelessWidget {
               height: size,
               fit: BoxFit.cover,
               errorBuilder:
-                  (BuildContext context, Object error, StackTrace? s) =>
-                      _onError(context, error, s, radius),
+                  (BuildContext context, Object error, StackTrace? s) {
+                    return _onError(context, error, s, radius);
+                  },
             )
           : Image.file(
               File(source),
@@ -61,8 +64,9 @@ class AppPhoto extends StatelessWidget {
               height: size,
               fit: BoxFit.cover,
               errorBuilder:
-                  (BuildContext context, Object error, StackTrace? s) =>
-                      _onError(context, error, s, radius),
+                  (BuildContext context, Object error, StackTrace? s) {
+                    return _onError(context, error, s, radius);
+                  },
             ),
     );
   }
@@ -75,7 +79,7 @@ class AppPhoto extends StatelessWidget {
     StackTrace? stackTrace,
     BorderRadius radius,
   ) {
-    SdLogger.error(
+    SDLogger.error(
       LogTagConstant.photo,
       'Could not load photo',
       error: error,
@@ -98,19 +102,17 @@ class _PhotoPlaceholder extends StatelessWidget {
   final BorderRadius borderRadius;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: context.sdTheme3.surfaceSunken,
-      borderRadius: borderRadius,
-      border: Border.all(color: context.sdTheme3.divider),
-    ),
-    alignment: Alignment.center,
-    child: SdIconV3(
-      AppIconConstant.image,
-      size: SdIconV3.defaultSize,
-      color: context.sdTheme3.textTertiary,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: context.palette.segment,
+        borderRadius: borderRadius,
+        border: Border.all(color: context.palette.line),
+      ),
+      alignment: Alignment.center,
+      child: SDIcon(AppIconConstant.image, color: context.palette.faint),
+    );
+  }
 }

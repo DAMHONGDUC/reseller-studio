@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_theme_context.dart';
 import 'package:reseller_studio/core/widgets/price_entry_sheet.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/item_detail_screen/item_detail_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -14,7 +15,7 @@ void main() {
   ) async {
     await pumpScreen(tester, const ItemDetailScreen(itemId: 'itm-4'));
 
-    await tester.tap(find.widgetWithText(SdButtonV3, 'Reprice'));
+    await tester.tap(find.widgetWithText(SDButton, 'Reprice'));
     await tester.pumpAndSettle();
 
     final Finder warning = find.text(
@@ -26,7 +27,7 @@ void main() {
     expect(warning, findsOneWidget);
     expect(
       tester.widget<Text>(warning).style?.color,
-      tester.element(warning).sdTheme3.danger,
+      tester.element(warning).palette.danger,
     );
   });
 }

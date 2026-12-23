@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/time/app_clock.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../../../core/widgets/item_card.dart';
@@ -99,49 +101,49 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
     // rather than a shelf that happens to be clear.
     final bool hasAny = (source.value ?? const <Item>[]).isNotEmpty;
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.recordSaleTitle),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.recordSaleTitle),
       // Only once something is ticked: a bundle button over an empty
       // selection is an action that would write an order of nothing.
-      bottomNavigationBar: selected.isEmpty
+      bottom: selected.isEmpty
           ? null
           : AppPinnedAction(
               label: context.l10n.recordSaleSellBundle(selected.length),
               icon: AppIconConstant.shoppingBag,
               onPressed: _sellBundle,
-              secondary: SdButtonV3(
-                variant: SdButtonVariantV3.text,
+              secondary: SDButton(
                 label: context.l10n.commonClear,
+                variant: SDButtonVariant.secondary,
+                size: SDButtonSize.small,
                 onPressed: () =>
                     ref.read(recordSaleSelectionProvider.notifier).clear(),
               ),
             ),
       body: Column(
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           // The field is not focused on arrival: a seller with twelve items
           // is picking from a list, and a keyboard would cover it.
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV3.horizontal,
-            ),
-            child: SdSearchFieldV3(
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+            child: SDSearchField(
               controller: _controller,
               hint: context.l10n.recordSaleSearchHint,
-              clearTooltip: context.l10n.commonClear,
+              clearLabel: context.l10n.commonClear,
               onChanged: (String value) =>
                   ref.read(recordSaleQueryProvider.notifier).update(value),
             ),
           ),
-          SizedBox(height: SdContentPaddingV3.listItemGap),
+          SizedBox(height: AppPadding.listItemGap),
           Expanded(
             child: switch (source) {
               AsyncLoading<List<Item>>() when !source.hasValue =>
-                const SdLoadingV3Page(),
-              AsyncError<List<Item>>() => SdEmptyStateV3(
+                const SDLoading(page: true),
+              AsyncError<List<Item>>() => SDEmptyState(
                 icon: AppIconConstant.error,
                 title: context.l10n.inventoryLoadFailed,
-                message: context.l10n.commonCouldNotLoad,
+                kind: SDEmptyKind.page,
+                body: context.l10n.commonCouldNotLoad,
               ),
               _ when items.isEmpty => _EmptyShelf(hasAny: hasAny),
               _ => _SaleItemList(items: items),

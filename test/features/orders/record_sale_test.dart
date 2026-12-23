@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // `Override` is not in the main entrypoint's `show` list; `misc.dart` is
 // where hooks_riverpod exports it.
 import 'package:hooks_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/core/widgets/money_field.dart';
@@ -310,7 +310,12 @@ void main() {
     expect(find.text('eBay'), findsOneWidget, reason: 'the sheet opens on it');
     expect(
       tester
-          .widget<MoneyField>(find.widgetWithText(MoneyField, 'Sale price'))
+          .widget<MoneyField>(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is MoneyField && widget.label == 'Sale price',
+            ),
+          )
           .controller
           .text,
       '185.00',
@@ -343,7 +348,10 @@ void main() {
             find.descendant(
               // By label: the sheet also carries a platform-fee box, and an
               // unscoped MoneyField finder would match both.
-              of: find.widgetWithText(MoneyField, 'Sale price'),
+              of: find.byWidgetPredicate(
+                (Widget widget) =>
+                    widget is MoneyField && widget.label == 'Sale price',
+              ),
               matching: find.byType(TextField),
             ),
           )
@@ -379,7 +387,10 @@ void main() {
             find.descendant(
               // By label: the sheet also carries a platform-fee box, and an
               // unscoped MoneyField finder would match both.
-              of: find.widgetWithText(MoneyField, 'Sale price'),
+              of: find.byWidgetPredicate(
+                (Widget widget) =>
+                    widget is MoneyField && widget.label == 'Sale price',
+              ),
               matching: find.byType(TextField),
             ),
           )

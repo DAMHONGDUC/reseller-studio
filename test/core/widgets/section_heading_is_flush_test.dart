@@ -1,17 +1,21 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:reseller_studio/core/theme/app_padding.dart';
 import 'package:reseller_studio/core/widgets/app_editable_section.dart';
 import 'package:reseller_studio/core/widgets/app_section.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:reseller_studio/core/widgets/app_section_header.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
 /// **A section heading sits on its card's left edge, and a fixed gap holds it
 /// off that card** — owner's rule (`docs/rules/DESIGN_SYSTEM.md`).
 ///
-/// The heading carries no gutter of its own, so it can never be set further
-/// in than the card it heads, whichever list it is placed in.
+/// The kit sets every heading one step in from its card, for the card's round
+/// corner. That step is the same whichever list the section is placed in.
 void main() {
+  double inset() => SDSpacingConstant.w4;
+
   testWidgets('an editable section heads its card at the same left edge', (
     WidgetTester tester,
   ) async {
@@ -23,14 +27,14 @@ void main() {
         onEdit: () {},
         onCancel: () {},
         onSave: () {},
-        child: const SdCardV3(child: Text('Cost', style: TextStyle())),
+        child: SDCard(child: Text('Cost', style: TextStyle())),
       ),
     );
 
     final double heading = tester.getTopLeft(find.text('Pricing')).dx;
-    final double card = tester.getTopLeft(find.byType(SdCardV3)).dx;
+    final double card = tester.getTopLeft(find.byType(SDCard)).dx;
 
-    expect(heading, card);
+    expect(heading, closeTo(card + inset(), 0.001));
   });
 
   testWidgets('in a list that holds the gutter, heading and card share it', (
@@ -39,23 +43,24 @@ void main() {
     await pumpScreen(
       tester,
       ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV3.horizontal,
-        ),
-        children: const <Widget>[
-          SdSectionHeaderV3(title: 'Usage'),
-          SdCardV3(child: Text('Items', style: TextStyle())),
+        padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+        children: <Widget>[
+          const AppSectionHeader(title: 'Usage'),
+          SDCard(child: const Text('Items', style: TextStyle())),
         ],
       ),
     );
 
-    final Rect heading = tester.getRect(find.byType(SdSectionHeaderV3));
-    final Rect card = tester.getRect(find.byType(SdCardV3));
+    final Rect heading = tester.getRect(find.byType(AppSectionHeader));
+    final Rect card = tester.getRect(find.byType(SDCard));
 
-    expect(tester.getTopLeft(find.text('Usage')).dx, card.left);
+    expect(
+      tester.getTopLeft(find.text('Usage')).dx,
+      closeTo(card.left + inset(), 0.001),
+    );
     expect(
       card.top - tester.getBottomLeft(find.text('Usage')).dy,
-      closeTo(SdContentPaddingV3.sectionHeader().bottom, 0.001),
+      closeTo(AppPadding.sectionHeader().bottom, 0.001),
     );
     expect(heading.bottom, card.top);
   });
@@ -71,12 +76,15 @@ void main() {
       ),
     );
 
-    final Rect card = tester.getRect(find.byType(SdCardV3));
+    final Rect card = tester.getRect(find.byType(SDCard));
 
-    expect(tester.getTopLeft(find.text('Overview')).dx, card.left);
+    expect(
+      tester.getTopLeft(find.text('Overview')).dx,
+      closeTo(card.left + inset(), 0.001),
+    );
     expect(
       card.top - tester.getBottomLeft(find.text('Overview')).dy,
-      closeTo(SdContentPaddingV3.sectionHeader().bottom, 0.001),
+      closeTo(AppPadding.sectionHeader().bottom, 0.001),
     );
   });
 }

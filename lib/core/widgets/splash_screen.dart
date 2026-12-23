@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../fresh_install/app_fresh_install.dart';
 import '../local/local_providers.dart';
@@ -78,7 +78,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final Widget? ready = widget.child;
-    final AsyncValue<SdFreshInstallOutcome> check = ref.watch(
+    final AsyncValue<SDFreshInstallOutcome> check = ref.watch(
       freshInstallProvider,
     );
     // The guest business is created here rather than in a bootstrap step: it
@@ -86,11 +86,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     // wipe above (`docs/rules/GUEST_MODE.md`).
     final AsyncValue<void> business = ref.watch(guestBusinessProvider);
 
-    // Errors resolve to the app, never to an error screen: `SdFreshInstall`
+    // Errors resolve to the app, never to an error screen: `SDFreshInstall`
     // catches its own, and a device that could not be checked is the one the
     // seller is holding.
     if (ready == null || check.isLoading || business.isLoading) {
-      return const SdScaffoldV3(body: SdLoadingV3Page());
+      return const SDScaffold(body: SDLoading(page: true));
     }
 
     return ready;

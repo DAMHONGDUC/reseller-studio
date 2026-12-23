@@ -1,12 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/state/form_seed.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_tag_hue.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_dialog.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_pinned_action.dart';
 import '../../../domain/entities/marketplace.dart';
 import '../../../providers.dart';
@@ -59,7 +63,10 @@ class _MarketplaceDetailScreenState
     final NavigatorState navigator = Navigator.of(context);
 
     if (_name.text.trim().isEmpty) {
-      SdSnackBarUtilsV3.error(context, context.l10n.marketplaceNameRequired);
+      SDNotice(
+        message: context.l10n.marketplaceNameRequired,
+        kind: SDNoticeKind.error,
+      ).show(context);
 
       return;
     }
@@ -76,27 +83,27 @@ class _MarketplaceDetailScreenState
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
   Future<void> _confirmDelete(String marketplaceId) async {
-    await showSdDialogV3(
+    await AppDialog.show(
       context,
-      SdDialogV3(
+      AppDialog(
         title: context.l10n.marketplaceDeleteTitle,
         message: context.l10n.marketplaceDeleteBody,
         icon: AppIconConstant.warning,
-        actions: <SdDialogActionV3>[
-          SdDialogActionV3(
+        actions: <AppDialogAction>[
+          AppDialogAction(
             label: context.l10n.actionDelete,
             isDestructive: true,
             onPressed: () => _delete(marketplaceId),
           ),
-          SdDialogActionV3(label: context.l10n.actionCancel, onPressed: () {}),
+          AppDialogAction(label: context.l10n.actionCancel, onPressed: () {}),
         ],
       ),
     );
@@ -117,10 +124,10 @@ class _MarketplaceDetailScreenState
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -139,21 +146,21 @@ class _MarketplaceDetailScreenState
               ?.where((Marketplace row) => row.id == id && !row.isDeleted)
               .firstOrNull;
 
-    if (id != null && !source.hasValue) return const SdLoadingV3Page();
+    if (id != null && !source.hasValue) return const SDLoading(page: true);
     if (existing != null) seedOnce(() => _seed(existing));
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(
+    return SDScaffold(
+      header: AppHeader(
         title: id == null
             ? context.l10n.marketplaceAdd
             : context.l10n.marketplaceEditTitle,
         actions: <Widget>[
           if (id != null)
-            SdAppBarActionButtonV3(
+            SDRoundButton(
               icon: AppIconConstant.delete,
-              tooltip: context.l10n.actionDelete,
-              tint: context.sdTheme3.danger,
-              onPressed: state.isSaving ? null : () => _confirmDelete(id),
+              label: context.l10n.actionDelete,
+              onTap: state.isSaving ? null : () => _confirmDelete(id),
+              iconColor: context.palette.danger,
             ),
         ],
       ),
@@ -161,12 +168,10 @@ class _MarketplaceDetailScreenState
         children: <Widget>[
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdContentPaddingV3.horizontal,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
               children: <Widget>[
-                SizedBox(height: SdContentPaddingV3.topGap),
-                SdTextFieldV3(
+                SizedBox(height: AppPadding.topGap),
+                SDTextField(
                   label: context.l10n.marketplaceNameLabel,
                   controller: _name,
                   hint: context.l10n.marketplaceNameHint,
@@ -174,7 +179,7 @@ class _MarketplaceDetailScreenState
                   textInputAction: TextInputAction.next,
                   onChanged: (String _) => setState(() {}),
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 MarketplaceHueField(
                   label: context.l10n.marketplaceColorLabel,
                   helperText: context.l10n.marketplaceColorHelper,

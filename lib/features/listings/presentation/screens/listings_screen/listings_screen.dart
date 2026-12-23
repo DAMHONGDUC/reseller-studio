@@ -1,15 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/time/app_clock.dart';
+import '../../../../../core/widgets/app_dialog.dart';
 import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_empty_state.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../../../core/widgets/app_status_card.dart';
@@ -67,14 +71,14 @@ class _ListingsScreenState extends ConsumerState<ListingsScreen> {
     final DateTime now = ref.watch(clockProvider).now();
     final Set<String> selected = ref.watch(listingSelectionProvider);
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.itemListings),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.itemListings),
       // The bar takes the bottom slot only while something is ticked, so a
       // screen nobody is bulk-editing looks exactly as it did.
-      bottomNavigationBar: selected.isEmpty ? null : const _ListingBulkBar(),
+      bottom: selected.isEmpty ? null : const _ListingBulkBar(),
       body: Column(
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           const _ToEndBanner(),
           AppFilterStrip(
             children: <Widget>[
@@ -95,43 +99,37 @@ class _ListingsScreenState extends ConsumerState<ListingsScreen> {
                 ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Expanded(
             child: switch (source) {
               AsyncLoading<List<Listing>>() when !source.hasValue =>
-                const SdLoadingV3Page(),
+                const SDLoading(page: true),
               _ when listings.isEmpty => AppListEmptyState(
                 hasAny: all.isNotEmpty,
                 noMatchMessage: context.l10n.listingsNoMatch,
                 emptyIcon: AppIconConstant.sell,
                 emptyTitle: context.l10n.listingsEmptyTitle,
                 emptyMessage: context.l10n.listingsListAnItemFromItsDetail,
-                // Listing happens on an item, so the way on is inventory.
-                emptyAction: SdButtonV3(
-                  variant: SdButtonVariantV3.primary,
-                  label: context.l10n.commonGoToInventory,
-                  onPressed: () => context.go(AppRoutes.inventory),
-                ),
+                emptyActionLabel: context.l10n.commonGoToInventory,
+                onEmptyAction: () => context.go(AppRoutes.inventory),
               ),
               _ => ListView(
-                padding: SdContentPaddingV3.screen(context),
+                padding: AppPadding.screen(context),
                 children: <Widget>[
                   AppListCard(
-                    children: listings
-                        .map(
-                          (Listing listing) => _ListingRow(
-                            listing: listing,
-                            subtitle: _subtitle(context, listing, now),
-                            tint: _tint(context, listing.status),
-                            isSelected: selected.contains(listing.id),
-                            // While a selection is open every tap ticks a row.
-                            // A screen where tapping sometimes navigates and
-                            // sometimes selects is one that loses the
-                            // selection to a mis-tap.
-                            isSelecting: selected.isNotEmpty,
-                          ),
-                        )
-                        .toList(),
+                    children: listings.map((Listing listing) {
+                      return _ListingRow(
+                        listing: listing,
+                        subtitle: _subtitle(context, listing, now),
+                        tint: _tint(context, listing.status),
+                        isSelected: selected.contains(listing.id),
+                        // While a selection is open every tap ticks a row.
+                        // A screen where tapping sometimes navigates and
+                        // sometimes selects is one that loses the
+                        // selection to a mis-tap.
+                        isSelecting: selected.isNotEmpty,
+                      );
+                    }).toList(),
                   ),
                 ],
               ),
@@ -162,12 +160,12 @@ class _ListingsScreenState extends ConsumerState<ListingsScreen> {
 
   static Color _tint(BuildContext context, ListingStatus status) =>
       switch (status) {
-        ListingStatus.error => context.sdTheme3.danger,
-        ListingStatus.active => context.sdTheme3.success,
-        ListingStatus.paused => context.sdTheme3.warning,
+        ListingStatus.error => context.palette.danger,
+        ListingStatus.active => context.palette.success,
+        ListingStatus.paused => context.palette.warning,
         ListingStatus.draft ||
         ListingStatus.ended ||
-        ListingStatus.sold => context.sdTheme3.textSecondary,
+        ListingStatus.sold => context.palette.muted,
       };
 }
 
@@ -197,14 +195,14 @@ class _ListingRow extends ConsumerWidget {
     );
 
     // End one live listing with a swipe; the bulk bar ends many.
-    return SdSwipeRowV3(
+    return SDSwipeRow(
       rowKey: ValueKey<String>('swipe-${listing.id}'),
-      endAction: isSelecting || !listing.status.isLive
+      end: isSelecting || !listing.status.isLive
           ? null
-          : SdSwipeActionV3(
+          : SDSwipeAction(
               icon: AppIconConstant.close,
               label: context.l10n.listingEnd,
-              color: context.sdTheme3.danger,
+              color: context.palette.danger,
               onTriggered: () => ref
                   .read(listingActionsControllerProvider.notifier)
                   .setStatus(<Listing>[listing], ListingStatus.ended),
@@ -213,7 +211,7 @@ class _ListingRow extends ConsumerWidget {
         title: listing.title,
         subtitle: subtitle,
         icon: isSelected ? AppIconConstant.checkCircle : AppIconConstant.sell,
-        iconTint: isSelected ? context.colorScheme3.primary : tint,
+        iconTint: isSelected ? context.palette.primary : tint,
         trailingText: context.money(listing.price),
         showChevron: !isSelecting,
         onTap: () => isSelecting
@@ -239,10 +237,11 @@ class _StatusChip extends StatelessWidget {
   final VoidCallback onSelected;
 
   @override
-  Widget build(BuildContext context) => SdFilterChipV3(
-    label: label,
-    count: count,
-    selected: selected,
-    onSelected: onSelected,
-  );
+  Widget build(BuildContext context) {
+    return SDChoiceChip(
+      label: '$label $count',
+      selected: selected,
+      onTap: onSelected,
+    );
+  }
 }

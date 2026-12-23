@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/constants/app_icon_constant.dart';
+import 'package:reseller_studio/core/widgets/app_bottom_navigation.dart';
 import 'package:reseller_studio/features/analytics/presentation/screens/analytics_screen/analytics_screen.dart';
 import 'package:reseller_studio/features/home/presentation/screens/home_screen/home_screen.dart';
 import 'package:reseller_studio/features/inventory/presentation/screens/inventory_screen/inventory_screen.dart';
 import 'package:reseller_studio/features/more/presentation/screens/more_screen/more_screen.dart';
 import 'package:reseller_studio/features/orders/presentation/screens/orders_screen/orders_screen.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -15,9 +16,9 @@ import '../../support/pump_app.dart';
 /// back when it scrolls up** — owner's rule (`docs/rules/DESIGN_SYSTEM.md`).
 /// A tab change always brings it back, and the add button never moves.
 void main() {
-  const List<SdNavDestinationV3> destinations = <SdNavDestinationV3>[
-    SdNavDestinationV3(icon: AppIconConstant.home, label: 'One'),
-    SdNavDestinationV3(icon: AppIconConstant.menu, label: 'Two'),
+  const List<SDGlassTab> destinations = <SDGlassTab>[
+    SDGlassTab(icon: AppIconConstant.home, label: 'One'),
+    SDGlassTab(icon: AppIconConstant.menu, label: 'Two'),
   ];
 
   Finder verticalList() => find.byWidgetPredicate(
@@ -29,7 +30,7 @@ void main() {
 
   /// The pill's top edge — at or past the window's bottom once it is hidden.
   double barTop(WidgetTester tester) =>
-      tester.getRect(find.byType(SdGlassNavBarV3)).top;
+      tester.getRect(find.byType(SDGlassTabBar)).top;
 
   Future<void> scroll(WidgetTester tester, double dy) async {
     await tester.drag(verticalList().first, Offset(0, dy));
@@ -38,11 +39,11 @@ void main() {
 
   Future<void> pumpInShell(WidgetTester tester, Widget screen) => pumpScreen(
     tester,
-    SdBottomNavigationV3(
+    AppBottomNavigation(
       body: screen,
-      destinations: destinations,
-      selectedIndex: 0,
-      onSelected: (_) {},
+      tabs: destinations,
+      selected: 0,
+      onSelect: (_) {},
     ),
   );
 
@@ -180,17 +181,17 @@ void main() {
   testWidgets('the add button keeps its place', (WidgetTester tester) async {
     await pumpInShell(tester, const InventoryScreen());
 
-    final Rect resting = tester.getRect(find.byType(SdFabV3));
+    final Rect resting = tester.getRect(find.byType(SDFloatingButton));
 
     // Mid-scroll, and again once the bar has settled out of the way.
     await tester.drag(verticalList().first, const Offset(0, -300));
     await tester.pump();
 
-    expect(tester.getRect(find.byType(SdFabV3)), resting);
+    expect(tester.getRect(find.byType(SDFloatingButton)), resting);
 
     await tester.pumpAndSettle();
 
-    expect(tester.getRect(find.byType(SdFabV3)), resting);
+    expect(tester.getRect(find.byType(SDFloatingButton)), resting);
   });
 
   testWidgets('a tab change brings the bar back', (WidgetTester tester) async {
@@ -203,11 +204,11 @@ void main() {
         builder: (BuildContext context, StateSetter setState) {
           setShell = setState;
 
-          return SdBottomNavigationV3(
+          return AppBottomNavigation(
             body: index == 0 ? const InventoryScreen() : const HomeScreen(),
-            destinations: destinations,
-            selectedIndex: index,
-            onSelected: (_) {},
+            tabs: destinations,
+            selected: index,
+            onSelect: (_) {},
           );
         },
       ),

@@ -11,7 +11,7 @@ part of 'login_screen.dart';
 /// prop, so a sign-in in flight rebuilds these two buttons and not the feature
 /// list above them.
 ///
-/// **Both are `SdVendorButtonV3`**, which is the only shape a third-party
+/// **Both are `AppVendorButton`**, which is the only shape a third-party
 /// sign-in button may wear — black on a light theme, white on a dark one, and
 /// never the app's indigo. Apple allows its button in black, white, or white
 /// with an outline and nothing else, so the old `primary` styling was a
@@ -21,7 +21,7 @@ part of 'login_screen.dart';
 /// one control with two options: a difference in height, mark size or gap
 /// between them reads as a bug rather than as emphasis. That is also why the
 /// mark is sized from the label inside the widget rather than passed in —
-/// see `SdVendorButtonV3`.
+/// see `AppVendorButton`.
 ///
 /// **Both marks are `SimpleIcons` glyphs** (owner's rule, hard rule 1) — a
 /// font, not the vendors' own artwork, so nothing here can fail to load and
@@ -40,15 +40,15 @@ class _LoginActions extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SdContentPaddingV3.horizontal,
-        SdContentPaddingV3.pinnedActionsGap,
-        SdContentPaddingV3.horizontal,
-        SdContentPaddingV3.bottom(context),
+        AppPadding.horizontal,
+        AppPadding.pinnedActionsGap,
+        AppPadding.horizontal,
+        AppPadding.bottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SdVendorButtonV3(
+          AppVendorButton(
             label: context.l10n.authContinueWithApple,
             icon: SimpleIcons.apple,
             busy: state.isBusyWith(AuthProviderKind.apple),
@@ -56,8 +56,8 @@ class _LoginActions extends ConsumerWidget {
                 ? null
                 : () => onSignIn(AuthProviderKind.apple),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
-          SdVendorButtonV3(
+          SizedBox(height: SDSpacingConstant.h12),
+          AppVendorButton(
             label: context.l10n.authContinueWithGoogle,
             icon: SimpleIcons.google,
             busy: state.isBusyWith(AuthProviderKind.google),
@@ -65,11 +65,11 @@ class _LoginActions extends ConsumerWidget {
                 ? null
                 : () => onSignIn(AuthProviderKind.google),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.authPrivacyNote,
             textAlign: TextAlign.center,
-            style: context.textTheme3.bodySmall!.faint3(context),
+            style: context.textTheme.bodySmall!.faint(context),
           ),
         ],
       ),

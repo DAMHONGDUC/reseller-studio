@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/error/failure_presenter.dart';
@@ -32,7 +32,10 @@ class AccountBlockedScreen extends ConsumerWidget {
       // Already logged by the controller.
       if (!context.mounted) return;
 
-      SdSnackBarUtilsV3.error(context, FailurePresenter.message(context, error));
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -40,17 +43,16 @@ class AccountBlockedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AuthFormState auth = ref.watch(authControllerProvider);
 
-    return SdScaffoldV3(
-      body: SdEmptyStateV3(
+    return SDScaffold(
+      body: SDEmptyState(
         icon: AppIconConstant.lock,
         title: context.l10n.accountBlockedTitle,
-        message: context.l10n.accountBlockedBody,
-        action: SdButtonV3(
-          variant: SdButtonVariantV3.secondary,
-          label: context.l10n.settingsSignOut,
-          busy: auth.isRunning(AccountAction.signOut),
-          onPressed: () => _signOut(context, ref),
-        ),
+        kind: SDEmptyKind.page,
+        body: context.l10n.accountBlockedBody,
+        actionLabel: context.l10n.settingsSignOut,
+        onAction: () {
+          if (!auth.isRunning(AccountAction.signOut)) _signOut(context, ref);
+        },
       ),
     );
   }

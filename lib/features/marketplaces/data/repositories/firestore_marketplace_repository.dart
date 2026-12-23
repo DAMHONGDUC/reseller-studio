@@ -36,7 +36,7 @@ class FirestoreMarketplaceRepository implements MarketplaceRepository {
               SetOptions(merge: true),
             );
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.marketplace,
           'Marketplace saved',
           <String, Object>{'marketplaceId': marketplace.id},
@@ -63,7 +63,7 @@ class FirestoreMarketplaceRepository implements MarketplaceRepository {
 
         await batch.commit();
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.marketplace,
           'Marketplaces seeded',
           <String, Object>{'count': marketplaces.length},
@@ -83,7 +83,7 @@ class FirestoreMarketplaceRepository implements MarketplaceRepository {
           SetOptions(merge: true),
         );
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.marketplace,
           'Marketplace deleted',
           <String, Object>{'marketplaceId': marketplaceId},

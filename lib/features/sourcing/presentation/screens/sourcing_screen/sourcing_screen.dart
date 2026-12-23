@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/app_icon_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/money/money.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_list_row.dart';
 import '../../../domain/entities/purchase.dart';
 import '../../../domain/entities/source.dart';
@@ -34,24 +36,24 @@ class SourcingScreen extends ConsumerWidget {
         .map((Purchase purchase) => purchase.totalCost)
         .totalOfKnown();
 
-    return SdScaffoldV3(
-      appBar: SdAppBarV3(title: context.l10n.moreSourcing),
+    return SDScaffold(
+      header: AppHeader(title: context.l10n.moreSourcing),
       body: ListView(
-        padding: SdContentPaddingV3.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
-          SizedBox(height: SdContentPaddingV3.topGap),
+          SizedBox(height: AppPadding.topGap),
           Row(
             children: <Widget>[
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.analyticsSpent,
                   value: context.money(spend, compact: true),
                   icon: AppIconConstant.payments,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
-                child: SdStatTileV3(
+                child: SDStatTile(
                   label: context.l10n.sourcingBuyingTrips,
                   value: '${purchases.length}',
                   icon: AppIconConstant.localMall,
@@ -59,7 +61,7 @@ class SourcingScreen extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: SdContentPaddingV3.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           AppListCard(
             children: <Widget>[
               AppListRow(

@@ -58,7 +58,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
         if (rows.isEmpty) {
           // An empty paywall is otherwise silent: nothing threw, the store just
           // had nothing this build can sell.
-          SdLogger.warning(
+          SDLogger.warning(
             LogTagConstant.subscription,
             'No sellable package in the offering',
             _storeDiagnostics(offerings, offering, packages),
@@ -67,7 +67,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
           return rows;
         }
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.subscription,
           'Subscription offerings loaded',
           <String, Object>{
@@ -95,7 +95,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
           );
         }
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.subscription,
           'Subscription purchase started',
           <String, String>{
@@ -110,7 +110,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
 
         final SubscriptionStatus status = _statusFrom(result.customerInfo);
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.subscription,
           'Subscription purchase finished',
           status.toLogData(),
@@ -125,7 +125,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
         final CustomerInfo info = await Purchases.restorePurchases();
         final SubscriptionStatus status = _statusFrom(info);
 
-        SdLogger.action(
+        SDLogger.action(
           LogTagConstant.subscription,
           'Purchases restored',
           status.toLogData(),
@@ -147,7 +147,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
       FailureMapper.guard('identify for billing', () async {
         await Purchases.logIn(uid);
 
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.subscription,
           'Billing identified',
           <String, String>{'uid': uid},
@@ -162,7 +162,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
   Future<void> forget() =>
       FailureMapper.guard('forget billing identity', () async {
         if (await Purchases.isAnonymous) {
-          SdLogger.info(
+          SDLogger.info(
             LogTagConstant.subscription,
             'Billing identity already anonymous — nothing to clear',
           );
@@ -172,7 +172,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
 
         await Purchases.logOut();
 
-        SdLogger.info(LogTagConstant.subscription, 'Billing identity cleared');
+        SDLogger.info(LogTagConstant.subscription, 'Billing identity cleared');
       });
 
   /// The first value on the stream.
@@ -191,7 +191,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
 
       controller.add(_statusFrom(info));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Failed to read entitlement — falling back to Free',
         error: error,
@@ -244,7 +244,7 @@ class RevenueCatSubscriptionRepository implements SubscriptionRepository {
           )
           .toList();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.subscription,
         'Failed to check trial eligibility — quoting the store as it came',
         error: error,

@@ -8,18 +8,20 @@ class _MoreRowsSection extends StatelessWidget {
   final List<Widget> rows;
 
   @override
-  Widget build(BuildContext context) => AppSection(
-    title: title,
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: <Widget>[
-        for (int index = 0; index < rows.length; index++) ...<Widget>[
-          rows[index],
-          if (index < rows.length - 1) const SdDividerV3(),
+  Widget build(BuildContext context) {
+    return AppSection(
+      title: title,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: <Widget>[
+          for (int index = 0; index < rows.length; index++) ...<Widget>[
+            rows[index],
+            if (index < rows.length - 1) const SDDivider(),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// A destination section: its title over a grid of tiles.
@@ -41,12 +43,12 @@ class _MoreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<MoreDestination> destinations = section.destinations;
-    final double gap = SdContentPaddingV3.listItemGap;
+    final double gap = AppPadding.listItemGap;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdSectionHeaderV3(title: MoreSectionLabel.of(context, section.kind)),
+        AppSectionHeader(title: MoreSectionLabel.of(context, section.kind)),
         for (int start = 0; start < destinations.length; start += _columns)
           Padding(
             padding: EdgeInsets.only(top: start == 0 ? 0 : gap),
@@ -85,36 +87,34 @@ class _MoreTile extends StatelessWidget {
     final bool isBuilt = destination.isBuilt;
     final Color tint = isBuilt
         ? MoreHue.of(destination.kind).of(context)
-        : context.sdTheme3.textTertiary;
+        : context.palette.faint;
 
-    return SdCardV3(
+    return SDCard(
       padding: EdgeInsets.symmetric(
-        horizontal: SdSpacingConstant.w8,
-        vertical: SdSpacingConstant.h14,
+        horizontal: SDSpacingConstant.w8,
+        vertical: SDSpacingConstant.h14,
       ),
       onTap: isBuilt ? () => context.push(destination.route) : null,
       semanticLabel: label,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SdIconTileV3(icon: destination.icon, tint: tint),
-          SizedBox(height: SdSpacingConstant.h8),
+          SDRoundIcon(destination.icon, color: tint),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             label,
-            style: context.textTheme3.bodySmall!.semiBold3.copyWith(
-              color: isBuilt
-                  ? context.sdTheme3.textPrimary
-                  : context.sdTheme3.textTertiary,
+            style: context.textTheme.bodySmall!.semiBold.copyWith(
+              color: isBuilt ? context.palette.ink : context.palette.faint,
             ),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           if (!isBuilt) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h4),
-            SdBadgeV3(
+            SizedBox(height: SDSpacingConstant.h4),
+            SDStatusPill(
               label: context.l10n.moreComingSoon,
-              size: SdBadgeSizeV3.compact,
+              kind: SDStatusKind.neutral,
             ),
           ],
         ],

@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reseller_studio/core/money/money.dart';
 import 'package:reseller_studio/core/widgets/app_photo.dart';
 import 'package:reseller_studio/core/widgets/item_card.dart';
 import 'package:reseller_studio/features/inventory/domain/entities/item.dart';
 import 'package:reseller_studio/features/inventory/domain/enums/item_status.dart';
 import 'package:reseller_studio/features/pricing/domain/services/profit_calculator.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../support/pump_app.dart';
 
@@ -59,7 +59,7 @@ void main() {
       ),
     );
 
-    final Rect card = tester.getRect(find.byType(SdCardV3));
+    final Rect card = tester.getRect(find.byType(SDCard));
     final Rect thumbnail = tester.getRect(find.byType(AppPhoto));
     // The glyph keeps the padding, not the target: the 44pt `InkResponse`
     // overhangs into the card's own inset so the dots hold the content edge
@@ -131,24 +131,24 @@ void main() {
       ),
     );
 
-    final Rect rule = tester.getRect(find.byType(SdDividerV3));
+    final Rect rule = tester.getRect(find.byType(SDDivider));
     final Rect card = tester.getRect(find.byType(ItemCard));
 
     // Edge to edge, inside the card's border and nothing else: a hairline
     // that stopped at the content read as a line drawn under one zone rather
     // than as the seam between two.
-    expect(rule.left - card.left, lessThanOrEqualTo(SdDividerV3.thickness));
-    expect(card.right - rule.right, lessThanOrEqualTo(SdDividerV3.thickness));
+    expect(rule.left - card.left, lessThanOrEqualTo(SDDimension.hairline));
+    expect(card.right - rule.right, lessThanOrEqualTo(SDDimension.hairline));
 
     // The band itself still runs from one content edge to the other, so its
     // two ends are the card's inset and not wherever the figures landed.
     expect(
       tester.getRect(find.text('Qty')).left - rule.left,
-      moreOrLessEquals(SdSpacingConstant.w16, epsilon: 0.5),
+      moreOrLessEquals(SDSpacingConstant.w16, epsilon: 0.5),
     );
     expect(
       rule.right - tester.getRect(find.text('Price')).right,
-      moreOrLessEquals(SdSpacingConstant.w16, epsilon: 0.5),
+      moreOrLessEquals(SDSpacingConstant.w16, epsilon: 0.5),
     );
   });
 
@@ -227,7 +227,7 @@ void main() {
     final InkResponse ink = tester.widget<InkResponse>(priceTarget);
     final Finder arrow = find.descendant(
       of: priceTarget,
-      matching: find.byType(SdIconV3),
+      matching: find.byType(SDIcon),
     );
 
     expect(ink.highlightShape, BoxShape.circle);
@@ -235,7 +235,7 @@ void main() {
     // The ink reaches the 44pt target the layout does not reserve: a box that
     // tall made the band taller than the two lines it holds and left dead
     // space under the arrow, while the cells beside it stopped at their text.
-    expect(ink.radius, moreOrLessEquals(SdSpacingConstant.r44 / 2));
+    expect(ink.radius, moreOrLessEquals(SDSpacingConstant.r44 / 2));
     expect(
       tester.getRect(priceTarget).bottom,
       moreOrLessEquals(tester.getRect(arrow).bottom, epsilon: 0.5),
@@ -253,7 +253,7 @@ void main() {
     );
     expect(
       tester.getRect(arrow).top - tester.getRect(find.text('Price')).bottom,
-      moreOrLessEquals(SdSpacingConstant.h2),
+      moreOrLessEquals(SDSpacingConstant.h2),
     );
   });
 
@@ -329,6 +329,6 @@ void main() {
     );
 
     expect(find.text('3w'), findsNothing);
-    expect(find.widgetWithText(SdBadgeV3, 'In stock'), findsOneWidget);
+    expect(find.widgetWithText(SDTagPill, 'In stock'), findsOneWidget);
   });
 }

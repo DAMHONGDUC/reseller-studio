@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../config/app_env.dart';
 import '../constants/app_icon_constant.dart';
@@ -27,7 +27,10 @@ class LegalLinksCard extends StatelessWidget {
     // The failure is already logged inside LinkUtils; this only tells the
     // seller why nothing happened.
     if (context.mounted && !opened) {
-      SdSnackBarUtilsV3.error(context, context.l10n.legalCouldNotOpen);
+      SDNotice(
+        message: context.l10n.legalCouldNotOpen,
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -45,7 +48,7 @@ class LegalLinksCard extends StatelessWidget {
             subtitle: context.l10n.legalTermsOfUseNote,
             icon: AppIconConstant.gavel,
             showChevron: false,
-            trailing: const SdIconV3(AppIconConstant.openInNew),
+            trailing: const SDIcon(AppIconConstant.openInNew),
             onTap: () => _open(context, AppEnv.termsOfServiceUrl),
           ),
         if (AppEnv.privacyPolicyUrl.isNotEmpty)
@@ -54,7 +57,7 @@ class LegalLinksCard extends StatelessWidget {
             subtitle: context.l10n.legalPrivacyPolicyNote,
             icon: AppIconConstant.shield,
             showChevron: false,
-            trailing: const SdIconV3(AppIconConstant.openInNew),
+            trailing: const SDIcon(AppIconConstant.openInNew),
             onTap: () => _open(context, AppEnv.privacyPolicyUrl),
           ),
       ],

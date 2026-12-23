@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/app_icon_constant.dart';
 import '../../../../core/constants/date_picker_constant.dart';
@@ -8,6 +8,7 @@ import '../../../../core/error/failure_presenter.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/permissions/permission_blocked.dart';
 import '../../../../core/utils/date_time_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/money_field.dart';
 import '../../../../core/widgets/option_picker_sheet.dart';
 import '../../../../core/widgets/permission_settings_sheet.dart';
@@ -26,10 +27,8 @@ import '../controllers/sourcing_controller.dart';
 class PurchaseFormSheet extends ConsumerStatefulWidget {
   const PurchaseFormSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showSdBottomSheetV3<void>(
-    context: context,
-    builder: (BuildContext context) => const PurchaseFormSheet(),
-  );
+  static Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: const PurchaseFormSheet());
 
   @override
   ConsumerState<PurchaseFormSheet> createState() => _PurchaseFormSheetState();
@@ -41,7 +40,7 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
 
   /// Minted here so a receipt uploaded before the purchase is saved already
   /// lands under the record it belongs to.
-  final String _purchaseId = SdId.unique();
+  final String _purchaseId = SDId.unique();
 
   DateTime _date = DateTime.now();
   String? _sourceId;
@@ -76,10 +75,10 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -105,10 +104,10 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
       // Already logged by the controller.
       if (!mounted) return;
 
-      SdSnackBarUtilsV3.error(
-        context,
-        FailurePresenter.message(context, error),
-      );
+      SDNotice(
+        message: FailurePresenter.message(context, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -120,9 +119,13 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
     final Map<String, String> names = ref.watch(sourceNamesProvider);
     final DateTime now = DateTime.now();
 
-    return SdBottomSheetV3(
+    return AppSheet(
       title: context.l10n.sourcingNewPurchase,
-      closeTooltip: context.l10n.commonClose,
+      action: SDButton(
+        label: context.l10n.actionSave,
+        busy: isBusy,
+        onPressed: isBusy ? null : _submit,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -148,17 +151,17 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
               setState(() => _date = picked);
             },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           PickerField(
             label: context.l10n.sourcingSourceOptional,
             icon: AppIconConstant.storefront,
             value: names[_sourceId],
             placeholder: sources.isEmpty ? 'None yet' : 'Not set',
             onTap: sources.isEmpty
-                ? () => SdSnackBarUtilsV3.info(
-                    context,
-                    'Add a source first: Sourcing → Sources',
-                  )
+                ? () => const SDNotice(
+                    message: 'Add a source first: Sourcing → Sources',
+                    kind: SDNoticeKind.info,
+                  ).show(context)
                 : () async {
                     final String? picked = await OptionPickerSheet.show<String>(
                       context,
@@ -179,7 +182,7 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
                     setState(() => _sourceId = picked);
                   },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           MoneyField(
             label: context.l10n.sourcingTotalPaidOptional,
             controller: _total,
@@ -187,28 +190,20 @@ class _PurchaseFormSheetState extends ConsumerState<PurchaseFormSheet> {
             helperText: 'What the receipt says, not the sum of the items',
             textInputAction: TextInputAction.next,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdTextFieldV3(
+          SizedBox(height: SDSpacingConstant.h16),
+          SDTextField(
             label: context.l10n.sourcingNotesOptional,
             controller: _notes,
             maxLines: 2,
             textInputAction: TextInputAction.done,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           ReceiptField(
             url: _receiptUrl,
             isBusy: isBusy,
             onCamera: () => _attach(fromCamera: true),
             onLibrary: () => _attach(fromCamera: false),
             onRemove: () => setState(() => _receiptUrl = null),
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          SdButtonV3(
-            variant: SdButtonVariantV3.primary,
-            label: context.l10n.actionSave,
-            expand: true,
-            busy: isBusy,
-            onPressed: isBusy ? null : _submit,
           ),
         ],
       ),

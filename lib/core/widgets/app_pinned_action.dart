@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v3/v3.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../theme/app_padding.dart';
 
 /// A screen's own action, holding the bottom edge.
 ///
@@ -14,8 +16,8 @@ import 'package:system_design_v3/v3.dart';
 ///
 /// It sits **below** the scroll view, never over it, so content can never pass
 /// behind it — which is why it wears no surface and no blur:
-/// `SdContentPaddingV3.pinnedActionsGap` above is the whole separation and
-/// `SdContentPaddingV3.bottom` below it clears the home indicator.
+/// `AppPadding.pinnedActionsGap` above is the whole separation and
+/// `AppPadding.bottom` below it clears the home indicator.
 ///
 /// Small on purpose: a screen rebuilds this on every keystroke to keep
 /// [onPressed] honest, and rebuilding a button is cheap in a way rebuilding a
@@ -24,7 +26,7 @@ class AppPinnedAction extends StatelessWidget {
   const AppPinnedAction({
     required this.label,
     required this.onPressed,
-    this.variant = SdButtonVariantV3.primary,
+    this.variant = SDButtonVariant.primary,
     this.icon,
     this.isBusy = false,
     this.secondary,
@@ -35,7 +37,7 @@ class AppPinnedAction extends StatelessWidget {
 
   /// The only thing a screen chooses here. The geometry is not negotiable —
   /// that is the whole reason this widget exists.
-  final SdButtonVariantV3 variant;
+  final SDButtonVariant variant;
 
   final IconData? icon;
 
@@ -58,31 +60,32 @@ class AppPinnedAction extends StatelessWidget {
   final Widget? secondary;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      SdContentPaddingV3.horizontal,
-      SdContentPaddingV3.pinnedActionsGap,
-      SdContentPaddingV3.horizontal,
-      SdContentPaddingV3.bottom(context),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ?secondary,
-        // Drawn by the slot, not by the caller: two of the three screens with
-        // a second action had no gap at all and their buttons touched
-        // (`docs/rules/SCREENS.md`).
-        if (secondary != null)
-          SizedBox(height: SdContentPaddingV3.stackedActionsGap),
-        SdButtonV3(
-          variant: variant,
-          label: label,
-          icon: icon,
-          expand: true,
-          busy: isBusy,
-          onPressed: onPressed,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppPadding.horizontal,
+        AppPadding.pinnedActionsGap,
+        AppPadding.horizontal,
+        AppPadding.bottom(context),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ?secondary,
+          // Drawn by the slot, not by the caller: two of the three screens with
+          // a second action had no gap at all and their buttons touched
+          // (`docs/rules/SCREENS.md`).
+          if (secondary != null) SizedBox(height: AppPadding.stackedActionsGap),
+          SDButton(
+            label: label,
+            icon: icon,
+            busy: isBusy,
+            variant: variant,
+            onPressed: onPressed,
+          ),
+        ],
+      ),
+    );
+  }
 }
