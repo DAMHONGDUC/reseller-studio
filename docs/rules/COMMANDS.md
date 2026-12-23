@@ -158,6 +158,6 @@ bundle exec fastlane preflight
 ```
 
 - `preflight` (`make pre-build`) — everything a release needs but the build. Three minutes instead of twenty-eight. Then run `CI=true bundle exec fastlane preflight`: the CI half breaks most often.
-- `upload flavor:prod` (`make upload-ios-prod`) — the already-built IPA that did not reach TestFlight.
+- `upload flavor:prod` (`make release-ios-prod ONLY=upload`) — the already-built IPA that did not reach TestFlight.
 - `certificates` — **local only**; refuses to run on a runner. `force:true` regenerates the profiles after enabling a capability.
 - `beta flavor:prod bump:true notes:"…"` — the real thing. **Normally run from the `Release` workflow, not by hand**: `workflow_dispatch` on GitHub, because a release is an act, not a side effect of a push.
